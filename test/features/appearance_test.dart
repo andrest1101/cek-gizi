@@ -77,6 +77,7 @@ void main() {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
     });
     await pumpApp(tester, prefs);
 
@@ -91,6 +92,7 @@ void main() {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
     });
     await pumpApp(tester, prefs);
     await openAppearance(tester);
@@ -109,6 +111,7 @@ void main() {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
       'theme_mode': 'dark',
     });
     await pumpApp(tester, prefs);
@@ -129,6 +132,7 @@ void main() {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
       'theme_mode': 'bukan-tema',
     });
     await pumpApp(tester, prefs);
@@ -150,6 +154,7 @@ void main() {
       final prefs = await prefsFor({
         'onboarding_completed': true,
         'consent_version_accepted': '2',
+        'auth_gate_dismissed': true,
         'theme_mode': brightness == Brightness.light
             ? LocalPrefs.themeModeLight
             : LocalPrefs.themeModeDark,
@@ -168,6 +173,7 @@ void main() {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
     });
     await pumpApp(tester, prefs);
     await tester.tap(find.text(AppStrings.navAccount));

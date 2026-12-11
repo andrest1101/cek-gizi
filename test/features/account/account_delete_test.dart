@@ -49,6 +49,7 @@ void main() {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
       'piring_tour_seen': true,
       'reminder_daily_enabled': true,
     });
@@ -97,6 +98,7 @@ void main() {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
     });
     final directory = await tempDirectory();
     final store = LocalChildPhotoStore(

@@ -21,6 +21,7 @@ Future<void> _pumpApp(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({
     'onboarding_completed': true,
     'consent_version_accepted': '2',
+    'auth_gate_dismissed': true,
   });
   final prefs = await LocalPrefs.load();
   final child = fakeChild();

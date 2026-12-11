@@ -33,6 +33,7 @@ void main() {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
     });
     await tester.pumpWidget(
       ProviderScope(

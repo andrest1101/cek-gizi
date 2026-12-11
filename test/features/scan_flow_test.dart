@@ -86,6 +86,7 @@ Future<void> _pumpHome(
   final prefs = await _prefs({
     'onboarding_completed': true,
     'consent_version_accepted': '2',
+    'auth_gate_dismissed': true,
   });
 
   await tester.pumpWidget(
@@ -126,6 +127,7 @@ Future<void> _pumpSheet(
           await _prefs({
             'onboarding_completed': true,
             'consent_version_accepted': '2',
+            'auth_gate_dismissed': true,
           }),
         ),
         childRepositoryProvider.overrideWithValue(FakeChildRepository([child])),

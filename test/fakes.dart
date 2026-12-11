@@ -447,12 +447,17 @@ final class FakeRecipeRepository implements RecipeRepository {
 /// Mengikuti kontrak [AuthRepository]: status anonim/tertaut bisa diatur, dan
 /// aliran [authChanges] memberi tahu UI setelah aksi.
 final class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({bool anonymous = true, this.email, this.google = false})
-    : _anonymous = anonymous;
+  FakeAuthRepository({
+    bool anonymous = true,
+    this.email,
+    this.google = false,
+    this.signedIn = true,
+  }) : _anonymous = anonymous;
 
   bool _anonymous;
   String? email;
   bool google;
+  bool signedIn;
   final StreamController<void> _changes = StreamController<void>.broadcast();
 
   AuthFailureKind? sendCodeError;
@@ -460,7 +465,11 @@ final class FakeAuthRepository implements AuthRepository {
   bool googleLaunch = true;
 
   String? lastSignInEmail;
+  String? lastLinkEmail;
   int signOutCalls = 0;
+  int anonymousCalls = 0;
+  int linkGoogleCalls = 0;
+  int signInGoogleCalls = 0;
 
   void _notify() {
     if (!_changes.isClosed) _changes.add(null);
@@ -470,7 +479,7 @@ final class FakeAuthRepository implements AuthRepository {
   Stream<void> get authChanges => _changes.stream;
 
   @override
-  bool get isSignedIn => true;
+  bool get isSignedIn => signedIn;
 
   @override
   bool get isAnonymous => _anonymous;
@@ -479,13 +488,15 @@ final class FakeAuthRepository implements AuthRepository {
   String? get currentEmail => email;
 
   @override
-  String? get currentUserId => 'fake-user-1';
+  String? get currentUserId => signedIn ? 'fake-user-1' : null;
 
   @override
   bool get hasGoogleIdentity => google;
 
   @override
   Future<void> signInAnonymously() async {
+    anonymousCalls++;
+    signedIn = true;
     _anonymous = true;
     email = null;
     google = false;
@@ -495,6 +506,8 @@ final class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> linkEmail(String value) async {
     if (sendCodeError != null) throw AuthFailure(sendCodeError!);
+    signedIn = true;
+    lastLinkEmail = value;
     email = value;
   }
 
@@ -504,6 +517,7 @@ final class FakeAuthRepository implements AuthRepository {
     required String token,
   }) async {
     if (verifyError != null) throw AuthFailure(verifyError!);
+    signedIn = true;
     this.email = email;
     _anonymous = false;
     _notify();
@@ -511,7 +525,9 @@ final class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<bool> linkGoogle() async {
+    linkGoogleCalls++;
     if (!googleLaunch) return false;
+    signedIn = true;
     google = true;
     _anonymous = false;
     _notify();
@@ -520,7 +536,9 @@ final class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<bool> signInWithGoogle() async {
+    signInGoogleCalls++;
     if (!googleLaunch) return false;
+    signedIn = true;
     google = true;
     _anonymous = false;
     _notify();
@@ -539,6 +557,7 @@ final class FakeAuthRepository implements AuthRepository {
     required String token,
   }) async {
     if (verifyError != null) throw AuthFailure(verifyError!);
+    signedIn = true;
     this.email = email;
     _anonymous = false;
     _notify();
@@ -547,6 +566,7 @@ final class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async {
     signOutCalls++;
+    signedIn = false;
     _anonymous = true;
     email = null;
     google = false;

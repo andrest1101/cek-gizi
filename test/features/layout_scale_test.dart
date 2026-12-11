@@ -83,6 +83,7 @@ void main() {
         await prefsFor({
           'onboarding_completed': true,
           'consent_version_accepted': '2',
+          'auth_gate_dismissed': true,
         }),
       );
       expect(tester.takeException(), isNull);
@@ -113,6 +114,7 @@ void main() {
         await prefsFor({
           'onboarding_completed': true,
           'consent_version_accepted': '2',
+          'auth_gate_dismissed': true,
         }),
       );
       expect(tester.takeException(), isNull);
@@ -191,6 +193,7 @@ void main() {
           await prefsFor({
             'onboarding_completed': true,
             'consent_version_accepted': '2',
+            'auth_gate_dismissed': true,
           }),
         );
 
@@ -242,6 +245,7 @@ void main() {
           await prefsFor({
             'onboarding_completed': true,
             'consent_version_accepted': '2',
+            'auth_gate_dismissed': true,
           }),
           logs: [
             fakeFoodLog(
@@ -296,6 +300,7 @@ void main() {
           await prefsFor({
             'onboarding_completed': true,
             'consent_version_accepted': '2',
+            'auth_gate_dismissed': true,
           }),
         );
 
@@ -345,6 +350,7 @@ void main() {
         await prefsFor({
           'onboarding_completed': true,
           'consent_version_accepted': '2',
+          'auth_gate_dismissed': true,
         }),
       );
 
