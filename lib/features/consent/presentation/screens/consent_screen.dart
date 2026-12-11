@@ -485,26 +485,32 @@ class _ConsentFooter extends StatelessWidget {
                     width: agreed ? 1.5 : 1,
                   ),
                 ),
-                child: CheckboxListTile(
-                  key: const Key('consent-agree'),
-                  value: agreed,
-                  onChanged: busy ? null : onChanged,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.control),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: 2,
-                  ),
-                  visualDensity: VisualDensity.compact,
-                  title: Text(
-                    AppStrings.consentAgreeLabel,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: colors.textPrimary,
-                      fontSize: 13,
-                      height: 1.4,
-                      fontWeight: FontWeight.w600,
+                child: Material(
+                  // Flutter 3.47 mengingatkan DecoratedBox yang menyembunyikan
+                  // background/ink ListTile. Material transparan menjaga warna
+                  // kartu tetap terlihat tanpa mengubah tampilan.
+                  type: MaterialType.transparency,
+                  child: CheckboxListTile(
+                    key: const Key('consent-agree'),
+                    value: agreed,
+                    onChanged: busy ? null : onChanged,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.control),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 2,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    title: Text(
+                      AppStrings.consentAgreeLabel,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: colors.textPrimary,
+                        fontSize: 13,
+                        height: 1.4,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
