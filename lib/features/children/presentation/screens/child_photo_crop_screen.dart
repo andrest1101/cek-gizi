@@ -50,9 +50,12 @@ class _ChildPhotoCropScreenState extends ConsumerState<ChildPhotoCropScreen> {
     final next = (currentScale * factor).clamp(1.0, 4.0);
     final ratio = next / currentScale;
     final offset = _controller.value.getTranslation();
-    _controller.value = Matrix4.identity()
-      ..translate(offset.x * ratio, offset.y * ratio)
-      ..scale(next);
+    // `multiply` + `diagonal3Values` dipakai agar kompatibel dengan
+    // vector_math 2.1.x (Flutter 3.32) maupun 2.2.x (Flutter 3.47+).
+    // `translate`/`scale` deprecated di 3.47; `scaleByDouble` belum ada di 3.32.
+    _controller.value = Matrix4.translationValues(
+            offset.x * ratio, offset.y * ratio, 0)
+      ..multiply(Matrix4.diagonal3Values(next, next, 1));
   }
 
   void _reset() => _controller.value = Matrix4.identity();
