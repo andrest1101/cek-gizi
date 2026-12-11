@@ -1637,3 +1637,177 @@ tetap** berisi checkbox, CTA 52dp, hint penolakan, dan error `liveRegion`.
   desktop untuk memperbarui build Windows.
 - DoD: gradien 0, `Colors.*` mentah 0, kunci Gemini hardcode 0.
 - Tanpa dependency baru. Commit belum dijalankan (manual oleh pemilik).
+
+## UX-25 — `main.dart` bisa dijalankan di desktop Linux (2026-12-02)
+
+### Konteks & penyebab
+- `flutter build linux --debug` gagal di CMake: `audioplayers_linux` memanggil
+  `pkg_check_modules(... REQUIRED gstreamer-1.0 / gstreamer-app-1.0 /
+  gstreamer-audio-1.0)`. Mesin ini tidak punya paket development GStreamer dan
+  tidak punya sudo, sehingga tidak bisa di-install secara sistem.
+- Setelah dependensi GStreamer dihilangkan, muncul error kedua: CMake
+  `install` mencoba menyalin biner ke `/usr/local/cekgizi` (Permission denied).
+  Ini cache `build/linux/.../CMakeCache.txt` lama dari konfigurasi yang gagal:
+  `CMAKE_INSTALL_PREFIX` sudah terkunci `/usr/local`, sehingga blok
+  `CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT` di `linux/CMakeLists.txt`
+  tidak pernah jalan. Cukup hapus `build/linux/` lalu build ulang.
+- Flutter 3.47 membawa dua perubahan yang membuat tes lama gagal:
+  `Matrix4.translate/scale` deprecated, dan assertion baru saat `ListTile`
+  berada di bawah `DecoratedBox` tanpa `Material` ancestor.
+
+### Perubahan
+- `pubspec.yaml`: `dependency_overrides.audioplayers_linux` diarahkan ke
+  paket lokal `packages/audioplayers_linux_noop`.
+- `packages/audioplayers_linux_noop/` (baru, BUKAN dependency baru): plugin
+  Linux dengan registrasi kosong, tanpa GStreamer dan tanpa MethodChannel.
+  Android/iOS/macOS/Windows/web tetap memakai implementasi audio asli dari
+  pub.dev, jadi suara splash tidak berubah di platform tersebut.
+- `opening_screen.dart`: `_playLogoSound` return lebih awal pada
+  `TargetPlatform.linux` (sebelum `AudioPlayer()` disentuh) agar tidak ada
+  `MissingPluginException` dari `xyz.luan/audioplayers.global/events`.
+- `child_photo_crop_screen.dart`: `Matrix4.translationValues(...)` +
+  `scaleByDouble(...)` menggantikan `translate`/`scale` yang deprecated.
+- `consent_screen.dart` & `catat_makan_sheet.dart`: `CheckboxListTile`
+  dibungkus `Material(type: MaterialType.transparency)` agar background/
+  ripple tidak tertutup `DecoratedBox` (Flutter 3.47+).
+- Tidak ada dependency baru; tidak ada data gizi/resep yang diubah.
+
+### Verifikasi
+- `flutter analyze` → **No issues found!**
+- `flutter test` → **441/441 passed**.
+- `flutter build linux --debug` → **OK**; `flutter build linux --release` → **OK**.
+- `flutter run -d linux --debug` → **OK**: `lib/main.dart` berjalan, Supabase
+  init selesai, tanpa `MissingPluginException` audio. Biner release
+  `bundle/cekgizi` hidup > 8 dtk tanpa crash.
+- DoD: gradien 0, `Colors.*` mentah 0, kunci Gemini hardcode 0 (Edge Function
+  hanya membaca `Deno.env.get`).
+- Commit belum dijalankan (manual oleh pemilik).
+
+## UX-26 — Animasi patah-patah di Linux saat "Run without debugging" (2026-12-02)
+
+### Konteks & diagnosa
+- Gejala: sama-sama dijalankan lewat IDE "Run without debugging", Windows halus,
+  Linux tersendat di semua tab dan saat mengetuk kartu (bukan hanya pindah tab).
+- Mesin Linux sehat: NVIDIA RTX 2050, EGL/GLX langsung, Xorg + GNOME, 144 Hz.
+  Bukan software rendering dan bukan refresh rate.
+- Flutter 3.47 memakai Impeller `OpenGLESSDF` di Linux maupun Windows. A/B
+  `--no-enable-impeller` (Skia) di Linux **lebih lambat**, jadi Impeller bukan
+  penyebabnya.
+- Timeline Perfetto, jendela 18 dtk yang sama:
+
+  | Mode | Kerja Dart | Frame terlama | BUILD maks | LAYOUT maks |
+  |---|---|---|---|---|
+  | Debug (Impeller) | 7.304 ms | 649 ms | 479 ms | 172 ms |
+  | Profile (Impeller) | 1.484 ms | 135 ms | 3 ms | 103 ms* |
+  | Profile (Skia) | 1.606 ms | 125 ms | — | — |
+
+  \* Dua spike layout ~100 ms hanya saat font PlusJakartaSans dimuat pertama
+  kali, tidak berulang saat pindah tab.
+- Akar masalah: VS Code / Android Studio menjalankan `flutter run` **tanpa**
+  `--release`, jadi tetap mode **debug (JIT + track-widget-creation)**. Source
+  ekstensi Dart-Code menunjukkan `noDebug` tidak menambah flag mode build.
+  Windows terasa halus karena build mode/lingkungannya berbeda, bukan karena
+  kode aplikasi.
+
+### Perubahan
+- `.vscode/launch.json` (baru): tiga konfigurasi — Debug, **Run (Release)**,
+  dan Profile. `templateFor: "lib/main.dart"` + `noDebug: true` membuat
+  "Run Without Debugging" otomatis memakai `flutterMode: release`.
+- `.idea/runConfigurations/main_dart_release.xml` (baru): konfigurasi
+  "main.dart (Release)" dengan `additionalArgs: --release` untuk Android
+  Studio. Konfigurasi `main.dart` lama tidak diubah, sehingga Debug tetap ada.
+- **Tidak ada perubahan kode Dart, tidak ada dependency baru, tidak ada
+  perubahan renderer/engine.** Aplikasi tidak berubah perilakunya.
+
+### Verifikasi
+- `flutter analyze` → **No issues found!**
+- `flutter test` → **441/441 passed**.
+- `flutter run -d linux --release` → **OK**; `flutter build linux --release`
+  → **OK**.
+- Timeline profile menunjukkan BUILD turun dari ~479 ms ke ~3 ms dan total
+  kerja Dart turun ~5× dibanding debug — ini yang dirasakan sebagai animasi
+  halus.
+- Commit belum dijalankan (manual oleh pemilik).
+
+## Fix kompatibilitas Matrix4 di crop foto (2026-12-11)
+
+### Masalah
+- `child_photo_crop_screen.dart` memakai `Matrix4.scaleByDouble` (dari UX-25
+  di mesin Flutter 3.47). Di Flutter 3.32.8 (mesin Windows ini, vector_math
+  2.1.4) method itu belum ada → 1 error analyze dan 16 file test gagal
+  dikompilasi (`loading ... [E]`), meski logikanya tidak salah.
+
+### Perubahan
+- `_zoom` sekarang memakai
+  `Matrix4.translationValues(...)..multiply(Matrix4.diagonal3Values(next, next, 1))`
+  — tersedia dan tidak deprecated di vector_math 2.1.x maupun 2.2.x, jadi
+  aman di Flutter 3.32.8 dan 3.47+.
+
+### Verifikasi (2026-12-11)
+- `flutter analyze` → **No issues found!**
+- `flutter test` → **441/441 passed**.
+- DoD §10.1: gradien 0; `Colors.*` (selain `transparent`) di
+  `lib/features`+`lib/shared` 0; tidak ada kunci Gemini hardcoded
+  (Edge Function hanya `Deno.env.get`).
+- Commit belum dijalankan (manual oleh pemilik).
+
+## Batch 9 — Privasi & Akun: tautkan akun, ekspor data, hapus akun (2026-12-11)
+
+### Ruang lingkup
+Sisa Batch 9 (PRD §10): menautkan akun anonim ke email OTP / Google tanpa
+memindahkan data, ekspor data pengguna ke JSON/CSV, dan memastikan hapus akun
+tetap terintegrasi. Tidak ada perubahan skema Supabase, RLS, z-score, atau
+aturan gizi.
+
+### Setup manual pemilik (sudah selesai 2026-12-11)
+- Provider **Google** dan **Email** aktif di Supabase Auth.
+- Client ID Android & Web + Client Secret terpasang di Supabase.
+- Redirect URI Google Cloud Console dikonfigurasi.
+- Redirect URL aplikasi: `com.example.cekgizi://login-callback`
+  (`AppConfig.authRedirectUrl`, bisa dioverride `--dart-define`).
+
+### Dependency baru (alasan, PRD constraint #5)
+- **`share_plus ^11.1.0`** — membuka share sheet Android/iOS untuk berkas
+  ekspor. Versi 11 dipilih (bukan 12.x) karena 12.x menuntut AGP ≥ 8.12.1,
+  sedangkan proyek memakai AGP 8.7.3. Tidak ada data yang diunggah.
+
+### Perubahan
+1. **Auth layer**: `AuthRepository` diperluas (status anonim/email/Google,
+   aliran `authChanges`, tautkan email + konfirmasi OTP `emailChange`,
+   tautkan/masuk Google, OTP masuk untuk perangkat baru, keluar).
+   `AuthRepositoryImpl` memetakan galat SDK ke `AuthFailureKind` (tanpa
+   pesan mentah). Deep link Android `com.example.cekgizi://login-callback`
+   ditambahkan di `AndroidManifest.xml`.
+2. **UI Akun**: `AccountLinkSection` (status "Akun sementara"/"Akun tertaut",
+   tombol Tautkan email, Tautkan Google, Masuk, Keluar dengan konfirmasi) +
+   `LinkAccountSheet` dua langkah (email → kode OTP, bisa beralih mode
+   tautkan/masuk, kirim ulang). Setelah ganti akun, provider milik pengguna
+   (anak, catatan makan, riwayat, chat, kuota) diinvalidasi.
+3. **Ekspor data**: entity `ExportDocument`/`ExportSnapshot`,
+   `ExportSerializer` (JSON satu berkas; CSV satu berkas per tabel RFC 4180),
+   `DataExportRepository` + `DataExportRepositoryImpl` (baca tabel milik
+   user via RLS: children, growth_measurements, food_logs, chat_messages,
+   user_consents, ai_usage; tulis ke folder sementara; share; hapus berkas
+   sementara), use case `ExportUserData`, provider, dan `AccountExportSheet`
+   (pilih JSON/CSV, progress, error, sukses). Baris "Ekspor data" ada di
+   kartu Privasi & data.
+4. **Hapus Akun**: alur Edge Function `delete-account` + dialog konfirmasi
+   yang sudah ada dipakai ulang; catatan anonim hanya tampil sebelum akun
+   ditautkan.
+
+### Verifikasi (2026-12-11)
+- `flutter analyze` → **No issues found!**
+- `flutter test` → **455/455 passed** (14 test baru untuk Batch 9:
+  serializer JSON/CSV, alur sheet ekspor sukses/CSV/gagal, alur tautkan
+  email/OTP salah/gagal kirim/mode masuk/Google).
+- `flutter build apk --debug` → **OK Built** (warning x86 PowerShell bukan
+  kegagalan).
+- DoD §10.1: gradien 0; `Colors.*` (selain `transparent`) di
+  `lib/features`+`lib/shared` 0; tidak ada kunci Gemini hardcoded.
+
+### Belum terverifikasi (butuh perangkat)
+- Email OTP nyata (template email harus memuat token; tautan juga didukung),
+  putaran Google OAuth (deep link kembali ke app), dan share sheet Android.
+- Edge Function `delete-account` + migrasi `delete_account` harus ter-deploy
+  sebelum tombol hapus akun dipakai di perangkat.
+- Commit belum dijalankan (manual oleh pemilik).
