@@ -1,0 +1,20 @@
+name: audioplayers_linux
+description: >-
+  Compatible Linux stand-in for audioplayers_linux. Tidak mendeklarasikan
+  plugin native agar build desktop Linux tidak membutuhkan GStreamer.
+version: 4.2.1
+publish_to: none
+
+environment:
+  sdk: ^3.8.1
+
+# Plugin Linux hanya berisi registrasi kosong: tidak ada GStreamer, tidak ada
+# MethodChannel audio. Panggilan AudioPlayer di Linux menghasilkan
+# MissingPluginException yang sudah ditangkap (bisu) oleh
+# OpeningScreen._playLogoSound. Platform lain memakai paket asli dari pub.dev.
+flutter:
+  plugin:
+    implements: audioplayers
+    platforms:
+      linux:
+        pluginClass: AudioplayersLinuxPlugin
