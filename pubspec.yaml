@@ -108,6 +108,8 @@ flutter:
     - assets/logo_kelompok_norm/
     # Dua avatar default (ilustrasi milik pemilik) untuk anak tanpa foto.
     - assets/avatars/
+    # Logo Google resmi untuk tombol masuk/tautkan Google (transparan).
+    - assets/images/
 
   fonts:
     - family: PlusJakartaSans

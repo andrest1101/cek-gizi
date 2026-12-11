@@ -7,8 +7,10 @@ import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_surfaces.dart';
 import 'package:cekgizi/core/theme/app_text_styles.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
-import 'package:cekgizi/features/account/presentation/widgets/link_account_sheet.dart';
+import 'package:go_router/go_router.dart';
+
 import 'package:cekgizi/features/auth/presentation/providers/auth_providers.dart';
+import 'package:cekgizi/features/auth/presentation/widgets/google_logo.dart';
 
 /// Kartu "Keamanan akun": status akun anonim/tertaut + aksi tautkan email,
 /// Google, masuk, dan keluar. Data tetap di `auth.uid` yang sama saat
@@ -28,6 +30,7 @@ class AccountLinkSection extends ConsumerWidget {
           AccountLinkSuccess.linked => AppStrings.accountLinkLinkSuccess,
           AccountLinkSuccess.signedIn => AppStrings.accountLinkSignInSuccess,
           AccountLinkSuccess.signedOut => AppStrings.accountLinkSignOutSuccess,
+          AccountLinkSuccess.guest => AppStrings.authGuestSuccess,
         };
         ScaffoldMessenger.of(
           context,
@@ -100,12 +103,12 @@ class AccountLinkSection extends ConsumerWidget {
               children: [
                 if (status.email != null)
                   _IdentityPill(
-                    icon: Icons.mail_outline_rounded,
+                    icon: const Icon(Icons.mail_outline_rounded),
                     label: AppStrings.accountLinkSignedInAs(status.email!),
                   ),
                 if (status.hasGoogle)
                   const _IdentityPill(
-                    icon: Icons.g_mobiledata_rounded,
+                    icon: GoogleLogo(size: 16),
                     label: AppStrings.accountLinkGoogleLabel,
                   ),
               ],
@@ -131,10 +134,10 @@ class AccountLinkSection extends ConsumerWidget {
                 FilledButton.tonalIcon(
                   onPressed: linkState.busy
                       ? null
-                      : () => showLinkAccountSheet(context),
+                      : () => context.push('/auth/register'),
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                  icon: const Icon(Icons.mail_outline_rounded, size: 18),
-                  label: const Text(AppStrings.accountLinkEmailAction),
+                  icon: const Icon(Icons.shield_rounded, size: 18),
+                  label: const Text(AppStrings.authAccountSecureAction),
                 ),
                 OutlinedButton.icon(
                   onPressed: linkState.busy
@@ -143,8 +146,8 @@ class AccountLinkSection extends ConsumerWidget {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 48),
                   ),
-                  icon: const Icon(Icons.login_rounded, size: 18),
-                  label: const Text(AppStrings.accountLinkGoogleAction),
+                  icon: const GoogleLogo(size: 18),
+                  label: const Text(AppStrings.authRegisterGoogleAction),
                 ),
               ],
             ),
@@ -153,14 +156,14 @@ class AccountLinkSection extends ConsumerWidget {
               child: TextButton(
                 onPressed: linkState.busy
                     ? null
-                    : () => showLinkAccountSheet(context, signIn: true),
+                    : () => context.push('/auth/login'),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(0, 48),
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
                   ),
                 ),
-                child: const Text(AppStrings.accountLinkSignInSwitch),
+                child: const Text(AppStrings.authAccountSignInOther),
               ),
             ),
           ],
@@ -172,7 +175,7 @@ class AccountLinkSection extends ConsumerWidget {
   Future<void> _linkGoogle(BuildContext context, WidgetRef ref) async {
     final opened = await ref
         .read(accountLinkProvider.notifier)
-        .continueWithGoogle();
+        .continueWithGoogleFor(signIn: false);
     if (!context.mounted) return;
     if (opened) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -208,7 +211,7 @@ class AccountLinkSection extends ConsumerWidget {
 class _IdentityPill extends StatelessWidget {
   const _IdentityPill({required this.icon, required this.label});
 
-  final IconData icon;
+  final Widget icon;
   final String label;
 
   @override
@@ -226,7 +229,10 @@ class _IdentityPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: colors.textSecondary),
+          IconTheme(
+            data: IconThemeData(size: 16, color: colors.textSecondary),
+            child: icon,
+          ),
           const SizedBox(width: 4),
           Text(
             label,

@@ -18,6 +18,7 @@ final class LocalPrefs {
   static const _keyReminderDailyHour = 'reminder_daily_hour';
   static const _keyReminderDailyMinute = 'reminder_daily_minute';
   static const _keyThemeMode = 'theme_mode';
+  static const _keyAuthGateDismissed = 'auth_gate_dismissed';
 
   /// Nilai tersimpan untuk tiga pilihan tema.
   static const themeModeLight = 'light';
@@ -63,10 +64,17 @@ final class LocalPrefs {
 
   Future<void> setThemeMode(String value) => _prefs.setString(
     _keyThemeMode,
-    value == themeModeDark || value == themeModeSystem
-        ? value
-        : themeModeLight,
+    value == themeModeDark || value == themeModeSystem ? value : themeModeLight,
   );
+
+  /// Pengguna memilih "Lanjutkan sebagai tamu" pada Auth Gate. Flag ini
+  /// hanya menekan gate pada peluncuran berikutnya; bukan bukti akun.
+  /// Direset saat keluar akun atau hapus akun (`clearAll`).
+  bool get isAuthGateDismissed =>
+      _prefs.getBool(_keyAuthGateDismissed) ?? false;
+
+  Future<void> setAuthGateDismissed(bool value) =>
+      _prefs.setBool(_keyAuthGateDismissed, value);
 
   /// Hapus SEMUA flag lokal (first-run, consent, tur singkat, reminder).
   /// Dipakai saat akun dihapus (UX-5): pengguna kembali ke mulai pertama.

@@ -14,7 +14,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> signInAnonymously() async {
     if (_client.auth.currentSession != null) return;
-    await _client.auth.signInAnonymously();
+    await _guard(() => _client.auth.signInAnonymously());
   }
 
   @override

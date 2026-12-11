@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cekgizi/core/storage/local_prefs.dart';
 import 'package:cekgizi/core/supabase/supabase_client_provider.dart';
 import 'package:cekgizi/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:cekgizi/features/auth/domain/failures/auth_failure.dart';
@@ -44,7 +45,7 @@ final accountLinkStatusProvider = Provider<AccountLinkStatus>((ref) {
 });
 
 /// Hasil sukses terakhir (dipakai UI untuk snackbar sekali jalan).
-enum AccountLinkSuccess { linked, signedIn, signedOut }
+enum AccountLinkSuccess { linked, signedIn, signedOut, guest }
 
 /// State alur tautkan / masuk akun.
 final class AccountLinkState {
@@ -54,10 +55,14 @@ final class AccountLinkState {
     this.pendingEmail,
     this.failure,
     this.success,
+    this.guestContinued = false,
   });
 
   final bool busy;
   final bool signInMode;
+
+  /// Pengguna sesi ini memilih lanjut sebagai tamu dari Auth Gate.
+  final bool guestContinued;
 
   /// Email yang sudah dikirimi kode (langkah OTP).
   final String? pendingEmail;
@@ -72,6 +77,7 @@ final class AccountLinkState {
     String? pendingEmail,
     AuthFailureKind? failure,
     AccountLinkSuccess? success,
+    bool? guestContinued,
     bool clearFailure = false,
     bool clearSuccess = false,
     bool clearPendingEmail = false,
@@ -84,6 +90,7 @@ final class AccountLinkState {
           : pendingEmail ?? this.pendingEmail,
       failure: clearFailure ? null : failure ?? this.failure,
       success: clearSuccess ? null : success ?? this.success,
+      guestContinued: guestContinued ?? this.guestContinued,
     );
   }
 }
@@ -100,31 +107,54 @@ class AccountLinkNotifier extends Notifier<AccountLinkState> {
   AuthRepository get _repository => ref.read(authRepositoryProvider);
 
   void setSignInMode(bool value) {
-    state = AccountLinkState(signInMode: value);
+    state = AccountLinkState(
+      signInMode: value,
+      guestContinued: state.guestContinued,
+    );
+  }
+
+  /// Mulai layar Masuk/Daftar: atur tujuan dan bersihkan sisa alur lain.
+  void beginPurpose({required bool signIn}) {
+    state = AccountLinkState(
+      signInMode: signIn,
+      guestContinued: state.guestContinued,
+    );
   }
 
   void clearFeedback() {
     state = state.copyWith(clearFailure: true, clearSuccess: true);
   }
 
-  /// Kirim kode OTP: tautkan email (mode tautkan) atau masuk (mode masuk).
-  /// Mengembalikan true bila permintaan diterima server.
-  Future<bool> sendCode(String rawEmail) async {
+  /// Kirim kode OTP memakai mode yang terakhir dipilih.
+  Future<bool> sendCode(String rawEmail) =>
+      sendCodeForPurpose(rawEmail, signIn: state.signInMode);
+
+  /// Kirim kode OTP untuk tujuan eksplisit dari layar Masuk/Daftar.
+  /// Mode tautkan selalu memastikan sesi anonim ada dulu agar UID tidak berubah.
+  Future<bool> sendCodeForPurpose(
+    String rawEmail, {
+    required bool signIn,
+  }) async {
     final email = rawEmail.trim();
     if (!_looksLikeEmail(email)) {
-      state = state.copyWith(failure: AuthFailureKind.invalidEmail);
+      state = state.copyWith(
+        signInMode: signIn,
+        failure: AuthFailureKind.invalidEmail,
+      );
       return false;
     }
     state = state.copyWith(
+      signInMode: signIn,
       busy: true,
       clearFailure: true,
       clearSuccess: true,
       clearPendingEmail: true,
     );
     try {
-      if (state.signInMode) {
+      if (signIn) {
         await _repository.sendEmailSignInOtp(email);
       } else {
+        await _repository.signInAnonymously();
         await _repository.linkEmail(email);
       }
       state = state.copyWith(busy: false, pendingEmail: email);
@@ -172,14 +202,27 @@ class AccountLinkNotifier extends Notifier<AccountLinkState> {
     }
   }
 
-  /// Buka alur Google: tautkan (anonim) atau masuk (mode masuk).
-  Future<bool> continueWithGoogle() async {
-    state = state.copyWith(busy: true, clearFailure: true);
+  /// Buka alur Google memakai mode terakhir. Tetap dipakai tab Akun lama.
+  Future<bool> continueWithGoogle() =>
+      continueWithGoogleFor(signIn: state.signInMode);
+
+  /// Buka alur Google untuk tujuan eksplisit: tautkan atau masuk.
+  Future<bool> continueWithGoogleFor({required bool signIn}) async {
+    state = state.copyWith(
+      signInMode: signIn,
+      busy: true,
+      clearFailure: true,
+      clearSuccess: true,
+    );
     try {
-      final opened = state.signInMode
+      final opened = signIn
           ? await _repository.signInWithGoogle()
-          : await _repository.linkGoogle();
-      state = state.copyWith(busy: false);
+          : await _linkGooglePreservingUid();
+      state = state.copyWith(
+        busy: false,
+        failure: opened ? null : AuthFailureKind.launchFailed,
+        clearFailure: opened,
+      );
       return opened;
     } on AuthFailure catch (failure) {
       state = state.copyWith(busy: false, failure: failure.kind);
@@ -193,8 +236,41 @@ class AccountLinkNotifier extends Notifier<AccountLinkState> {
     }
   }
 
-  /// Keluar dari akun tertaut lalu lanjut sebagai anonim agar app tetap bisa
-  /// dipakai. Data server tetap aman di akun lama.
+  Future<bool> _linkGooglePreservingUid() async {
+    await _repository.signInAnonymously();
+    return _repository.linkGoogle();
+  }
+
+  /// Lanjut sebagai tamu: pastikan sesi anonim, tandai gate lokal, dan
+  /// muat ulang data milik pengguna. Kegagalan jaringan tidak menghalangi
+  /// masuk Beranda; data yang butuh server punya error/retry sendiri.
+  Future<void> continueAsGuest() async {
+    state = state.copyWith(
+      busy: true,
+      clearFailure: true,
+      clearSuccess: true,
+      clearPendingEmail: true,
+    );
+    try {
+      await _repository.signInAnonymously();
+    } catch (_) {
+      // Offline: flag lokal tetap disetel agar gate tidak mengunci aplikasi.
+    }
+    try {
+      await _prefsOrNull()?.setAuthGateDismissed(true);
+    } catch (_) {
+      // Penanda sesi ini tetap berlaku walau penyimpanan lokal gagal.
+    }
+    _resetUserScopedData();
+    state = const AccountLinkState(
+      guestContinued: true,
+      success: AccountLinkSuccess.guest,
+    );
+  }
+
+  /// Keluar dari akun tertaut. Gate dibuka lagi; sesi anonim baru hanya
+  /// dibuat bila pengguna memilih lanjut sebagai tamu. Data server lama
+  /// tetap aman dan tidak ikut terhapus.
   Future<void> signOut() async {
     state = state.copyWith(busy: true, clearFailure: true);
     try {
@@ -207,12 +283,20 @@ class AccountLinkNotifier extends Notifier<AccountLinkState> {
       return;
     }
     try {
-      await _repository.signInAnonymously();
+      await _prefsOrNull()?.setAuthGateDismissed(false);
     } catch (_) {
-      // Offline: app tetap terbuka tanpa sesi; layar lain punya coba lagi.
+      // State sesi ini tetap direset di bawah.
     }
     _resetUserScopedData();
     state = const AccountLinkState(success: AccountLinkSuccess.signedOut);
+  }
+
+  LocalPrefs? _prefsOrNull() {
+    try {
+      return ref.read(localPrefsProvider);
+    } catch (_) {
+      return null;
+    }
   }
 
   bool _looksLikeEmail(String value) {
