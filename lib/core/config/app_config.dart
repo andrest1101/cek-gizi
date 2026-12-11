@@ -24,6 +24,17 @@ abstract final class AppConfig {
   /// §5.4/5.5) - selaraskan bila env diubah.
   static const int chatDailyLimit = 30;
 
+  /// Redirect OAuth / tautan email kembali ke aplikasi (deep link).
+  ///
+  /// Skema ini HARUS terdaftar di Supabase (Authentication > URL
+  /// Configuration > Redirect URLs), di Google Cloud Console (untuk OAuth),
+  /// dan punya intent-filter yang cocok di `AndroidManifest.xml`. Bisa
+  /// dioverride saat build bila konfigurasi server memakai skema lain.
+  static const String authRedirectUrl = String.fromEnvironment(
+    'AUTH_REDIRECT_URL',
+    defaultValue: 'com.example.cekgizi://login-callback',
+  );
+
   /// Supabase project URL (bukan rahasia).
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
