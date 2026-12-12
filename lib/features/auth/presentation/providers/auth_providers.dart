@@ -186,6 +186,7 @@ class AccountLinkNotifier extends Notifier<AccountLinkState> {
     try {
       if (state.signInMode) {
         await _repository.verifyEmailSignInOtp(email: email, token: token);
+        await _clearGuestGate();
         _resetUserScopedData();
         state = const AccountLinkState(success: AccountLinkSuccess.signedIn);
       } else {
@@ -282,13 +283,17 @@ class AccountLinkNotifier extends Notifier<AccountLinkState> {
       state = state.copyWith(busy: false, failure: AuthFailureKind.unknown);
       return;
     }
+    await _clearGuestGate();
+    _resetUserScopedData();
+    state = const AccountLinkState(success: AccountLinkSuccess.signedOut);
+  }
+
+  Future<void> _clearGuestGate() async {
     try {
       await _prefsOrNull()?.setAuthGateDismissed(false);
     } catch (_) {
-      // State sesi ini tetap direset di bawah.
+      // Flag sesi ini tetap direset lewat state di bawah.
     }
-    _resetUserScopedData();
-    state = const AccountLinkState(success: AccountLinkSuccess.signedOut);
   }
 
   LocalPrefs? _prefsOrNull() {

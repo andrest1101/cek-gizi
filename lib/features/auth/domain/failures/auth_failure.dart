@@ -12,14 +12,26 @@ enum AuthFailureKind {
   /// Kode OTP salah atau kedaluwarsa.
   invalidCode,
 
+  /// Email belum punya akun (mode Masuk dengan shouldCreateUser=false).
+  emailNotFound,
+
+  /// Email belum diverifikasi.
+  emailNotConfirmed,
+
   /// Email sudah dipakai akun lain.
   emailTaken,
 
   /// Penyedia login tidak tersedia / dinonaktifkan.
   providerUnavailable,
 
+  /// Konfigurasi OAuth/redirect di server belum benar.
+  redirectMisconfigured,
+
   /// Browser / tautan tidak bisa dibuka.
   launchFailed,
+
+  /// Sesi hilang atau token kedaluwarsa.
+  sessionExpired,
 
   /// Jaringan bermasalah.
   network,

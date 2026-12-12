@@ -538,6 +538,7 @@ final class FakeAuthRepository implements AuthRepository {
   Future<bool> signInWithGoogle() async {
     signInGoogleCalls++;
     if (!googleLaunch) return false;
+    if (signedIn) await signOut();
     signedIn = true;
     google = true;
     _anonymous = false;
@@ -548,6 +549,8 @@ final class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> sendEmailSignInOtp(String value) async {
     if (sendCodeError != null) throw AuthFailure(sendCodeError!);
+    // Menyerupai implementasi nyata: keluar dari sesi tamu/anonym dulu.
+    if (signedIn) await signOut();
     lastSignInEmail = value;
   }
 

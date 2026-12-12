@@ -158,6 +158,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.lastSignInEmail, 'lama@contoh.id');
+    expect(repository.signOutCalls, greaterThan(0));
     expect(find.text(AppStrings.authOtpSignInTitle), findsOneWidget);
 
     await enterOtp(tester);
@@ -219,6 +220,17 @@ void main() {
     expect(repository.signInGoogleCalls, 0);
     expect(repository.hasGoogleIdentity, isTrue);
     expect(find.text(AppStrings.childEmptyTitle), findsOneWidget);
+  });
+
+  testWidgets('Masuk Google keluar dari sesi tamu lebih dulu', (tester) async {
+    final repository = await pumpApp(tester, prefsValues: consentPrefs());
+
+    await tapInGate(tester, find.byKey(const Key('auth-gate-google')));
+    await tester.pumpAndSettle();
+
+    expect(repository.signOutCalls, greaterThan(0));
+    expect(repository.signInGoogleCalls, 1);
+    expect(find.text(AppStrings.childEmptyCta), findsWidgets);
   });
 
   testWidgets('bantuan masuk membuka opsi kode baru', (tester) async {

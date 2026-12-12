@@ -12,10 +12,15 @@ String authFailureText(AuthFailureKind kind) => switch (kind) {
   AuthFailureKind.invalidEmail => AppStrings.authErrorInvalidEmail,
   AuthFailureKind.rateLimited => AppStrings.authErrorRateLimited,
   AuthFailureKind.invalidCode => AppStrings.authErrorInvalidCode,
+  AuthFailureKind.emailNotFound => AppStrings.authErrorEmailNotFound,
+  AuthFailureKind.emailNotConfirmed => AppStrings.authErrorEmailNotConfirmed,
   AuthFailureKind.emailTaken => AppStrings.authErrorEmailTaken,
   AuthFailureKind.providerUnavailable =>
     AppStrings.authErrorProviderUnavailable,
+  AuthFailureKind.redirectMisconfigured =>
+    AppStrings.authErrorRedirectMisconfigured,
   AuthFailureKind.launchFailed => AppStrings.authErrorGoogleLaunch,
+  AuthFailureKind.sessionExpired => AppStrings.authErrorSessionExpired,
   AuthFailureKind.network => AppStrings.authErrorNetwork,
   AuthFailureKind.unknown => AppStrings.authErrorUnknown,
 };
