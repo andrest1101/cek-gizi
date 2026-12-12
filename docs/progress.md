@@ -1907,3 +1907,148 @@ nyata dan tanpa mengubah perilaku/status/kode respons yang ter-deploy.
   internal (factory) meski perilaku sama — tempel ulang `index.ts` terbaru
   lewat Dashboard (Verify JWT ON) sebelum mengandalkan hasil di perangkat.
 - Commit belum dijalankan (manual oleh pemilik).
+
+## Fix consent/session & timeout backend (2026-12-12)
+
+### Gejala perangkat
+- Fresh install → consent selalu “Persetujuan belum tersimpan. Periksa koneksi
+  internet…” padahal internet sehat; setelah masuk, halaman berbasis Supabase
+  loading terus (Resep lokal normal).
+- Tautkan email → “Tidak ada koneksi…”; tautkan Google → “Gagal memproses
+  akun…”; Login Google di Chrome → `Error 400: redirect_uri_mismatch`.
+
+### Akar masalah (kode)
+1. Bootstrap berjalan di latar tanpa penunggu; consent bisa ditekan sebelum
+   inisialisasi SDK/sesi anonim selesai. Waktu timeout membuang hasil dan
+   tidak pernah dicoba lagi pada peluncuran itu. Consent lalu `upsert` dengan
+   `auth.uid()` null dan semua galat diterjemahkan jadi pesan internet.
+2. Repository data tidak memasang timeout HTTP; request yang menggantung
+   membuat halaman loading selamanya.
+3. Mapper auth belum mengenal sesi hilang/kedaluwarsa, dan `linkIdentity`
+   memakai access token mentah tanpa penyegaran.
+
+### Perubahan
+1. `core/supabase/backend_ready.dart`: kesiapan single-flight (inisialisasi +
+   sesi anonim) yang bisa ditunggu ulang; kegagalan tidak di-cache.
+   `bootstrapBackend`/`ensureAnonymousSession` mendelegasikan ke sana.
+2. `core/supabase/timeout_http_client.dart`: semua request Supabase kini
+   berbatas 15 detik (`http` dinyatakan sebagai dependency langsung, alasan
+   di `pubspec.yaml`), sehingga loading berakhir sebagai error + Coba lagi.
+3. Consent dan CRUD anak menunggu `requireBackendReady()`; consent memetakan
+   `UnauthenticatedFailure` (dan kode Postgres 42501/23502) ke copy sesi baru
+   `consentSessionError`, bukan pesan internet.
+4. Auth: `sessionExpired` untuk sesi hilang/`invalid_jwt`; `_ensureUsableSession`
+   membuat sesi bila kosong dan menyegarkan token yang hampir habis sebelum
+   tautkan email (dengan `emailRedirectTo` aplikasi) / konfirmasi OTP / tautkan
+   Google. Log debug hanya tipe/kode/status, tanpa isi pesan.
+5. Test baru `timeout_http_client_test.dart` (2 test: teruskan respons, timeout).
+
+### Yang TIDAK bisa diperbaiki kode — konfigurasi Google (manual pemilik)
+`redirect_uri_mismatch` berarti URI redirect yang dikirim Supabase ke Google
+tidak ada di daftar Web client. Perbaiki di **Google Cloud Console →
+Credentials → Web application client** (client yang ID/secret-nya dipasang di
+Supabase → Authentication → Providers → Google):
+- Authorized redirect URI wajib berisi persis:
+  `https://hvjqjjqgwpmpqnchnxts.supabase.co/auth/v1/callback`
+- Supabase memakai **Web** Client ID/Secret (bukan Android client) di kolom
+  Google; simpan lalu tunggu propagasi beberapa menit.
+- Android client (opsional untuk flow ini): package `com.example.cekgizi` +
+  SHA-1 signing yang dipakai build (debug keystore untuk `flutter run` debug;
+  tambahkan SHA-1 keystore rilis juga bila nanti dibuat).
+- Redirect URLs Supabase tetap berisi `com.example.cekgizi://login-callback`.
+
+### Verifikasi (2026-12-12)
+- `flutter analyze` → **No issues found!**
+- `flutter test` → **472/472 passed** (470 lama + 2 timeout client).
+- `flutter build apk --debug` → **OK Built**.
+- Google OAuth di perangkat **belum bisa lulus** sampai langkah konfigurasi
+  Google/Supabase di atas dilakukan; setelah itu ulangi uji Login Google dan
+  Tautkan Google.
+- Commit belum dijalankan (manual oleh pemilik).
+
+## Fix IZIN INTERNET Android — akar “network error” di non-debug (2026-12-12)
+
+### Temuan utama
+Gejala: Run without debugging / build non-debug → semua halaman berbasis
+Supabase menampilkan “UPS, terjadi kesalahan … periksa koneksi internet”,
+kecuali Resep (aset lokal). Tautkan email/Google juga gagal seolah tanpa
+internet, padahal jaringan sehat.
+
+Akar masalahnya bukan kode Dart dan bukan jaringan, melainkan
+`android/app/src/main/AndroidManifest.xml` **tidak memiliki izin `INTERNET`**.
+Manifest `src/debug` dan `src/profile` memilikinya (Flutter tool menyuntikkan
+untuk hot reload/debugger), sehingga gejala hanya muncul di build non-debug.
+Tanpa izin ini, Android memblokir semua request Supabase/Gemini pada level OS.
+
+### Perubahan
+1. `AndroidManifest.xml` (main): tambah
+   `android.permission.INTERNET` + `android.permission.ACCESS_NETWORK_STATE`.
+2. `test/core/android_manifest_test.dart` (baru): regresi — manifest main
+   wajib memuat kedua izin, supaya tidak hilang lagi saat refactor native.
+3. `opening_screen.dart`: `errorBuilder` Lottie kini memanggil `_finishAnyway()`
+   pada frame berikutnya. Aset rusak/missing tidak boleh mengunci splash; timer
+   pengaman 6 detik tetap dipertahankan.
+   Catatan: gejala “stuck sebelum logo” saat `flutter run` paling sering terjadi
+   karena APK masih dalam proses install (notifikasi “Installing …app-debug.apk”)
+   dan app dibuka sebelum instalasi selesai. Biarkan instalasi selesai dulu,
+   atau pasang manual `flutter build apk --debug` + `adb install -r ...`.
+
+### Verifikasi (2026-12-12)
+- Merged manifest **debug** dan **release** mengandung `INTERNET` dan
+  `ACCESS_NETWORK_STATE` (dicek di
+  `build/app/intermediates/merged_manifests/{debug,release}/.../AndroidManifest.xml`).
+- `flutter build apk --debug` → **OK Built**;
+  `flutter build apk --release` → **OK Built** (64,3 MB).
+- `flutter analyze` → **No issues found!**
+- `flutter test` → **473/473 passed** (472 + test regresi manifest; test splash
+  tetap hijau).
+- Google OAuth: setelah izin INTERNET ada, langkah `redirect_uri_mismatch`
+  (Web client callback URI di Google Console) tetap wajib diselesaikan pemilik.
+- Commit belum dijalankan (manual oleh pemilik).
+
+## Fix alur masuk email/Google — sesi tamu tidak dibawa masuk (2026-12-12)
+
+### Konfirmasi pemilik
+Penyebab `redirect_uri_mismatch` ditemukan: Client ID sempat salah dimasukkan
+ke kolom Client Secret di Supabase. Client Secret yang benar (diawali
+`GOCSPX-`) sudah dipasang, dan Google Console hanya memuat callback Supabase
+yang valid.
+
+### Perubahan kode
+1. `AuthRepositoryImpl.sendEmailSignInOtp`: keluar dari sesi anonim/akun lama
+   lebih dulu (`SignOutScope.local`, data server tidak dihapus), lalu
+   `signInWithOtp(email, emailRedirectTo: AppConfig.authRedirectUrl,
+   shouldCreateUser: false)` — hanya akun yang sudah terdaftar yang boleh
+   masuk, dan tautan email kembali ke aplikasi.
+2. `AuthRepositoryImpl.signInWithGoogle`: sama, keluar dari sesi lama sebelum
+   membuka browser OAuth. Tautkan Google (tab Akun) tetap mempertahankan UID
+   anonim.
+3. `mapAuthExceptionToFailure` diekstrak jadi fungsi murni agar bisa ditest:
+   `rate_limit`/`over_email_send` → rateLimited; `user_not_found`/
+   `invalid_credentials` → emailNotFound (copy: daftar dulu);
+   `email_not_confirmed` → emailNotConfirmed; `email_exists` → emailTaken;
+   `signup_disabled`/`email_provider_disabled`/`otp_disabled` →
+   providerUnavailable; `redirect_uri_mismatch`/`invalid_client` →
+   redirectMisconfigured; `session_not_found`/`invalid_jwt` → sessionExpired;
+   retryable fetch → network; sisanya unknown. Semua copy ramah di
+   `AppStrings`; log debug hanya tipe/kode/status.
+4. `AccountLinkNotifier`: flag tamu dihapus setelah verifikasi masuk email
+   berhasil dan saat keluar akun; data user diinvalidasi seperti sebelumnya.
+5. Test baru `auth_failure_mapper_test.dart` (8 test), fake auth menyerupai
+   sign-out sebelum OTP/OAuth, dan test alur menyatakan `signOutCalls > 0`.
+
+### Verifikasi (2026-12-12)
+- `flutter analyze` → **No issues found!**
+- `flutter test` → **482/482 passed** (8 test mapper, test alur OTP with
+  sign-out, dan test Google sign-in dengan sign-out).
+- Build ulang wajib: `flutter clean`, `flutter pub get`, lalu
+  `flutter build apk --debug` / pasang manual dengan `adb install -r`.
+
+### Catatan konfigurasi server yang masih menentukan keberhasilan
+- Supabase Auth → Email → **Secure email change = ON** agar OTP penautan
+  benar-benar dipakai.
+- Template Magic Link dan Confirm email change harus memuat `{{ .Token }}`
+  bila UI enam kotak OTP dipakai; `{{ .ConfirmationURL }}` juga disertakan.
+- SMTP kustom disarankan agar batas email bawaan Supabase tidak memicu
+  rate limit saat uji berulang.
+- Commit belum dijalankan (manual oleh pemilik).
