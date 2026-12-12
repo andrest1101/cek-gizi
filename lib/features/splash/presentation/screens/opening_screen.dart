@@ -166,8 +166,14 @@ class _OpeningScreenState extends ConsumerState<OpeningScreen>
                       unawaited(_play());
                     }
                   },
-                  errorBuilder: (context, error, stackTrace) =>
-                      const _Wordmark(),
+                  errorBuilder: (context, error, stackTrace) {
+                    // Aset rusak/missing tidak boleh mengunci splash: lembar
+                    // fallback langsung lanjut (timer 6 dtk tetap jaga-jaga).
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) _finishAnyway();
+                    });
+                    return const _Wordmark();
+                  },
                 ),
               );
             },
