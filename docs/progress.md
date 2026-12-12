@@ -1811,3 +1811,99 @@ aturan gizi.
 - Edge Function `delete-account` + migrasi `delete_account` harus ter-deploy
   sebelum tombol hapus akun dipakai di perangkat.
 - Commit belum dijalankan (manual oleh pemilik).
+
+## UX-27 — Auth Gate full-screen sebelum Beranda (2026-12-11)
+
+### Keputusan
+- Urutan baru: Splash → Onboarding → Consent → **Auth Gate** → Beranda.
+  Consent tetap sebelum email/Google diproses. Sesi anonim tetap dibuat di
+  latar untuk RLS/offline; gate boleh dilewati lewat “Lanjutkan sebagai tamu”
+  dan penanda lokal `auth_gate_dismissed` membuat tamu berikutnya langsung ke
+  Beranda. Pengguna tertaut selalu melewati gate.
+- Metode passwordless: OTP email + Google. Tidak ada layar kata sandi/reset
+  palsu; bantuan memakai layar “Tidak bisa masuk?”. **Daftar menautkan** ke
+  `uid` anonim (data tidak pindah); **Masuk** memakai akun yang sudah tertaut.
+- Logo Google memakai aset pemilik `assets/images/google_logo.png`
+  (transparan, didaftarkan di `pubspec.yaml`, decode dibatasi `cacheWidth`).
+
+### Perubahan
+1. **Routing**: route `/auth/welcome|login|register|otp|recovery`, guard
+   berurutan onboarding → consent → gate, dan `refreshListenable` dari
+   `authChangesProvider` + `accountLinkProvider` agar OTP/Google yang kembali
+   dari browser langsung membuka Beranda. Cabang onboarding/consent ke Beranda
+   hanya aktif setelah keduanya selesai.
+2. **Provider**: `AccountLinkState` kini membawa tujuan eksplisit
+   (`sendCodeForPurpose`/`continueWithGoogleFor`/`beginPurpose`), status tamu,
+   `continueAsGuest()` (buat sesi anonim + setel flag lokal, tetap boleh lanjut
+   saat offline), dan `signOut()` yang membuka gate lagi (tidak lagi membuat
+   sesi anonim prematur). Penautan selalu memastikan sesi anonim ada dulu.
+3. **UI**: `AuthScaffold` (top bar merek, hero solid ber-ring, konten scroll,
+   footer tetap), `AuthEmailField`, `OtpCodeField` enam kotak (paste,
+   backspace, fokus berurutan), `AuthFeedback`, dan `GoogleLogo`. Welcome
+   menaruh aksi email/Google sebelum kartu manfaat agar terlihat tanpa scroll;
+   kartu manfaat, catatan privasi, warp pengalih Masuk/Daftar, kartu email
+   tujuan, timer kirim ulang OTP 30 dtk, dan opsi bantuan pemulihan membuat
+   alur tidak polos. Semua copy di `AppStrings`; tanpa gradien/warna mentah.
+4. **Tab Akun**: kartu Keamanan akun kini membuka layar Daftar/Masuk
+   full-screen (`LinkAccountSheet` dihapus) dan memakai logo Google yang sama;
+   ekspor dan hapus akun tidak berubah.
+5. **Dok**: PRD §5.6/§6.1 dan `docs/ui-guidelines.md` (v3.7) diselaraskan
+   dengan alur gate ini.
+
+### Verifikasi (2026-12-11)
+- `flutter analyze` → **No issues found!**
+- `flutter test` → **470/470 passed** (11 test alur auth gate: tampil setelah
+  consent, tamu + persistensi, tertaut melewati gate, daftar OTP, masuk OTP,
+  email/kode salah, Google penautan, bantuan, pintu tab Akun; 10 test layout
+  360dp @1,3 light/dark untuk kelima layar auth).
+- `flutter build apk --debug` → **OK Built**.
+- DoD §10.1: gradien 0; `Colors.*` (selain `transparent`) di
+  `lib/features`+`lib/shared` 0; tidak ada kunci Gemini hardcoded.
+- Commit belum dijalankan (manual oleh pemilik).
+
+### Belum terverifikasi (butuh perangkat)
+- Template email Supabase benar-benar memuat token OTP untuk alur masuk dan
+  penautan email; tautan email juga harus kembali ke aplikasi.
+- Putaran Google: penautan dari sesi anonim dan masuk ke akun lama (perilaku
+  `signInWithOAuth` saat sesi anonim masih ada perlu dibuktikan di perangkat).
+- Rasa animasi, keyboard pada layar OTP, dan tampilan dark di perangkat nyata.
+
+## Batch 10A — Test Edge Function Deno dengan Gemini di-mock (2026-12-11)
+
+### Ruang lingkup
+Menutup PRD §9.2 baris Edge Function: validasi skema, kuota, red flag, dan
+pemetaan galat untuk `analyze-meal` + `ask-nutrition`, tanpa memanggil Gemini
+nyata dan tanpa mengubah perilaku/status/kode respons yang ter-deploy.
+
+### Perubahan
+1. **Refactor terukur (satu berkas tetap per fungsi, deploy Dashboard aman)**:
+   handler produksi dipindah ke factory `createAskNutritionHandler(deps)` /
+   `createAnalyzeMealHandler(deps)` dengan deps `authenticate`,
+   `consumeQuota`, dan `generate`. Implementasi default
+   (`createDefaultAskDeps`/`createDefaultAnalyzeMealDeps`) memuat logika
+   Supabase/Gemini yang sama (model, timeout 45 dtk, outcome log metadata).
+   Server hanya berjalan bila `CEKGIZI_SKIP_SERVE != "1"`; variabel itu tidak
+   disetel di produksi.
+2. **Test baru** `supabase/functions/ask-nutrition/index_test.ts` (14 test) dan
+   `supabase/functions/analyze-meal/index_test.ts` (12 test): 401 tanpa/tidak
+   valid Bearer, 400 metode/input tidak valid sebelum kuota/Gemini, 413 gambar
+   besar, red flag emergency/refer tanpa memakai kuota, prioritas emergency,
+   kuota 429/502 sebelum Gemini, privasi konteks (nama/tanggal lahir dari
+   konteks tidak diteruskan; hanya usia + jenis kelamin), sukses tervalidasi,
+   timeout 504, unavailable 502, dan output Gemini di luar skema ditolak 502.
+3. **CI**: `.github/workflows/ci.yml` menambah `denoland/setup-deno@v2` dan
+   `deno test --allow-read --allow-env --allow-net` untuk kedua test file
+   setelah `flutter test`.
+4. Tidak ada dependency Flutter baru. Deno lokal dijalankan lewat
+   `npx deno` (mesin Windows ini tidak punya biner `deno` di PATH).
+
+### Verifikasi (2026-12-11)
+- `deno check` kedua `index.ts` → bersih.
+- `deno test ...` → **26 passed, 0 failed** (14 ask-nutrition + 12 analyze-meal).
+- `flutter analyze` → **No issues found!**; `flutter test` → **470/470 passed**
+  (tidak ada kode Dart yang berubah di batch ini selain dokumentasi).
+- DoD §10.1 tetap bersih.
+- **Deploy ulang manual tetap diperlukan**: kedua fungsi berubah struktur
+  internal (factory) meski perilaku sama — tempel ulang `index.ts` terbaru
+  lewat Dashboard (Verify JWT ON) sebelum mengandalkan hasil di perangkat.
+- Commit belum dijalankan (manual oleh pemilik).

@@ -428,7 +428,7 @@ Alur: (1) cek red flag (3.8) tanpa LLM, (2) cek kuota, (3) panggil Gemini. Instr
 
 - **Keep-alive:** GitHub Actions terjadwal setiap 3 hari memanggil fungsi `health`.
 - **Backup:** GitHub Actions terjadwal mingguan menjalankan dump database ke penyimpanan privat. Jangan simpan dump di repo.
-- **Auth:** aktifkan Anonymous Sign-Ins dan penautan akun manual di dasbor. Tautkan ke email (OTP) atau Google lewat fitur linking Supabase. Agent memverifikasi dokumentasi terbaru.
+- **Auth:** aktifkan Anonymous Sign-Ins dan penautan akun manual di dasbor. Tautkan ke email (OTP) atau Google lewat fitur linking Supabase. Template email harus memuat token OTP; redirect OAuth memakai `com.example.cekgizi://login-callback`. Agent memverifikasi dokumentasi terbaru.
 - **Migrasi:** semua perubahan skema lewat `supabase/migrations`, tidak lewat dasbor.
 
 ---
@@ -437,7 +437,7 @@ Alur: (1) cek red flag (3.8) tanpa LLM, (2) cek kuota, (3) panggil Gemini. Instr
 
 ### 6.1 Alur Pertama Kali
 
-Splash → Onboarding (3 layar) → **Consent** (wajib setuju) → masuk anonim otomatis → **Tambah anak** → Beranda. Setelah anak pertama dan pengukuran pertama tersimpan, tampilkan ajakan "Amankan akunmu" (tautkan email/Google) satu kali, bisa ditunda.
+Splash → Onboarding (3 layar) → **Consent** (wajib setuju) → **Auth Gate** full-screen → Beranda. Sesi anonim dibuat otomatis di latar untuk RLS/offline. Auth Gate menawarkan Masuk/Daftar dengan OTP email atau Google (tanpa kata sandi), bantuan “Tidak bisa masuk?”, dan **Lanjutkan sebagai tamu**. Daftar menautkan email/Google ke `uid` anonim yang sama agar data tidak berpindah; Masuk memakai akun yang sudah tertaut. Pengguna tertaut dan tamu yang sudah memilih lanjut melewati gate pada peluncuran berikutnya. Keluar dari tab Akun membuka lagi Auth Gate.
 
 ### 6.2 Navigasi
 
