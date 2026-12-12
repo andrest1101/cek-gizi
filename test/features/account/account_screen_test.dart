@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cekgizi/app.dart';
 import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/storage/local_prefs.dart';
+import 'package:cekgizi/features/auth/presentation/providers/auth_providers.dart';
 import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/chat/presentation/providers/chat_providers.dart';
@@ -32,11 +33,13 @@ void main() {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
     });
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           localPrefsProvider.overrideWithValue(prefs),
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
           childRepositoryProvider.overrideWithValue(
             FakeChildRepository(children),
           ),

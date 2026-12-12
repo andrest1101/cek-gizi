@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cekgizi/app.dart';
 import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/storage/local_prefs.dart';
+import 'package:cekgizi/features/auth/presentation/providers/auth_providers.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/chat/presentation/providers/chat_providers.dart';
 import 'package:cekgizi/features/growth/presentation/providers/growth_providers.dart';
@@ -28,6 +29,7 @@ void main() {
       ProviderScope(
         overrides: [
           localPrefsProvider.overrideWithValue(prefs),
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
           childRepositoryProvider.overrideWithValue(
             FakeChildRepository([fakeChild()]),
           ),
@@ -68,15 +70,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  ThemeMode currentTheme(WidgetTester tester) => tester
-      .widgetList<MaterialApp>(find.byType(MaterialApp))
-      .first
-      .themeMode!;
+  ThemeMode currentTheme(WidgetTester tester) =>
+      tester.widgetList<MaterialApp>(find.byType(MaterialApp)).first.themeMode!;
 
   testWidgets('Default tema = terang', (tester) async {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
     });
     await pumpApp(tester, prefs);
 
@@ -91,6 +92,7 @@ void main() {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
     });
     await pumpApp(tester, prefs);
     await openAppearance(tester);
@@ -109,6 +111,7 @@ void main() {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
       'theme_mode': 'dark',
     });
     await pumpApp(tester, prefs);
@@ -129,6 +132,7 @@ void main() {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
       'theme_mode': 'bukan-tema',
     });
     await pumpApp(tester, prefs);
@@ -150,6 +154,7 @@ void main() {
       final prefs = await prefsFor({
         'onboarding_completed': true,
         'consent_version_accepted': '2',
+        'auth_gate_dismissed': true,
         'theme_mode': brightness == Brightness.light
             ? LocalPrefs.themeModeLight
             : LocalPrefs.themeModeDark,
@@ -168,6 +173,7 @@ void main() {
     final prefs = await prefsFor({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
     });
     await pumpApp(tester, prefs);
     await tester.tap(find.text(AppStrings.navAccount));

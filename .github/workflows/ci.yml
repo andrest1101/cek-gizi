@@ -30,3 +30,11 @@ jobs:
 
       - name: Test
         run: flutter test
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Test Edge Functions (Gemini di-mock)
+        run: deno test --allow-read --allow-env --allow-net supabase/functions/ask-nutrition/index_test.ts supabase/functions/analyze-meal/index_test.ts

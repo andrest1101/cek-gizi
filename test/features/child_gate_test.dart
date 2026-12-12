@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cekgizi/app.dart';
 import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/storage/local_prefs.dart';
+import 'package:cekgizi/features/auth/presentation/providers/auth_providers.dart';
 import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
 import 'package:cekgizi/features/children/domain/repositories/child_repository.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
@@ -41,8 +42,7 @@ final class _FailThenSucceedRepository implements ChildRepository {
     required DateTime birthDate,
     required Sex sex,
     required String avatarKey,
-  }) async =>
-      child;
+  }) async => child;
 
   @override
   Future<ChildProfile> updateChild(ChildProfile child) async => child;
@@ -66,8 +66,7 @@ final class _SlowChildRepository implements ChildRepository {
     required DateTime birthDate,
     required Sex sex,
     required String avatarKey,
-  }) async =>
-      child;
+  }) async => child;
 
   @override
   Future<ChildProfile> updateChild(ChildProfile child) async => child;
@@ -83,12 +82,14 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'onboarding_completed': true,
       'consent_version_accepted': '2',
+      'auth_gate_dismissed': true,
     });
     final prefs = await LocalPrefs.load();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           localPrefsProvider.overrideWithValue(prefs),
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
           childRepositoryProvider.overrideWithValue(repository),
           growthRepositoryProvider.overrideWithValue(
             FakeGrowthRepository(const []),
@@ -138,42 +139,44 @@ void main() {
     expect(find.text('Arka'), findsWidgets);
   });
 
-  testWidgets('Akun: saat memuat menampilkan skeleton, bukan "belum ada anak"', (
-    tester,
-  ) async {
-    final child = fakeChild(nickname: 'Arka');
-    final repository = _SlowChildRepository(child);
-    await pumpApp(tester, repository);
-    await tester.tap(find.text(AppStrings.navAccount));
-    await tester.pump();
+  testWidgets(
+    'Akun: saat memuat menampilkan skeleton, bukan "belum ada anak"',
+    (tester) async {
+      final child = fakeChild(nickname: 'Arka');
+      final repository = _SlowChildRepository(child);
+      await pumpApp(tester, repository);
+      await tester.tap(find.text(AppStrings.navAccount));
+      await tester.pump();
 
-    expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('account-child-loading')), findsOneWidget);
-    expect(find.text(AppStrings.accountChildEmptyTitle), findsNothing);
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('account-child-loading')), findsOneWidget);
+      expect(find.text(AppStrings.accountChildEmptyTitle), findsNothing);
 
-    repository.completer.complete([child]);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('account-child-loading')), findsNothing);
-    expect(find.text('Arka'), findsWidgets);
-  });
+      repository.completer.complete([child]);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('account-child-loading')), findsNothing);
+      expect(find.text('Arka'), findsWidgets);
+    },
+  );
 
-  testWidgets('Makan & Tumbuh: galat menampilkan ErrorCard, bukan empty state', (
-    tester,
-  ) async {
-    await pumpApp(tester, _FailThenSucceedRepository(fakeChild()));
-    await tester.tap(find.text(AppStrings.navMakan));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('child-gate-error')), findsOneWidget);
-    expect(find.text(AppStrings.childListLoadError), findsOneWidget);
-    expect(find.text(AppStrings.growthNoChildTitle), findsNothing);
+  testWidgets(
+    'Makan & Tumbuh: galat menampilkan ErrorCard, bukan empty state',
+    (tester) async {
+      await pumpApp(tester, _FailThenSucceedRepository(fakeChild()));
+      await tester.tap(find.text(AppStrings.navMakan));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('child-gate-error')), findsOneWidget);
+      expect(find.text(AppStrings.childListLoadError), findsOneWidget);
+      expect(find.text(AppStrings.growthNoChildTitle), findsNothing);
 
-    await tester.tap(find.text(AppStrings.navGrowth));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('child-gate-error')), findsOneWidget);
-    expect(find.text(AppStrings.growthNoChildTitle), findsNothing);
-  });
+      await tester.tap(find.text(AppStrings.navGrowth));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('child-gate-error')), findsOneWidget);
+      expect(find.text(AppStrings.growthNoChildTitle), findsNothing);
+    },
+  );
 
   testWidgets('Makan: saat memuat menampilkan skeleton', (tester) async {
     final child = fakeChild();

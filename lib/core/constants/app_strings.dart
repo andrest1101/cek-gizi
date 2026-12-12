@@ -71,8 +71,10 @@ abstract final class AppStrings {
   static const consentDisclaimerTitle = 'Perlu kamu tahu';
   static const consentError =
       'Persetujuan belum tersimpan. Periksa koneksi internet kamu, lalu coba lagi.';
+  static const consentSessionError =
+      'Sesi belum siap. Tunggu sebentar, lalu coba lagi.';
   static const consentEyebrow = 'PERSETUJUAN & PRIVASI';
-  static const consentStepLabel = 'Langkah terakhir';
+  static const consentStepLabel = 'Persetujuan';
   static const consentDataItems = <({String title, String body})>[
     (
       title: 'Profil anak',
@@ -552,6 +554,7 @@ abstract final class AppStrings {
     return '$day, $met dari $total kelompok.$suffix '
         'Ketuk untuk melihat catatan.';
   }
+
   static String makanHistoryDayProgress(int met, int total) =>
       '$met dari $total kelompok';
   static const makanHistoryLegendLogged = 'Ada catatan';
@@ -896,8 +899,7 @@ abstract final class AppStrings {
   static const accountTitle = 'Akun';
   static const accountSubtitle = 'Profil anak, foto, dan pengingat kamu.';
   static const accountAppearanceTitle = 'Tampilan';
-  static const accountAppearanceBody =
-      'Pilih tema yang nyaman untuk kamu.';
+  static const accountAppearanceBody = 'Pilih tema yang nyaman untuk kamu.';
   static const accountAppearanceSemantics = 'Pilih tema tampilan';
   static const accountThemeLight = 'Terang';
   static const accountThemeDark = 'Gelap';
@@ -966,6 +968,193 @@ abstract final class AppStrings {
   static const accountDisclaimerBody =
       'Alat bantu edukasi dan pemantauan gizi, bukan alat diagnosis. '
       'Selalu konsultasikan tumbuh kembang anak ke tenaga kesehatan.';
+
+  // ── Akun: tautkan akun (Batch 9) ───────────────────────────────────
+  static const accountLinkSection = 'Keamanan akun';
+  static const accountLinkAnonymousTitle = 'Akun sementara';
+  static const accountLinkAnonymousBody =
+      'Data kamu hanya bisa diakses dari perangkat ini. Tautkan akun agar '
+      'data anak dan catatan tidak hilang saat ganti perangkat.';
+  static const accountLinkEmailAction = 'Tautkan email';
+  static const accountLinkGoogleAction = 'Tautkan Google';
+  static const accountLinkLinkedTitle = 'Akun tertaut';
+  static const accountLinkLinkedBody =
+      'Data kamu bisa dipulihkan di perangkat lain dengan akun yang sama.';
+  static const accountLinkGoogleLabel = 'Google';
+  static const accountLinkSignOut = 'Keluar';
+  static const accountLinkSignOutTitle = 'Keluar dari akun?';
+  static const accountLinkSignOutBody =
+      'Data tetap aman di akun kamu. Untuk melihatnya lagi, masuk dengan '
+      'email atau Google yang sama.';
+  static const accountLinkSignOutSuccess = 'Kamu sudah keluar.';
+  static const accountLinkSignInSwitch = 'Sudah punya akun? Masuk';
+  static const accountLinkLinkSwitch = 'Belum punya akun? Tautkan';
+  static const accountLinkLinkTitle = 'Tautkan akun';
+  static const accountLinkSignInTitle = 'Masuk ke akun';
+  static const accountLinkSheetIntro =
+      'Data anak dan catatan tetap di akun ini. Tidak ada data yang dipindah.';
+  static const accountLinkSignInIntro =
+      'Masukkan email akun yang pernah kamu tautkan.';
+  static const accountLinkEmailLabel = 'Email';
+  static const accountLinkEmailHint = 'nama@email.com';
+  static const accountLinkSendCode = 'Kirim kode';
+  static const accountLinkCodeLabel = 'Kode dari email';
+  static const accountLinkCodeHint = '6 digit';
+  static const accountLinkVerify = 'Verifikasi';
+  static const accountLinkResend = 'Kirim ulang';
+  static const accountLinkCancel = 'Batal';
+  static const accountLinkGooglePending =
+      'Selesaikan tautan di browser, lalu kembali ke aplikasi.';
+  static const accountLinkLinkSuccess = 'Akun berhasil ditautkan.';
+  static const accountLinkSignInSuccess = 'Berhasil masuk.';
+  static String accountLinkCodeSent(String email) =>
+      'Kode dikirim ke $email. Cek kotak masuk dan folder spam.';
+  static String accountLinkSignedInAs(String email) => 'Tertaut: $email';
+
+  // ── Akun: kegagalan autentikasi ────────────────────────────────────
+  static const authErrorInvalidEmail = 'Format email belum benar.';
+  static const authErrorRateLimited =
+      'Terlalu banyak percobaan atau kirim email. Tunggu beberapa menit lalu '
+      'coba lagi.';
+  static const authErrorInvalidCode =
+      'Kode salah atau kedaluwarsa. Minta kode baru.';
+  static const authErrorEmailNotFound =
+      'Email ini belum terdaftar. Tautkan email dulu lewat menu Daftar.';
+  static const authErrorEmailNotConfirmed =
+      'Email belum diverifikasi. Buka email kamu dan cek kotak masuk atau '
+      'spam.';
+  static const authErrorEmailTaken = 'Email ini sudah dipakai akun lain.';
+  static const authErrorProviderUnavailable =
+      'Metode masuk ini belum tersedia. Coba metode lain atau coba lagi '
+      'nanti.';
+  static const authErrorRedirectMisconfigured =
+      'Pengaturan masuk Google belum benar. Coba lagi nanti atau hubungi '
+      'pemilik aplikasi.';
+  static const authErrorNetwork =
+      'Tidak bisa menghubungi server. Periksa koneksi internet kamu, lalu '
+      'coba lagi.';
+  static const authErrorUnknown = 'Gagal memproses akun. Coba lagi.';
+  static const authErrorSessionExpired =
+      'Sesi loginmu sudah berakhir. Coba lagi sebentar lagi.';
+  static const authErrorGoogleLaunch = 'Tidak bisa membuka Google. Coba lagi.';
+
+  // ── Auth Gate full-screen (setelah consent, sebelum Beranda) ───────
+  static const authBack = 'Kembali';
+  static const authWelcomeEyebrow = 'AKUN CEKGIZI';
+  static const authWelcomeStep = 'Satu langkah lagi';
+  static const authStepSemantics = 'Satu langkah lagi sebelum Beranda';
+  static const authWelcomeTitle = 'Data anakmu, aman di akunmu';
+  static const authWelcomeBody =
+      'Masuk dengan kode email atau Google agar catatan anak dan '
+      'pertumbuhannya bisa dibuka lagi di perangkat lain.';
+  static const authWelcomeEmailAction = 'Masuk dengan email';
+  static const authWelcomeGoogleAction = 'Lanjutkan dengan Google';
+  static const authWelcomeRegisterQuestion = 'Baru di CekGizi? ';
+  static const authWelcomeRegisterAction = 'Daftar';
+  static const authWelcomeLoginQuestion = 'Sudah punya akun? ';
+  static const authWelcomeLoginAction = 'Masuk';
+  static const authGuestAction = 'Lanjutkan sebagai tamu';
+  static const authGuestBody =
+      'Kamu tetap bisa memakai aplikasi di perangkat ini. Data tamu '
+      'tidak bisa dipulihkan bila aplikasi dihapus atau perangkat diganti.';
+  static const authGuestSuccess = 'Kamu masuk sebagai tamu.';
+  static const authOrDivider = 'atau';
+  static const authTrustItems = <({String title, String body})>[
+    (
+      title: 'Pulih di perangkat lain',
+      body: 'Masuk dengan akun yang sama untuk melihat data kamu lagi.',
+    ),
+    (
+      title: 'Tanpa kata sandi',
+      body: 'Cukup verifikasi kode yang dikirim ke email kamu.',
+    ),
+    (
+      title: 'Foto profil tetap privat',
+      body: 'Foto profil anak hanya tersimpan di perangkat ini.',
+    ),
+  ];
+  static const authLoginTitle = 'Selamat datang kembali';
+  static const authLoginBody =
+      'Masukkan email akun yang sudah tertaut. Kami akan mengirim kode '
+      'masuk enam digit.';
+  static const authLoginSendAction = 'Kirim kode masuk';
+  static const authLoginGoogleAction = 'Masuk dengan Google';
+  static const authLoginSwitchQuestion = 'Belum punya akun? ';
+  static const authLoginSwitchAction = 'Daftar';
+  static const authLoginNote =
+      'Masuk ke akun lama tidak memindahkan data tamu yang ada di '
+      'perangkat ini.';
+  static const authRegisterTitle = 'Buat akun, data tetap di sini';
+  static const authRegisterBody =
+      'Tautkan email atau Google ke akun perangkat ini. Anak, pengukuran, '
+      'catatan makan, dan chat tidak berpindah atau hilang.';
+  static const authRegisterSendAction = 'Kirim kode pendaftaran';
+  static const authRegisterGoogleAction = 'Tautkan Google';
+  static const authRegisterSwitchQuestion = 'Sudah punya akun? ';
+  static const authRegisterSwitchAction = 'Masuk';
+  static const authRegisterNote =
+      'Akun ini memakai data yang sama dengan sesi perangkat kamu saat ini.';
+  static const authHelpAction = 'Tidak bisa masuk?';
+  static const authHelpTitle = 'Tidak bisa masuk?';
+  static const authHelpBody =
+      'Coba langkah berikut. Kamu tidak perlu kata sandi karena masuk '
+      'memakai kode email.';
+  static const authHelpResendTitle = 'Minta kode baru';
+  static const authHelpResendBody =
+      'Kirim ulang kode masuk ke email akun kamu.';
+  static const authHelpCheckTitle = 'Periksa email lagi';
+  static const authHelpCheckBody =
+      'Cek kotak masuk, folder spam, dan pastikan emailnya sama.';
+  static const authHelpGoogleTitle = 'Masuk dengan Google';
+  static const authHelpGoogleBody =
+      'Gunakan Google bila akun kamu pernah ditautkan dengan Google.';
+  static const authHelpGuestTitle = 'Lanjut sebagai tamu';
+  static const authHelpGuestBody =
+      'Buka aplikasi di perangkat ini tanpa memulihkan akun lama.';
+  static const authOtpLinkTitle = 'Masukkan kode pendaftaran';
+  static const authOtpSignInTitle = 'Masukkan kode masuk';
+  static const authOtpLinkBody =
+      'Kode dikirim untuk menautkan email ke akun perangkat ini.';
+  static const authOtpSignInBody =
+      'Kode dikirim untuk masuk ke akun yang sudah tertaut.';
+  static const authOtpLabel = 'Kode enam digit';
+  static const authOtpHint = '6 digit';
+  static const authOtpChangeEmail = 'Ganti email';
+  static const authOtpVerifyAction = 'Verifikasi dan lanjut';
+  static String authOtpResendIn(int seconds) => 'Kirim ulang ($seconds dtk)';
+  static const authOtpNoCode = 'Belum menerima kode? ';
+  static const authOtpResendAction = 'Kirim ulang';
+  static const authEmailRequired = 'Masukkan email dulu.';
+  static const authGooglePendingSignIn =
+      'Selesaikan masuk dengan Google di browser, lalu kembali ke aplikasi.';
+  static const authLinkedAlreadyTitle = 'Akun sudah tertaut';
+  static const authLinkedAlreadyBody =
+      'Kamu sudah masuk. Kembali ke Beranda untuk melanjutkan.';
+  static const authBackHome = 'Kembali ke Beranda';
+  static const authAccountSecureAction = 'Amankan akunmu';
+  static const authAccountSignInOther = 'Masuk ke akun lain';
+
+  // ── Akun: ekspor data (Batch 9) ────────────────────────────────────
+  static const accountExportTitle = 'Ekspor data';
+  static const accountExportTileSubtitle =
+      'Unduh data anak, pertumbuhan, catatan makan, dan chat.';
+  static const accountExportSheetTitle = 'Ekspor data';
+  static const accountExportSheetBody =
+      'File dibuat di perangkat dan hanya dibagikan lewat pilihan kamu. '
+      'Tidak ada data yang diunggah ke server lain.';
+  static const accountExportIncludes =
+      'Isi: profil anak, pengukuran, catatan makan, chat, dan persetujuan. '
+      'Foto profil dan foto makanan tidak ikut karena tidak disimpan di server.';
+  static const accountExportFormatJson = 'JSON';
+  static const accountExportFormatJsonBody = 'Semua data dalam satu file.';
+  static const accountExportFormatCsv = 'CSV';
+  static const accountExportFormatCsvBody =
+      'Satu file per tabel, cocok untuk spreadsheet.';
+  static const accountExportAction = 'Buat file & bagikan';
+  static const accountExportWorking = 'Menyiapkan file...';
+  static const accountExportError = 'Gagal membuat file ekspor. Coba lagi.';
+  static const accountExportSuccess = 'File ekspor siap dibagikan.';
+  static const accountExportEmpty = 'Belum ada data untuk diekspor.';
 
   // ── Resep (PRD §6.6) — katalog menunggu data tinjauan ahli gizi ────
   static const recipesEyebrow = 'RESEP';

@@ -227,37 +227,42 @@ class _CatatMakanSheetState extends ConsumerState<CatatMakanSheet> {
                     padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                     child: DecoratedBox(
                       decoration: AppSurfaces.sunken(context),
-                      child: CheckboxListTile(
-                        key: ValueKey('catat-makan-group-$code'),
-                        value: _groups.contains(code),
-                        onChanged: (value) => setState(() {
-                          if (value ?? false) {
-                            _groups.add(code);
-                          } else {
-                            _groups.remove(code);
-                          }
-                          _error = null;
-                        }),
-                        controlAffinity: ListTileControlAffinity.trailing,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                          vertical: AppSpacing.xs,
-                        ),
-                        secondary: FoodGroupLogo(
-                          code: code,
-                          size: 26,
-                        ),
-                        title: Text(
-                          AppStrings.groupShortLabel(code),
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: colors.textPrimary,
-                            fontWeight: FontWeight.w600,
+                      child: Material(
+                        // Material transparan agar ripple/background ListTile
+                        // tidak tertutup DecoratedBox di Flutter 3.47+.
+                        type: MaterialType.transparency,
+                        child: CheckboxListTile(
+                          key: ValueKey('catat-makan-group-$code'),
+                          value: _groups.contains(code),
+                          onChanged: (value) => setState(() {
+                            if (value ?? false) {
+                              _groups.add(code);
+                            } else {
+                              _groups.remove(code);
+                            }
+                            _error = null;
+                          }),
+                          controlAffinity: ListTileControlAffinity.trailing,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.xs,
                           ),
-                        ),
-                        subtitle: Text(
-                          AppStrings.groupExamples(code),
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colors.textSecondary,
+                          secondary: FoodGroupLogo(
+                            code: code,
+                            size: 26,
+                          ),
+                          title: Text(
+                            AppStrings.groupShortLabel(code),
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: Text(
+                            AppStrings.groupExamples(code),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.textSecondary,
+                            ),
                           ),
                         ),
                       ),

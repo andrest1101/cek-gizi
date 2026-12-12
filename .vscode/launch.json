@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "CekGizi — Debug",
+      "type": "dart",
+      "request": "launch",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "flutterMode": "debug",
+      "noDebug": false,
+      "templateFor": "lib/main.dart"
+    },
+    {
+      "name": "CekGizi — Run (Release)",
+      "type": "dart",
+      "request": "launch",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "flutterMode": "release",
+      "noDebug": true,
+      "templateFor": "lib/main.dart"
+    },
+    {
+      "name": "CekGizi — Profile (timeline)",
+      "type": "dart",
+      "request": "launch",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "flutterMode": "profile",
+      "noDebug": true
+    }
+  ]
+}

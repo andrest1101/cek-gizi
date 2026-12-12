@@ -41,6 +41,7 @@ const MAX_MESSAGES = 10;
 const MAX_CONTENT_CHARS = 4_000;
 const MAX_ANSWER_CHARS = 1_500;
 const MAX_FOLLOWUP_CHARS = 140;
+const CONFIGURED = Boolean(SUPABASE_URL && SERVICE_ROLE_KEY && GEMINI_API_KEY);
 
 // PRD §3.8 - daftar kata kunci harus SELARAS dengan
 // `lib/features/chat/domain/services/red_flag_checker.dart` (duplikasi
@@ -120,7 +121,7 @@ function safeLog(entry: Record<string, unknown>): void {
   console.log(JSON.stringify(entry));
 }
 
-function detectRedFlag(
+export function detectRedFlag(
   messages: ReadonlyArray<{ role: string; content: string }>,
 ): "none" | "refer_doctor" | "emergency" {
   const userText = messages
@@ -136,175 +137,149 @@ function detectRedFlag(
   return "none";
 }
 
-Deno.serve(async (req: Request) => {
-  const started = Date.now();
-  const requestId = crypto.randomUUID();
+/** Batas luar yang bisa diganti test (Batch 10A) tanpa mengubah deploy. */
+export type AskQuotaResult = "ok" | "quota_daily" | "unavailable";
 
-  if (req.method !== "POST") {
-    return jsonResponse({ error: "invalid_input" }, 400);
-  }
-  if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !GEMINI_API_KEY) {
-    return jsonResponse({ error: "misconfigured" }, 500);
-  }
+export type AskGenerateResult =
+  | { kind: "ok"; output: unknown }
+  | { kind: "timeout"; outcome: string }
+  | { kind: "unavailable"; outcome: string; status?: number };
 
-  const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
-    auth: { persistSession: false },
-  });
+export interface AskGenerateInput {
+  requestId: string;
+  systemInstruction: string;
+  contents: Array<{
+    role: string;
+    parts: Array<{ text: string }>;
+  }>;
+}
 
-  // 1) Verifikasi JWT
-  const authorization = req.headers.get("Authorization");
-  if (!authorization?.startsWith("Bearer ")) {
-    return jsonResponse({ error: "unauthorized" }, 401);
-  }
-  const jwt = authorization.slice("Bearer ".length).trim();
-  const { data: userData, error: authError } = await admin.auth.getUser(jwt);
-  if (authError || !userData?.user?.id) {
-    return jsonResponse({ error: "unauthorized" }, 401);
-  }
-  const uid = userData.user.id;
+export interface AskNutritionDeps {
+  configured: boolean;
+  authenticate: (jwt: string) => Promise<string | null>;
+  consumeQuota: (uid: string) => Promise<AskQuotaResult>;
+  generate: (input: AskGenerateInput) => Promise<AskGenerateResult>;
+}
 
-  // 2) Parse + validasi input
-  let rawBody: unknown;
-  try {
-    rawBody = await req.json();
-  } catch (_) {
-    return jsonResponse({ error: "invalid_input" }, 400);
-  }
-  const parsedInput = requestSchema.safeParse(rawBody);
-  if (!parsedInput.success) {
-    return jsonResponse({ error: "invalid_input" }, 400);
-  }
-  const { messages, context } = parsedInput.data;
+export function createAskNutritionHandler(
+  deps: AskNutritionDeps,
+): (req: Request) => Promise<Response> {
+  return async (req: Request) => {
+    const started = Date.now();
+    const requestId = crypto.randomUUID();
 
-  // 3) Red flag TANPA LLM (PRD §3.8) - tidak memakai kuota.
-  const redFlag = detectRedFlag(messages);
-  if (redFlag !== "none") {
-    const answer = redFlag === "emergency"
-      ? RED_FLAG_EMERGENCY_ANSWER
-      : RED_FLAG_REFER_DOCTOR_ANSWER;
-    safeLog({
-      request_id: requestId,
-      outcome: redFlag === "emergency" ? "red_flag_emergency" : "red_flag_refer_doctor",
-      duration_ms: Date.now() - started,
-      model: GEMINI_MODEL,
-    });
-    return jsonResponse(
-      {
-        request_id: requestId,
-        answer,
-        safety_flag: redFlag,
-        followups: [],
-      },
-      200,
-    );
-  }
-
-  // 4) Kuota atomik SEBELUM memanggil Gemini
-  const { data: quotaOk, error: quotaError } = await admin.rpc(
-    "consume_ai_quota",
-    { p_user: uid, p_kind: "chat", p_limit: CHAT_DAILY_LIMIT },
-  );
-  if (quotaError) {
-    safeLog({
-      request_id: requestId,
-      outcome: "quota_unavailable",
-      model: GEMINI_MODEL,
-    });
-    return jsonResponse({ error: "ai_unavailable" }, 502);
-  }
-  if (!quotaOk) {
-    safeLog({
-      request_id: requestId,
-      outcome: "quota_daily",
-      model: GEMINI_MODEL,
-    });
-    return jsonResponse({ error: "quota_daily" }, 429);
-  }
-
-  // 5) Panggil Gemini (timeout 45 detik). Hanya age_months + sex yang
-  //    dikirim - tidak pernah nama, tanggal lahir, atau identitas anak.
-  const systemInstruction =
-    `${SYSTEM_INSTRUCTION} Konteks anak: usia sekitar ${context.age_months} ` +
-    `bulan, jenis kelamin ${context.sex === "male" ? "laki-laki" : "perempuan"}.`;
-  const contents = messages.map((m) => ({
-    role: m.role === "assistant" ? "model" : "user",
-    parts: [{ text: m.content }],
-  }));
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
-  try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": GEMINI_API_KEY,
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: systemInstruction }],
-          },
-          contents,
-          generationConfig: {
-            response_mime_type: "application/json",
-            response_schema: {
-              type: "OBJECT",
-              properties: {
-                answer: { type: "STRING" },
-                safety_flag: {
-                  type: "STRING",
-                  format: "enum",
-                  enum: ["none", "refer_doctor", "emergency"],
-                },
-                followups: {
-                  type: "ARRAY",
-                  maxItems: 2,
-                  items: { type: "STRING" },
-                },
-              },
-              required: ["answer", "safety_flag"],
-            },
-          },
-        }),
-      },
-    );
-
-    if (!response.ok) {
-      safeLog({
-        request_id: requestId,
-        outcome: "gemini_http_error",
-        status: response.status,
-        model: GEMINI_MODEL,
-      });
-      return jsonResponse({ error: "ai_unavailable" }, 502);
+    if (req.method !== "POST") {
+      return jsonResponse({ error: "invalid_input" }, 400);
+    }
+    if (!deps.configured) {
+      return jsonResponse({ error: "misconfigured" }, 500);
     }
 
-    // 6) Parse + validasi ulang respons di server
-    const envelope = await response.json();
-    const text = envelope?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (typeof text !== "string") {
-      safeLog({
-        request_id: requestId,
-        outcome: "gemini_empty",
-        model: GEMINI_MODEL,
-      });
-      return jsonResponse({ error: "ai_unavailable" }, 502);
+    // 1) Verifikasi JWT
+    const authorization = req.headers.get("Authorization");
+    if (!authorization?.startsWith("Bearer ")) {
+      return jsonResponse({ error: "unauthorized" }, 401);
     }
-    let parsedJson: unknown;
+    const jwt = authorization.slice("Bearer ".length).trim();
+    const uid = await deps.authenticate(jwt);
+    if (!uid) {
+      return jsonResponse({ error: "unauthorized" }, 401);
+    }
+
+    // 2) Parse + validasi input
+    let rawBody: unknown;
     try {
-      parsedJson = JSON.parse(text);
+      rawBody = await req.json();
     } catch (_) {
+      return jsonResponse({ error: "invalid_input" }, 400);
+    }
+    const parsedInput = requestSchema.safeParse(rawBody);
+    if (!parsedInput.success) {
+      return jsonResponse({ error: "invalid_input" }, 400);
+    }
+    const { messages, context } = parsedInput.data;
+
+    // 3) Red flag TANPA LLM (PRD §3.8) - tidak memakai kuota.
+    const redFlag = detectRedFlag(messages);
+    if (redFlag !== "none") {
+      const answer = redFlag === "emergency"
+        ? RED_FLAG_EMERGENCY_ANSWER
+        : RED_FLAG_REFER_DOCTOR_ANSWER;
       safeLog({
         request_id: requestId,
-        outcome: "gemini_bad_json",
+        outcome: redFlag === "emergency"
+          ? "red_flag_emergency"
+          : "red_flag_refer_doctor",
+        duration_ms: Date.now() - started,
+        model: GEMINI_MODEL,
+      });
+      return jsonResponse(
+        {
+          request_id: requestId,
+          answer,
+          safety_flag: redFlag,
+          followups: [],
+        },
+        200,
+      );
+    }
+
+    // 4) Kuota atomik SEBELUM memanggil Gemini
+    const quota = await deps.consumeQuota(uid);
+    if (quota === "unavailable") {
+      safeLog({
+        request_id: requestId,
+        outcome: "quota_unavailable",
         model: GEMINI_MODEL,
       });
       return jsonResponse({ error: "ai_unavailable" }, 502);
     }
-    const parsedOutput = responseSchema.safeParse(parsedJson);
+    if (quota === "quota_daily") {
+      safeLog({
+        request_id: requestId,
+        outcome: "quota_daily",
+        model: GEMINI_MODEL,
+      });
+      return jsonResponse({ error: "quota_daily" }, 429);
+    }
+
+    // 5) Panggil Gemini (timeout 45 detik). Hanya age_months + sex yang
+    //    dikirim - tidak pernah nama, tanggal lahir, atau identitas anak.
+    const systemInstruction =
+      `${SYSTEM_INSTRUCTION} Konteks anak: usia sekitar ${context.age_months} ` +
+      `bulan, jenis kelamin ${
+        context.sex === "male" ? "laki-laki" : "perempuan"
+      }.`;
+    const contents = messages.map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }],
+    }));
+
+    const generated = await deps.generate({
+      requestId,
+      systemInstruction,
+      contents,
+    });
+    if (generated.kind === "timeout") {
+      safeLog({
+        request_id: requestId,
+        outcome: generated.outcome,
+        model: GEMINI_MODEL,
+      });
+      return jsonResponse({ error: "timeout" }, 504);
+    }
+    if (generated.kind === "unavailable") {
+      safeLog({
+        request_id: requestId,
+        outcome: generated.outcome,
+        ...(generated.status !== undefined ? { status: generated.status } : {}),
+        model: GEMINI_MODEL,
+      });
+      return jsonResponse({ error: "ai_unavailable" }, 502);
+    }
+
+    // 6) Validasi ulang respons di server
+    const parsedOutput = responseSchema.safeParse(generated.output);
     if (!parsedOutput.success) {
       safeLog({
         request_id: requestId,
@@ -327,22 +302,110 @@ Deno.serve(async (req: Request) => {
       model: GEMINI_MODEL,
     });
     return jsonResponse(result, 200);
-  } catch (err) {
-    if (err instanceof DOMException && err.name === "AbortError") {
-      safeLog({
-        request_id: requestId,
-        outcome: "timeout",
-        model: GEMINI_MODEL,
-      });
-      return jsonResponse({ error: "timeout" }, 504);
-    }
-    safeLog({
-      request_id: requestId,
-      outcome: "error",
-      model: GEMINI_MODEL,
-    });
-    return jsonResponse({ error: "ai_unavailable" }, 502);
-  } finally {
-    clearTimeout(timeout);
-  }
-});
+  };
+}
+
+function createAdminClient() {
+  return createClient(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false },
+  });
+}
+
+export function createDefaultAskDeps(): AskNutritionDeps {
+  return {
+    configured: CONFIGURED,
+    authenticate: async (jwt) => {
+      const { data: userData, error: authError } = await createAdminClient()
+        .auth.getUser(jwt);
+      if (authError || !userData?.user?.id) return null;
+      return userData.user.id;
+    },
+    consumeQuota: async (uid) => {
+      const { data: quotaOk, error: quotaError } = await createAdminClient()
+        .rpc(
+          "consume_ai_quota",
+          { p_user: uid, p_kind: "chat", p_limit: CHAT_DAILY_LIMIT },
+        );
+      if (quotaError) return "unavailable";
+      return quotaOk ? "ok" : "quota_daily";
+    },
+    generate: async ({ systemInstruction, contents }) => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": GEMINI_API_KEY!,
+            },
+            signal: controller.signal,
+            body: JSON.stringify({
+              system_instruction: {
+                parts: [{ text: systemInstruction }],
+              },
+              contents,
+              generationConfig: {
+                response_mime_type: "application/json",
+                response_schema: {
+                  type: "OBJECT",
+                  properties: {
+                    answer: { type: "STRING" },
+                    safety_flag: {
+                      type: "STRING",
+                      format: "enum",
+                      enum: ["none", "refer_doctor", "emergency"],
+                    },
+                    followups: {
+                      type: "ARRAY",
+                      maxItems: 2,
+                      items: { type: "STRING" },
+                    },
+                  },
+                  required: ["answer", "safety_flag"],
+                },
+              },
+            }),
+          },
+        );
+
+        if (!response.ok) {
+          return {
+            kind: "unavailable",
+            outcome: "gemini_http_error",
+            status: response.status,
+          };
+        }
+
+        const envelope = await response.json();
+        const text = envelope?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (typeof text !== "string") {
+          return { kind: "unavailable", outcome: "gemini_empty" };
+        }
+        try {
+          return { kind: "ok", output: JSON.parse(text) };
+        } catch (_) {
+          return { kind: "unavailable", outcome: "gemini_bad_json" };
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return { kind: "timeout", outcome: "timeout" };
+        }
+        return { kind: "unavailable", outcome: "error" };
+      } finally {
+        clearTimeout(timeout);
+      }
+    },
+  };
+}
+
+export { requestSchema, responseSchema };
+
+// Test (Batch 10A) mengimpor berkas ini; server hanya berjalan di runtime
+// produksi. Deploy Dashboard tetap menempel satu berkas dan tidak menyetel
+// variabel skip ini.
+if (Deno.env.get("CEKGIZI_SKIP_SERVE") !== "1") {
+  Deno.serve(createAskNutritionHandler(createDefaultAskDeps()));
+}

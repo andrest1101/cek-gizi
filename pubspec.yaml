@@ -51,6 +51,13 @@ dependencies:
   timezone: ^0.10.1
   lottie: ^3.3.1
   audioplayers: ^6.6.0
+  # Batch 9 (ekspor data): membuka share sheet Android/iOS agar pengguna bisa
+  # menyimpan/mengirim file ekspor JSON/CSV. Tanpa ini file hanya tersimpan di
+  # folder privat aplikasi yang tidak bisa diakses pengguna.
+  share_plus: ^11.1.0
+  # Klien HTTP dengan timeout untuk Supabase (sebelumnya transitif). Tanpa
+  # batas ini request data yang menggantung membuat layar loading selamanya.
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:
@@ -63,6 +70,16 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
   flutter_launcher_icons: ^0.14.4
+
+# Desktop Linux: implementasi `audioplayers_linux` dari pub.dev menautkan
+# GStreamer (gstreamer-1.0 / -app-1.0 / -audio-1.0). Mesin Linux tanpa paket
+# development GStreamer gagal di tahap CMake. Override lokal ini membuat
+# plugin audio tidak diregistrasi di Linux (splash tetap jalan, tanpa suara),
+# sementara Android/iOS/macOS/Windows/web memakai paket asli seperti biasa.
+# Detail: packages/audioplayers_linux_noop/lib/audioplayers_linux.dart
+dependency_overrides:
+  audioplayers_linux:
+    path: packages/audioplayers_linux_noop
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -94,6 +111,8 @@ flutter:
     - assets/logo_kelompok_norm/
     # Dua avatar default (ilustrasi milik pemilik) untuk anak tanpa foto.
     - assets/avatars/
+    # Logo Google resmi untuk tombol masuk/tautkan Google (transparan).
+    - assets/images/
 
   fonts:
     - family: PlusJakartaSans

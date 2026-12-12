@@ -1,4 +1,10 @@
+import 'dart:async';
+
 import 'package:cekgizi/domain_ref/nutrition_rules.dart';
+import 'package:cekgizi/features/account/domain/entities/export_document.dart';
+import 'package:cekgizi/features/account/domain/repositories/data_export_repository.dart';
+import 'package:cekgizi/features/auth/domain/failures/auth_failure.dart';
+import 'package:cekgizi/features/auth/domain/repositories/auth_repository.dart';
 import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
 import 'package:cekgizi/features/children/domain/repositories/child_repository.dart';
 import 'package:cekgizi/features/growth/domain/entities/growth_measurement.dart';
@@ -433,6 +439,178 @@ final class FakeRecipeRepository implements RecipeRepository {
   Future<List<Recipe>> listRecipes() async {
     if (loadError != null) throw loadError!;
     return List.of(_recipes);
+  }
+}
+
+/// Fake auth IN-MEMORY untuk widget test (tanpa Supabase).
+///
+/// Mengikuti kontrak [AuthRepository]: status anonim/tertaut bisa diatur, dan
+/// aliran [authChanges] memberi tahu UI setelah aksi.
+final class FakeAuthRepository implements AuthRepository {
+  FakeAuthRepository({
+    bool anonymous = true,
+    this.email,
+    this.google = false,
+    this.signedIn = true,
+  }) : _anonymous = anonymous;
+
+  bool _anonymous;
+  String? email;
+  bool google;
+  bool signedIn;
+  final StreamController<void> _changes = StreamController<void>.broadcast();
+
+  AuthFailureKind? sendCodeError;
+  AuthFailureKind? verifyError;
+  bool googleLaunch = true;
+
+  String? lastSignInEmail;
+  String? lastLinkEmail;
+  int signOutCalls = 0;
+  int anonymousCalls = 0;
+  int linkGoogleCalls = 0;
+  int signInGoogleCalls = 0;
+
+  void _notify() {
+    if (!_changes.isClosed) _changes.add(null);
+  }
+
+  @override
+  Stream<void> get authChanges => _changes.stream;
+
+  @override
+  bool get isSignedIn => signedIn;
+
+  @override
+  bool get isAnonymous => _anonymous;
+
+  @override
+  String? get currentEmail => email;
+
+  @override
+  String? get currentUserId => signedIn ? 'fake-user-1' : null;
+
+  @override
+  bool get hasGoogleIdentity => google;
+
+  @override
+  Future<void> signInAnonymously() async {
+    anonymousCalls++;
+    signedIn = true;
+    _anonymous = true;
+    email = null;
+    google = false;
+    _notify();
+  }
+
+  @override
+  Future<void> linkEmail(String value) async {
+    if (sendCodeError != null) throw AuthFailure(sendCodeError!);
+    signedIn = true;
+    lastLinkEmail = value;
+    email = value;
+  }
+
+  @override
+  Future<void> confirmEmailChangeOtp({
+    required String email,
+    required String token,
+  }) async {
+    if (verifyError != null) throw AuthFailure(verifyError!);
+    signedIn = true;
+    this.email = email;
+    _anonymous = false;
+    _notify();
+  }
+
+  @override
+  Future<bool> linkGoogle() async {
+    linkGoogleCalls++;
+    if (!googleLaunch) return false;
+    signedIn = true;
+    google = true;
+    _anonymous = false;
+    _notify();
+    return true;
+  }
+
+  @override
+  Future<bool> signInWithGoogle() async {
+    signInGoogleCalls++;
+    if (!googleLaunch) return false;
+    if (signedIn) await signOut();
+    signedIn = true;
+    google = true;
+    _anonymous = false;
+    _notify();
+    return true;
+  }
+
+  @override
+  Future<void> sendEmailSignInOtp(String value) async {
+    if (sendCodeError != null) throw AuthFailure(sendCodeError!);
+    // Menyerupai implementasi nyata: keluar dari sesi tamu/anonym dulu.
+    if (signedIn) await signOut();
+    lastSignInEmail = value;
+  }
+
+  @override
+  Future<void> verifyEmailSignInOtp({
+    required String email,
+    required String token,
+  }) async {
+    if (verifyError != null) throw AuthFailure(verifyError!);
+    signedIn = true;
+    this.email = email;
+    _anonymous = false;
+    _notify();
+  }
+
+  @override
+  Future<void> signOut() async {
+    signOutCalls++;
+    signedIn = false;
+    _anonymous = true;
+    email = null;
+    google = false;
+    _notify();
+  }
+
+  Future<void> dispose() => _changes.close();
+}
+
+/// Fake ekspor data: tidak menyentuh file/share sheet asli.
+final class FakeDataExportRepository implements DataExportRepository {
+  FakeDataExportRepository({List<ExportDocument>? documents, this.buildError})
+    : documents =
+          documents ??
+          const [
+            ExportDocument(
+              fileName: 'cekgizi-export.json',
+              mimeType: 'application/json',
+              content: '{"app":"CekGizi"}',
+            ),
+          ];
+
+  final List<ExportDocument> documents;
+  Object? buildError;
+  ExportFormat? lastFormat;
+  List<ExportDocument>? shared;
+  int buildCalls = 0;
+  int shareCalls = 0;
+
+  @override
+  Future<List<ExportDocument>> buildExport(ExportFormat format) async {
+    buildCalls++;
+    lastFormat = format;
+    if (buildError != null) throw buildError!;
+    return documents;
+  }
+
+  @override
+  Future<void> shareDocuments(List<ExportDocument> documents) async {
+    shareCalls++;
+    shared = documents;
   }
 }
 

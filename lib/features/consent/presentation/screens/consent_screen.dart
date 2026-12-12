@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cekgizi/core/config/app_config.dart';
 import 'package:cekgizi/core/constants/app_strings.dart';
+import 'package:cekgizi/core/errors/failures.dart';
 import 'package:cekgizi/core/storage/local_prefs.dart';
 import 'package:cekgizi/core/supabase/supabase_client_provider.dart';
 import 'package:cekgizi/core/theme/app_motion.dart';
@@ -50,6 +51,9 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
       await widget.prefs.setConsentAccepted();
       if (!mounted) return;
       context.go('/');
+    } on UnauthenticatedFailure {
+      if (!mounted) return;
+      setState(() => _error = AppStrings.consentSessionError);
     } catch (_) {
       if (!mounted) return;
       setState(() => _error = AppStrings.consentError);
@@ -73,10 +77,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
           constraints: const BoxConstraints(maxWidth: 560),
           child: Column(
             children: [
-              const SafeArea(
-                bottom: false,
-                child: _ConsentTopBar(),
-              ),
+              const SafeArea(bottom: false, child: _ConsentTopBar()),
               Expanded(
                 child: ListView(
                   key: const Key('consent-list'),
@@ -485,26 +486,32 @@ class _ConsentFooter extends StatelessWidget {
                     width: agreed ? 1.5 : 1,
                   ),
                 ),
-                child: CheckboxListTile(
-                  key: const Key('consent-agree'),
-                  value: agreed,
-                  onChanged: busy ? null : onChanged,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.control),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: 2,
-                  ),
-                  visualDensity: VisualDensity.compact,
-                  title: Text(
-                    AppStrings.consentAgreeLabel,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: colors.textPrimary,
-                      fontSize: 13,
-                      height: 1.4,
-                      fontWeight: FontWeight.w600,
+                child: Material(
+                  // Flutter 3.47 mengingatkan DecoratedBox yang menyembunyikan
+                  // background/ink ListTile. Material transparan menjaga warna
+                  // kartu tetap terlihat tanpa mengubah tampilan.
+                  type: MaterialType.transparency,
+                  child: CheckboxListTile(
+                    key: const Key('consent-agree'),
+                    value: agreed,
+                    onChanged: busy ? null : onChanged,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.control),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 2,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    title: Text(
+                      AppStrings.consentAgreeLabel,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: colors.textPrimary,
+                        fontSize: 13,
+                        height: 1.4,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -110,7 +111,12 @@ class _OpeningScreenState extends ConsumerState<OpeningScreen>
   /// Suara khas logo — diputar bersamaan dengan animasi Lottie.
   /// Reduce-motion tidak memutar suara; kegagalan audio diabaikan (bisu).
   Future<void> _playLogoSound(bool reduceMotion) async {
-    if (reduceMotion) return;
+    // Desktop Linux tidak memakai implementasi audio (butuh GStreamer).
+    // Singkirkan lebih awal agar tidak ada langganan EventChannel yang gagal.
+    if (reduceMotion ||
+        (!kIsWeb && defaultTargetPlatform == TargetPlatform.linux)) {
+      return;
+    }
     try {
       final player = AudioPlayer();
       _player = player;
@@ -160,8 +166,14 @@ class _OpeningScreenState extends ConsumerState<OpeningScreen>
                       unawaited(_play());
                     }
                   },
-                  errorBuilder: (context, error, stackTrace) =>
-                      const _Wordmark(),
+                  errorBuilder: (context, error, stackTrace) {
+                    // Aset rusak/missing tidak boleh mengunci splash: lembar
+                    // fallback langsung lanjut (timer 6 dtk tetap jaga-jaga).
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) _finishAnyway();
+                    });
+                    return const _Wordmark();
+                  },
                 ),
               );
             },
