@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:cekgizi/core/supabase/backend_ready.dart';
 import 'package:cekgizi/features/children/data/models/child_model.dart';
 import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
 import 'package:cekgizi/features/children/domain/repositories/child_repository.dart';
@@ -14,11 +15,15 @@ final class ChildRepositoryImpl implements ChildRepository {
 
   @override
   Future<List<ChildProfile>> listChildren() async {
+    await requireBackendReady();
     final rows = await _client
         .from('children')
         .select('id, nickname, birth_date, sex, avatar_key')
         .order('created_at');
-    return [for (final row in rows as List) ChildModel.fromMap(row as Map<String, dynamic>).child];
+    return [
+      for (final row in rows as List)
+        ChildModel.fromMap(row as Map<String, dynamic>).child,
+    ];
   }
 
   @override
@@ -37,6 +42,7 @@ final class ChildRepositoryImpl implements ChildRepository {
         avatarKey: avatarKey,
       ),
     ).insertMap();
+    await requireBackendReady();
     final row = await _client
         .from('children')
         .insert(payload)
@@ -48,6 +54,7 @@ final class ChildRepositoryImpl implements ChildRepository {
   @override
   Future<ChildProfile> updateChild(ChildProfile child) async {
     final payload = ChildModel(child).updateMap();
+    await requireBackendReady();
     final row = await _client
         .from('children')
         .update(payload)
@@ -59,6 +66,7 @@ final class ChildRepositoryImpl implements ChildRepository {
 
   @override
   Future<void> deleteChild(String id) async {
+    await requireBackendReady();
     await _client.from('children').delete().eq('id', id);
     // growth_measurements terhapus berantai (FK on delete cascade).
   }

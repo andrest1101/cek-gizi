@@ -71,6 +71,8 @@ abstract final class AppStrings {
   static const consentDisclaimerTitle = 'Perlu kamu tahu';
   static const consentError =
       'Persetujuan belum tersimpan. Periksa koneksi internet kamu, lalu coba lagi.';
+  static const consentSessionError =
+      'Sesi belum siap. Tunggu sebentar, lalu coba lagi.';
   static const consentEyebrow = 'PERSETUJUAN & PRIVASI';
   static const consentStepLabel = 'Persetujuan';
   static const consentDataItems = <({String title, String body})>[
@@ -1012,15 +1014,28 @@ abstract final class AppStrings {
   // ── Akun: kegagalan autentikasi ────────────────────────────────────
   static const authErrorInvalidEmail = 'Format email belum benar.';
   static const authErrorRateLimited =
-      'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+      'Terlalu banyak percobaan atau kirim email. Tunggu beberapa menit lalu '
+      'coba lagi.';
   static const authErrorInvalidCode =
       'Kode salah atau kedaluwarsa. Minta kode baru.';
+  static const authErrorEmailNotFound =
+      'Email ini belum terdaftar. Tautkan email dulu lewat menu Daftar.';
+  static const authErrorEmailNotConfirmed =
+      'Email belum diverifikasi. Buka email kamu dan cek kotak masuk atau '
+      'spam.';
   static const authErrorEmailTaken = 'Email ini sudah dipakai akun lain.';
   static const authErrorProviderUnavailable =
-      'Metode ini sedang tidak tersedia. Coba nanti.';
+      'Metode masuk ini belum tersedia. Coba metode lain atau coba lagi '
+      'nanti.';
+  static const authErrorRedirectMisconfigured =
+      'Pengaturan masuk Google belum benar. Coba lagi nanti atau hubungi '
+      'pemilik aplikasi.';
   static const authErrorNetwork =
-      'Tidak ada koneksi. Periksa internet lalu coba lagi.';
+      'Tidak bisa menghubungi server. Periksa koneksi internet kamu, lalu '
+      'coba lagi.';
   static const authErrorUnknown = 'Gagal memproses akun. Coba lagi.';
+  static const authErrorSessionExpired =
+      'Sesi loginmu sudah berakhir. Coba lagi sebentar lagi.';
   static const authErrorGoogleLaunch = 'Tidak bisa membuka Google. Coba lagi.';
 
   // ── Auth Gate full-screen (setelah consent, sebelum Beranda) ───────

@@ -55,6 +55,9 @@ dependencies:
   # menyimpan/mengirim file ekspor JSON/CSV. Tanpa ini file hanya tersimpan di
   # folder privat aplikasi yang tidak bisa diakses pengguna.
   share_plus: ^11.1.0
+  # Klien HTTP dengan timeout untuk Supabase (sebelumnya transitif). Tanpa
+  # batas ini request data yang menggantung membuat layar loading selamanya.
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:

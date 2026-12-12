@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cekgizi/core/config/app_config.dart';
 import 'package:cekgizi/core/constants/app_strings.dart';
+import 'package:cekgizi/core/errors/failures.dart';
 import 'package:cekgizi/core/storage/local_prefs.dart';
 import 'package:cekgizi/core/supabase/supabase_client_provider.dart';
 import 'package:cekgizi/core/theme/app_motion.dart';
@@ -50,6 +51,9 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
       await widget.prefs.setConsentAccepted();
       if (!mounted) return;
       context.go('/');
+    } on UnauthenticatedFailure {
+      if (!mounted) return;
+      setState(() => _error = AppStrings.consentSessionError);
     } catch (_) {
       if (!mounted) return;
       setState(() => _error = AppStrings.consentError);
@@ -73,10 +77,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
           constraints: const BoxConstraints(maxWidth: 560),
           child: Column(
             children: [
-              const SafeArea(
-                bottom: false,
-                child: _ConsentTopBar(),
-              ),
+              const SafeArea(bottom: false, child: _ConsentTopBar()),
               Expanded(
                 child: ListView(
                   key: const Key('consent-list'),
