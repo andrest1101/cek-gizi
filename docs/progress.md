@@ -2052,3 +2052,120 @@ yang valid.
 - SMTP kustom disarankan agar batas email bawaan Supabase tidak memicu
   rate limit saat uji berulang.
 - Commit belum dijalankan (manual oleh pemilik).
+
+## Fix final autentikasi — bukti server, bukan dugaan (2026-12-13)
+
+### Diagnosis (dipanggil langsung ke project `hvjqjjqgwpmpqnchnxts`)
+| Uji | Jawaban nyata |
+|---|---|
+| `GET /auth/v1/settings` | `email: true`, `google: true`, `anonymous_users: true`, `disable_signup: false`, `mailer_autoconfirm: false` |
+| `POST /auth/v1/otp` + `create_user:false` | **422** `{"code":"otp_disabled","message":"Signups not allowed for otp"}` |
+| `POST /auth/v1/otp` + `create_user:true` | **500** `{"code":"unexpected_failure","message":"Error sending confirmation email"}` |
+| `PUT /auth/v1/user` (sesi anonim + email) | **500** |
+| `GET /auth/v1/authorize?provider=google` | 302 ke Google dengan `client_id=892087539412-mlv293jve5iq3vqnljbj7n7udn7n31fl` dan `redirect_uri=https://hvjqjjqgwpmpqnchnxts.supabase.co/auth/v1/callback` |
+| URL Google di atas dibuka | **Error 400: redirect_uri_mismatch** |
+
+Kesimpulan: tiga keluhan punya tiga sebab berbeda — (a) copy error salah arti,
+(b) OAuth client Google belum memuat callback Supabase, (c) SMTP/template email
+server gagal **dan** kode menerjemahkan 5xx sebagai “tidak ada koneksi”.
+
+### Koreksi keputusan sebelumnya
+Sign-out sesi tamu sebelum OTP/Google (entri 2026-12-12) **dicabut**. Endpoint
+`/otp` dan `/verify` tidak memakai sesi aktif (SDK tidak mengirim Authorization),
+jadi sign-out tidak diperlukan; justru membuat UID dan data tamu hilang bila
+pengiriman kode gagal. Sesi tamu kini dipertahankan sampai verifikasi berhasil.
+
+### Perubahan kode
+1. `AuthRepositoryImpl`:
+   - `sendEmailSignInOtp` & `signInWithGoogle` tidak lagi sign-out lebih dulu;
+     `shouldCreateUser: false` + `emailRedirectTo` tetap.
+   - `mapAuthExceptionToFailure(error, {operation})`: konteks operasi baru
+     (`AuthOperation`). `otp_disabled` → `emailNotFound` hanya pada operasi
+     Masuk-OTP (selain itu `providerUnavailable`).
+   - Semua 5xx (`AuthRetryableFetchException` **dengan** status) tidak lagi
+     dianggap jaringan: pesan berisi `sending`/`email` → `emailSendFailed`,
+     lainnya → `serverUnavailable`. Retryable **tanpa** status tetap `network`.
+   - `manual_linking_disabled` → `linkingDisabled`; fallback
+     `statusCode == null → network` dihapus.
+   - `linkEmail` mengembalikan `bool` (email langsung diterapkan tanpa OTP,
+     untuk server dengan Secure email change mati) + refresh sesi best-effort
+     agar klaim `is_anonymous` ikut segar.
+   - `confirmEmailChangeOtp` mencoba tipe `emailChange` → `signup` → `email`
+     dengan token yang sama, sehingga alur tidak bergantung template server.
+   - Log debug hanya `op/type/code/status`.
+2. `AccountLinkNotifier`: login langsung (tanpa OTP) menutup alur tanpa layar
+   kode; data milik pengguna diinvalidasi **setiap UID berubah** (menutup celah
+   login Google kembali dari browser dengan UID berbeda).
+3. UI: copy baru `authErrorEmailSendFailed`, `authErrorServerUnavailable`,
+   `authErrorLinkingDisabled`, revisi `authErrorEmailNotFound`; tombol
+   “Daftar dengan email ini” muncul saat email belum terdaftar; helper
+   `accountLinkSuccessText` dipakai bersama layar Masuk dan OTP.
+4. Test: mapper diperluas (otp_disabled kontekstual, 5xx email/server,
+   manual linking), fake auth tidak lagi sign-out, dan test alur baru untuk
+   email belum terdaftar, kegagalan kirim email, serta penautan tanpa OTP.
+
+### Verifikasi (2026-12-13)
+- `flutter analyze` → **No issues found!**
+- `flutter test` → **488/488 passed**.
+- `flutter build apk --debug` → **OK Built**.
+
+### Wajib dilakukan pemilik (di luar kode)
+1. **Email (blocker):** 500 `Error sending confirmation email` berasal dari
+   server. Cek **Supabase → Logs → Auth**, lalu pasang **Custom SMTP**
+   (Gmail App Password untuk uji cepat, atau Resend/Brevo). Pastikan template
+   Magic Link / Confirm sign up / Change email memuat `{{ .Token }}` **dan**
+   `{{ .ConfirmationURL }}`. Uji ulang: `POST /auth/v1/otp` harus **200**, bukan
+   500.
+2. **Google:** buka OAuth client **Web application** yang ID-nya
+   `892087539412-mlv293jve5iq3vqnljbj7n7udn7n31fl`, tambahkan Authorized
+   redirect URI persis
+   `https://hvjqjjqgwpmpqnchnxts.supabase.co/auth/v1/callback` (tanpa spasi/
+   trailing slash), tunggu ±5 menit, lalu ulangi. Bila client itu bukan tipe
+   Web, buat client Web baru dan perbarui Client ID + Secret di Supabase.
+3. **Manual linking = ON** di Authentication → Providers (wajib untuk
+   screen.
+- Commit belum dijalankan (manual oleh pemilik).
+
+## Guest-only MVP - tanpa menu login (2026-12-14)
+
+### Keputusan pemilik
+Setelah uji perangkat: penautan email sudah bisa, tetapi kartu Akun baru
+berubah menjadi "Akun tertaut" setelah aplikasi di-restart; OTP Masuk masih
+gagal karena server belum bisa mengirim email; Google masih diblokir oleh
+`redirect_uri_mismatch`. Pemilik memutuskan **menu login dihapus total** dan
+aplikasi dipakai penuh tanpa akun. PRD dan panduan visual ikut diperbarui agar
+tetap menjadi sumber kebenaran tunggal.
+
+### Perubahan
+1. **Routing**: `/auth/welcome|login|register|otp|recovery` dihapus. Alur baru
+   Splash - Onboarding - Consent - Beranda. `auth_gate_dismissed` dihapus dari
+   `LocalPrefs`; consent naik ke **v3** dengan pengungkapan bahwa data ikut
+   hilang bila aplikasi dihapus dan tidak ada pemulihan lintas perangkat.
+2. **Fitur auth dihapus**: semua layar/widget/provider auth, domain & repository
+   auth, use case, mapper error, dan aset `google_logo.png`. Bootstrap sesi
+   anonim dipindah ke `core/supabase/supabase_bootstrap.dart` dan tetap dipakai
+   `main.dart` + chat repository untuk RLS dan kuota AI di server.
+3. **UI Akun**: `AccountLinkSection` diganti `DeviceDataSection` - status
+   "Tanpa akun", peringatan data hilang, tombol utama **Cadangkan data** yang
+   membuka sheet ekspor JSON/CSV yang sudah ada, dan tombol **Hapus data**.
+   Copi privasi dan hapus akun diselaraskan (hapus akun -> hapus data).
+4. **Beranda**: strip "Data tersimpan di perangkat ini" dengan aksi Cadangkan,
+   plus tips sekali jalan `home-backup-tip` setelah anak pertama (bisa ditutup;
+   flag `backup_tip_seen`). Semua punya Semantics dan target 48dp.
+5. **Sesi setelah hapus data**: `resetBackendReady()` ditambahkan di
+   `backend_ready.dart` dan dipanggil setelah hapus data, supaya query
+   berikutnya membuat sesi anonim baru. Alur kembali ke `/opening` (mulai
+   pertama) karena consent ikut dihapus.
+6. **Dok**: PRD constraint 13, §4, §5.6, §6.1, §6.8, §8.3, Batch 9 dan Batch 10;
+   `docs/ui-guidelines.md` v3.8; test auth lama diganti `guest_only_flow_test.dart`.
+
+### Verifikasi (2026-12-14)
+- `flutter analyze` -> **No issues found!**
+- `flutter test` -> **453/453 passed** (3 test guest-only baru; test kartu Akun
+  diperbarui; 4 file test auth lama dihapus).
+- `flutter build apk --debug` dan `--release` -> **OK Built**.
+- DoD §10.1: gradien 0; `Colors.*` (selain transparent) di
+  `lib/features` + `lib/shared` 0; kunci Gemini hardcoded 0.
+- Tidak ada lagi ketergantungan pada SMTP Supabase, template OTP, OAuth
+  Google, atau deep link login untuk memakai aplikasi.
+- Commit belum dijalankan (manual oleh pemilik).

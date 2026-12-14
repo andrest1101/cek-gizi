@@ -59,7 +59,7 @@ void main() {
   testWidgets('Beranda shows empty state when no children yet', (tester) async {
     final prefs = await _prefs({
       'onboarding_completed': true,
-      'consent_version_accepted': '2',
+      'consent_version_accepted': '3',
       'auth_gate_dismissed': true,
     });
     await tester.pumpWidget(
@@ -91,7 +91,7 @@ void main() {
     final child = fakeChild();
     final prefs = await _prefs({
       'onboarding_completed': true,
-      'consent_version_accepted': '2',
+      'consent_version_accepted': '3',
       'auth_gate_dismissed': true,
     });
     await tester.pumpWidget(

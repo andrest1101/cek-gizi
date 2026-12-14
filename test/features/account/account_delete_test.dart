@@ -48,7 +48,7 @@ void main() {
     final child = fakeChild();
     final prefs = await prefsFor({
       'onboarding_completed': true,
-      'consent_version_accepted': '2',
+      'consent_version_accepted': '3',
       'auth_gate_dismissed': true,
       'piring_tour_seen': true,
       'reminder_daily_enabled': true,
@@ -97,7 +97,7 @@ void main() {
     final child = fakeChild();
     final prefs = await prefsFor({
       'onboarding_completed': true,
-      'consent_version_accepted': '2',
+      'consent_version_accepted': '3',
       'auth_gate_dismissed': true,
     });
     final directory = await tempDirectory();

@@ -24,7 +24,7 @@ Future<void> _pumpApp(
 }) async {
   SharedPreferences.setMockInitialValues({
     'onboarding_completed': true,
-    'consent_version_accepted': '2',
+    'consent_version_accepted': '3',
     'auth_gate_dismissed': true,
   });
   final prefs = await LocalPrefs.load();
@@ -273,7 +273,7 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({
       'onboarding_completed': true,
-      'consent_version_accepted': '2',
+      'consent_version_accepted': '3',
       'auth_gate_dismissed': true,
     });
     final prefs = await LocalPrefs.load();

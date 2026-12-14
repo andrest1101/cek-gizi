@@ -15,11 +15,10 @@ import 'package:cekgizi/features/account/presentation/widgets/account_child_stri
 import 'package:cekgizi/features/account/presentation/widgets/account_delete_dialog.dart';
 import 'package:cekgizi/features/account/presentation/widgets/account_identity_card.dart';
 import 'package:cekgizi/features/account/presentation/widgets/account_export_sheet.dart';
-import 'package:cekgizi/features/account/presentation/widgets/account_link_section.dart';
 import 'package:cekgizi/features/account/presentation/widgets/account_privacy_card.dart';
 import 'package:cekgizi/features/account/presentation/widgets/appearance_section.dart';
+import 'package:cekgizi/features/account/presentation/widgets/device_data_section.dart';
 import 'package:cekgizi/features/account/presentation/widgets/reminder_settings_section.dart';
-import 'package:cekgizi/features/auth/presentation/providers/auth_providers.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/chat/presentation/widgets/tanya_bubble.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
@@ -115,7 +114,9 @@ class AccountScreen extends ConsumerWidget {
               },
             ),
             const SizedBox(height: AppSpacing.xxl),
-            const AccountLinkSection(),
+            const SectionHeading(title: AppStrings.deviceDataSection),
+            const SizedBox(height: AppSpacing.md),
+            const DeviceDataSection(),
             const SizedBox(height: AppSpacing.xxl),
             const AppearanceSection(),
             const SizedBox(height: AppSpacing.xxl),
@@ -126,7 +127,6 @@ class AccountScreen extends ConsumerWidget {
             AccountPrivacyCard(
               onDelete: () => confirmAccountDelete(context, ref),
               onExport: () => showExportSheet(context),
-              showAnonymousNote: ref.watch(accountLinkStatusProvider).anonymous,
             ),
             const SizedBox(height: AppSpacing.xxl),
             const AccountAboutSection(),

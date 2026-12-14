@@ -12,6 +12,7 @@ import 'package:cekgizi/core/utils/greeting.dart';
 import 'package:cekgizi/core/utils/date_format.dart';
 import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
+import 'package:cekgizi/features/home/presentation/widgets/backup_data_strip.dart';
 import 'package:cekgizi/features/meals/presentation/providers/meals_providers.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/growth_status_card.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/piring_hero_card.dart';
@@ -52,6 +53,8 @@ class HomeScreen extends ConsumerWidget {
             ),
             children: [
               const _HomeHeader(),
+              const SizedBox(height: AppSpacing.md),
+              const BackupDataStrip(),
               const SizedBox(height: AppSpacing.lg),
               childrenAsync.when(
                 loading: () => const _HomeSkeleton(),
@@ -88,6 +91,10 @@ class HomeScreen extends ConsumerWidget {
                       ],
                       const SizedBox(height: AppSpacing.sectionGap),
                       const GrowthStatusCard(footer: PiringTipsCard()),
+                      if (children.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.sectionGap),
+                        const BackupTipCard(),
+                      ],
                     ],
                   );
                 },

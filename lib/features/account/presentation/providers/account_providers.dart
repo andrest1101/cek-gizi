@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cekgizi/core/supabase/backend_ready.dart';
 import 'package:cekgizi/core/supabase/supabase_client_provider.dart';
 import 'package:cekgizi/core/storage/local_prefs.dart';
 import 'package:cekgizi/features/account/data/repositories/account_repository_impl.dart';
@@ -83,6 +84,8 @@ class DeleteAccountNotifier extends Notifier<DeleteAccountState> {
       } catch (_) {
         // Sesi sudah terhapus; lanjutkan.
       }
+      // Sesi lama tidak boleh dipakai lagi oleh query berikutnya.
+      resetBackendReady();
       state = DeleteAccountState.done;
     } on AccountException {
       state = DeleteAccountState.failed;

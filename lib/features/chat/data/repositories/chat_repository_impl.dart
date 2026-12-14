@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:cekgizi/features/auth/auth_bootstrap.dart';
+import 'package:cekgizi/core/supabase/supabase_bootstrap.dart';
 import 'package:cekgizi/features/chat/data/models/chat_message_model.dart';
 import 'package:cekgizi/features/chat/data/services/chat_error_mapper.dart';
 import 'package:cekgizi/features/chat/domain/entities/assistant_reply.dart';

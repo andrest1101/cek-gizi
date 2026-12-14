@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'core/storage/local_prefs.dart';
-import 'features/auth/auth_bootstrap.dart';
+import 'core/supabase/supabase_bootstrap.dart';
 
 /// Titik masuk aplikasi.
 ///
@@ -24,4 +24,3 @@ Future<void> main() async {
     ),
   );
 }
-
