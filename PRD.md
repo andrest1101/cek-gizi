@@ -46,11 +46,11 @@
 | 6   | Target "kader Posyandu"                                        | **Fokus orang tua**. Mode kader masuk v2                                     | Kader butuh banyak anak sekaligus. Fitur v1 tidak melayani itu                                    |
 | 7   | Foto anak dan foto makanan di Storage                          | **Foto profil anak (opsional) hanya di perangkat, tidak pernah di server. Foto makanan dibuang setelah dianalisis** | Data anak itu sensitif. Meminimalkan data juga menyederhanakan v1                                 |
 | 8   | Model "Gemini 1.5 Flash / Pro"                                 | **Nama model dibaca dari env `GEMINI_MODEL`**                                | Nama model cepat usang                                                                            |
-| 9   | Tidak ada persetujuan privasi                                  | **Layar consent, ekspor data, hapus akun**                                   | Data kesehatan dan data anak termasuk data pribadi spesifik dalam UU PDP                          |
+| 9   | Tidak ada persetujuan privasi                                  | **Layar consent, ekspor/cadangkan data, hapus data**                         | Data kesehatan dan data anak termasuk data pribadi spesifik dalam UU PDP                          |
 | 10  | Chatbot tanpa pengaman teknis                                  | **Pemeriksaan red flag di server + kuota + batasan topik**                   | Ketentuan Gemini API melarang penggunaan untuk saran medis                                        |
 | 11  | Resep dengan "perkiraan makro"                                 | **Resep terkurasi dengan tag kelompok pangan, ditinjau ahli gizi**           | Konten gizi tidak boleh hasil karangan AI                                                         |
 | 12  | Target latensi AI 3–5 detik                                    | **p50 ≤ 6 detik, p95 ≤ 12 detik (ukur, jangan asumsi)**                      | Termasuk unggah foto dan inferensi vision                                                         |
-| 13  | Hanya Auth anonim                                              | **Anonim + ajakan menautkan akun**                                           | Data anonim hilang saat data aplikasi terhapus                                                    |
+| 13  | Hanya Auth anonim                                              | **Guest-only: tanpa akun/email; data perangkat + ekspor sebagai cadangan** | Fokus pada fungsi inti dan UX. Data hilang saat aplikasi dihapus, jadi pengguna diberi tombol cadangan yang jelas |
 
 ---
 
@@ -210,9 +210,9 @@ Selalu sertakan tautan "Lihat detail" yang menampilkan nilai z dan kategori resm
 ## 4. Arsitektur & Stack
 
 ```
-Flutter App ──(JWT anonim/tertaut)──► Supabase
+Flutter App ──(JWT sesi anonim privat)──► Supabase
    │                                   ├─ Postgres + RLS  (data pengguna)
-   │                                   ├─ Auth            (anonim → tertaut)
+   │                                   ├─ Auth            (anonim, tanpa menu login)
    │                                   └─ Edge Functions  ──► Gemini API
    │                                        analyze-meal | ask-nutrition | delete-account | health
    └─ Aset lokal: tabel Permenkes, nutrition_rules.json, foods_id.json, recipes.json
@@ -428,7 +428,7 @@ Alur: (1) cek red flag (3.8) tanpa LLM, (2) cek kuota, (3) panggil Gemini. Instr
 
 - **Keep-alive:** GitHub Actions terjadwal setiap 3 hari memanggil fungsi `health`.
 - **Backup:** GitHub Actions terjadwal mingguan menjalankan dump database ke penyimpanan privat. Jangan simpan dump di repo.
-- **Auth:** aktifkan Anonymous Sign-Ins dan penautan akun manual di dasbor. Tautkan ke email (OTP) atau Google lewat fitur linking Supabase. Template email harus memuat token OTP; redirect OAuth memakai `com.example.cekgizi://login-callback`. Agent memverifikasi dokumentasi terbaru.
+- **Auth:** aktifkan Anonymous Sign-Ins. Aplikasi memakai **satu sesi anonim privat per instalasi** untuk RLS dan kuota AI; tidak ada menu masuk/daftar, OTP, atau Google. Tidak perlu SMTP, template email, OAuth client, maupun deep link login. Pastikan RLS tetap diuji dengan dua pengguna.
 - **Migrasi:** semua perubahan skema lewat `supabase/migrations`, tidak lewat dasbor.
 
 ---
@@ -437,7 +437,9 @@ Alur: (1) cek red flag (3.8) tanpa LLM, (2) cek kuota, (3) panggil Gemini. Instr
 
 ### 6.1 Alur Pertama Kali
 
-Splash → Onboarding (3 layar) → **Consent** (wajib setuju) → **Auth Gate** full-screen → Beranda. Sesi anonim dibuat otomatis di latar untuk RLS/offline. Auth Gate menawarkan Masuk/Daftar dengan OTP email atau Google (tanpa kata sandi), bantuan “Tidak bisa masuk?”, dan **Lanjutkan sebagai tamu**. Daftar menautkan email/Google ke `uid` anonim yang sama agar data tidak berpindah; Masuk memakai akun yang sudah tertaut. Pengguna tertaut dan tamu yang sudah memilih lanjut melewati gate pada peluncuran berikutnya. Keluar dari tab Akun membuka lagi Auth Gate.
+Splash → Onboarding (3 layar) → **Consent** (wajib setuju) → **Beranda** langsung. Tidak ada Auth Gate, tidak ada menu Masuk/Daftar/OTP/Google, dan tidak ada "Lanjutkan sebagai tamu" — seluruh aplikasi dipakai tanpa akun. Sesi anonim dibuat otomatis di latar untuk RLS, kuota AI, dan penyimpanan data.
+
+Consent versi 3 menyatakan dengan jujur bahwa data tersimpan di perangkat dan ikut hilang bila aplikasi dihapus. Karena itu **ekspor data** ditonjolkan: strip "Data tersimpan di perangkat ini" di Beranda, kartu "Data di perangkat ini" di tab Akun, dan tips sekali jalan setelah anak pertama. Tombol "Hapus data" menghapus seluruh data, mereset prefs, dan membuat sesi anonim baru. Tidak ada mekanisme pemulihan lintas perangkat.
 
 ### 6.2 Navigasi
 
@@ -478,7 +480,7 @@ UI chat bergaya sederhana, chip pertanyaan cepat ("Ide MPASI untuk bayi 1 tahun"
 
 ### 6.8 Pengaturan
 
-Profil anak (tambah, ubah, hapus), pengingat (ukur bulanan pada tanggal pilihan, catat makan harian, default mati), amankan akun, privasi (lihat consent, **ekspor data JSON**, hapus riwayat chat, **hapus akun**), tentang dan disclaimer, sumber rujukan (Permenkes 2/2020, WHO/UNICEF).
+Profil anak (tambah, ubah, hapus), pengingat (ukur bulanan pada tanggal pilihan, catat makan harian, default mati), **kartu "Data di perangkat ini"** (status tanpa akun + tombol **Cadangkan data** + tombol **Hapus data**), privasi (lihat consent, **ekspor data JSON/CSV**, hapus riwayat chat), tentang dan disclaimer, sumber rujukan (Permenkes 2/2020, WHO/UNICEF). Tidak ada menu akun, kata sandi, atau OAuth.
 
 ### 6.9 Empty, Loading, Error
 
@@ -575,7 +577,7 @@ Text scale hingga 1,3 tanpa overflow di lebar 360dp. Semua ikon dan grafik punya
 
 ### 8.3 Kepatuhan
 
-Data kesehatan dan data anak termasuk kategori data pribadi spesifik dalam UU PDP (UU 27/2022). Wajib ada: layar consent berversi (tujuan, data yang dikumpulkan, hak pengguna), kebijakan privasi, ekspor data, hapus akun, dan minimisasi data seperti 8.1. Foto profil anak (opsional) hanya tersimpan di perangkat, tidak pernah diunggah, ikut terhapus saat profil anak dihapus, dan tidak ikut backup otomatis. **Ini bukan nasihat hukum**: pemilik proyek berkonsultasi sebelum rilis publik.
+Data kesehatan dan data anak termasuk kategori data pribadi spesifik dalam UU PDP (UU 27/2022). Wajib ada: layar consent berversi (tujuan, data yang dikumpulkan, hak pengguna), kebijakan privasi, ekspor data sebagai cadangan, hapus data, dan minimisasi data seperti 8.1. Karena aplikasi guest-only, consent harus menyatakan bahwa data ikut hilang bila aplikasi dihapus dan tidak ada pemulihan lintas perangkat. Foto profil anak (opsional) hanya tersimpan di perangkat, tidak pernah diunggah, ikut terhapus saat profil anak dihapus, dan tidak ikut backup otomatis. **Ini bukan nasihat hukum**: pemilik proyek berkonsultasi sebelum rilis publik.
 
 ### 8.4 Keamanan
 
@@ -642,7 +644,7 @@ Branch kerja `feature/app4-mvp`. Tiap batch: `flutter analyze` bersih, `flutter 
 | 6     | **Diary dan Piring Hari Ini.** Catat manual, ASI, resep → catatan, ring, tips                                                                                                           | Ring akurat terhadap aturan 3.7                     |
 | 7     | **Edge Function `ask-nutrition` + Tanya.** Red flag, kuota, UI chat, kartu aman                                                                                                         | Evaluasi keamanan 9.3(4) memenuhi target            |
 | 8     | **Resep dan pengingat.** Katalog dari `recipes.json`, filter, notifikasi lokal                                                                                                          | Pengingat muncul sesuai jadwal                      |
-| 9     | **Privasi dan akun.** Tautkan akun, ekspor data, hapus riwayat chat, `delete-account`, keep-alive dan backup terjadwal                                                                  | Hapus akun menghapus semua baris                    |
+| 9     | **Privasi dan data.** Ekspor data JSON/CSV, hapus riwayat chat, `delete-account`, keep-alive dan backup terjadwal; tanpa menu tautkan akun                                             | Hapus data menghapus semua baris milik sesi         |
 | 10    | **QA dan polish.** Evaluasi 9.3, aksesibilitas, sapu dark mode, performa, APK rilis uji                                                                                                 | Checklist 10.1 hijau                                |
 
 ### 10.1 Definition of Done

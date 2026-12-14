@@ -1,4 +1,4 @@
-# CekGizi — Spesifikasi Visual (v3.7, Auth Gate & akun anonim)
+# CekGizi — Spesifikasi Visual (v3.8, guest-only & data perangkat)
 
 Dokumen ini adalah **kontrak visual** untuk seluruh layar. PRD v2.0 tetap
 sumber kebenaran fitur; dokumen ini hanya mengatur bagaimana fitur tampil.
@@ -300,27 +300,24 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   di tengah agar hierarki terbaca. Reduce-motion = lompat halaman.
 - **Consent / persetujuan** (v2.4–v2.5): tanpa AppBar/back. Top bar merek + pil
   "Persetujuan" → **hero hijau** (`AppSurfaces.hero`) berisi ikon perisai,
-  eyebrow, judul 24/30, intro → kartu **5 baris data** berikon (profil anak,
-  foto profil (opsional), foto makanan, akses terbatas, kendali penuh;
-  divider hairline indent 68) → callout disclaimer `accentContainer` → **footer tetap** berisi
+  eyebrow, judul 24/30, intro → kartu **6 baris data** berikon (profil anak,
+  foto profil (opsional), foto makanan, akses terbatas, kendali penuh, tanpa
+  akun; divider hairline indent 68) → callout disclaimer `accentContainer` → **footer tetap** berisi
   checkbox (state terpilih `primaryContainer` + border `primary`), CTA 52dp
   (disabled sampai dicentang), dan hint penolakan. Checkbox + CTA tidak pernah
   butuh scroll. Error tampil di atas checkbox dengan `liveRegion`.
-- **Auth Gate / Masuk / Daftar** (v3.7): layar penuh setelah consent dan sebelum
-  Beranda, memakai `AuthScaffold` (top bar merek + tombol kembali opsional +
-  pil langkah yang fleksibel di 360dp, hero `AppSurfaces.hero` dengan ring
-  dekoratif, konten scroll, footer aksi tetap). Welcome menempatkan tombol
-  email/Google **sebelum** kartu manfaat agar aksi utama terlihat tanpa scroll;
-  footer berisi “Lanjutkan sebagai tamu” + catatan risikonya. Masuk dan Daftar
-  adalah layar terpisah dengan tujuan eksplisit (OTP masuk vs penautan sesi
-  anonim); keduanya memakai field email autofill, divider, tombol Google dengan
-  logo PNG resmi dari `assets/images/google_logo.png`, kartu catatan, dan
-  pengalih Masuk/Daftar. OTP memakai enam kotak 56dp (paste, backspace,
-  timer kirim ulang 30 dtk, email tujuan, “Ganti email”). “Tidak bisa masuk?”
-  membuka bantuan pemulihan (kode baru, Google, periksa email, tamu) — tidak
-  ada layar kata sandi palsu karena metode masuknya OTP. Semua error tampil
-  sebagai banner ikon+teks `liveRegion`; status sukses langsung mengarahkan ke
-  Beranda. Tab Akun hanya menampilkan status dan membuka layar full-screen ini.
+- **Guest-only, tanpa Auth Gate** (v3.8): setelah consent langsung Beranda.
+  Tidak ada layar Masuk/Daftar/OTP/Google, tidak ada tombol "Lanjut sebagai
+  tamu", dan tidak ada logo Google. Sesi anonim tetap ada di belakang layar
+  untuk RLS/kuota AI, tetapi tidak pernah ditampilkan sebagai "akun".
+  Data diberi tempat yang jelas: strip sunken di Beranda ("Data tersimpan di
+  perangkat ini" + aksi "Cadangkan") dan kartu `device-data-section` di tab
+  Akun (ikon + judul + badge "Tanpa akun" + peringatan hilangnya data + tombol
+  tonal **Cadangkan data** + teks "Hapus data"). Tips `home-backup-tip` muncul
+  sekali setelah anak pertama, bisa ditutup, dan tidak memblokir aksi utama.
+  Semua ikon/chart punya `Semantics`; status tidak hanya mengandalkan warna;
+  target sentuh ≥ 48dp; muat di 360dp @1.3 light/dark. Tidak ada gradien dan
+  tidak ada `Colors.*` mentah.
 - **Splash / opening** (v3.0): **satu layar bermerek** — splash sistem Android
   solid `#145C45` dengan ikon transparan (`splash_icon_transparent.xml`),
   lalu `OpeningScreen` memutar Lottie `assets/animations/cekgizi_opening.json`
