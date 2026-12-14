@@ -9,6 +9,7 @@ import 'package:cekgizi/core/theme/app_surfaces.dart';
 import 'package:cekgizi/core/theme/app_text_styles.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/features/account/presentation/widgets/account_export_sheet.dart';
+import 'package:cekgizi/shared/widgets/press_scale.dart';
 
 /// Pengingat ringan di Beranda bahwa data hidup di perangkat, dengan aksi
 /// cadangan yang bisa dipakai kapan saja tanpa membuka Pengaturan.
@@ -42,10 +43,12 @@ class BackupDataStrip extends StatelessWidget {
                 ),
               ),
             ),
-            TextButton(
-              onPressed: () => showExportSheet(context),
-              style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
-              child: const Text(AppStrings.homeBackupStripAction),
+            PressScale(
+              child: TextButton(
+                onPressed: () => showExportSheet(context),
+                style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                child: const Text(AppStrings.homeBackupStripAction),
+              ),
             ),
           ],
         ),

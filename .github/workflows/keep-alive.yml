@@ -1,0 +1,21 @@
+name: Supabase keep-alive
+
+# Supabase gratis meng-pause proyek setelah 1 minggu tanpa aktivitas.
+# Cron ini memanggil Edge Function `health` (tanpa auth) tiap 3 hari.
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health function
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          URL="${SUPABASE_URL:-https://hvjqjjqgwpmpqnchnxts.supabase.co}"
+          echo "Menjaga proyek tetap aktif: $URL/functions/v1/health"
+          curl --fail --silent --show-error --max-time 30 "$URL/functions/v1/health"
+          echo

@@ -2169,3 +2169,66 @@ tetap menjadi sumber kebenaran tunggal.
 - Tidak ada lagi ketergantungan pada SMTP Supabase, template OTP, OAuth
   Google, atau deep link login untuk memakai aplikasi.
 - Commit belum dijalankan (manual oleh pemilik).
+
+## Audit PRD & status demo/portofolio (2026-12-14)
+
+### Kesimpulan
+Audit menyeluruh PRD v2 terhadap kode menunjukkan **hampir semua batch sudah
+terimplementasi dan aman secara teknik** (RLS dua pengguna lulus, tidak ada
+kunci di repo/log, tanpa gradien/`Colors.*` mentah, red flag & kuota di server,
+EXIF/GPS foto dibuang, foto profil dikecualikan backup). Namun aplikasi **belum
+100% siap rilis publik**: ada keterbatasan konten dan operasional yang sengaja
+diterima pemilik untuk kebutuhan demo/portofolio.
+
+### Keterbatasan yang diterima (tidak di-semunyikan)
+1. `assets/data/foods_id.json` belum ada; pencarian pangan bernama tidak
+   diimplementasi. Jalur "ketuk kelompok pangan" dipakai penuh dan berfungsi
+   offline. Aku dilarang mengarang data pangan.
+2. `nutrition_rules.json` dan `recipes.json` masih `reviewed_by: null`;
+   UI menampilkan penanda "belum ditinjau ahli gizi" sesuai PRD §9.1.
+3. Cloud Billing Gemini belum aktif (keputusan pemilik) ? uji terbatas pada
+   foto non-sensitif oleh tim.
+4. APK rilis masih debug-signed; keystore rilis menyusul sebelum distribusi.
+5. Evaluasi §9.3 (60 foto, SUS 5-8 orang tua, p50/p95, 30+20 prompt) dan
+   verifikasi perangkat tertentu belum selesai.
+
+### Penutupan yang bisa dari kode
+- `ExportSerializer` kini memakai `AppConfig.appName`, bukan literal.
+- `.github/workflows/keep-alive.yml` (cron 3 hari, panggil `health`).
+- `.github/workflows/backup.yml` (cron mingguan, dump ke storage privat;
+  skip dengan peringatan bila secret belum lengkap).
+- `docs/deployment-checklist.md`: langkah deploy empat Edge Function, secrets,
+  migrasi, uji RLS, dan daftar gerbang rilis.
+- Commit belum dijalankan (manual oleh pemilik).
+
+## Jalur A + B - operasional & polish UI/UX (2026-12-14)
+
+### Jalur A (operasional)
+- `ExportSerializer` kini memakai `AppConfig.appName` untuk field `app` dan
+  nama berkas, bukan literal `CekGizi`.
+- `.github/workflows/keep-alive.yml` baru: cron tiap 3 hari memanggil Edge
+  Function `health` (Verify JWT OFF).
+- `.github/workflows/backup.yml` baru: cron mingguan `supabase db dump` ke
+  storage privat; skip dengan peringatan bila secret belum lengkap.
+- `docs/deployment-checklist.md` baru: deploy empat Edge Function, secrets,
+  migrasi, uji RLS ulang, dan daftar gerbang rilis yang masih terbuka.
+
+### Jalur B (UI/UX presentation-only, tanpa dependency baru)
+- `SheetDragHandle` diekstrak ke `shared/widgets/` menggantikan lima kelas
+  `_DragHandle` duplikat di sheet Makan.
+- `PressScale` baru: umpan balik tekan 0.98 dengan `AppMotion.fast`, memakai
+  `Listener` agar tidak merebut gesture tombol. Dipakai di CTA hero Piring,
+  tombol Cadangkan di strip Beranda, dan tombol Cadangkan data di Akun.
+- `ScreenHeader`: eyebrow jadi huruf besar beraksen titik; `SectionHeading`:
+  bilah aksen 3x18 sebelum judul. Keduanya memakai token, bukan warna mentah.
+- `GrowthStatusCard`: judul status berganti lewat `AnimatedSwitcher` dengan
+  `AppMotion.normal` dan hormati reduce-motion.
+- Test baru `test/features/ui_polish_test.dart` (4 test) untuk handle, tombol,
+  header, dan section heading.
+
+### Verifikasi (2026-12-14)
+- `flutter analyze` -> **No issues found!**
+- `flutter test` -> **457/457 passed**.
+- `flutter build apk --debug` dan `--release` -> **OK Built**.
+- DoD §10.1 tetap hijau: gradien 0, `Colors.*` mentah 0, kunci Gemini 0.
+- Commit belum dijalankan (manual oleh pemilik).

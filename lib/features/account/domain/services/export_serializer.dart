@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cekgizi/core/config/app_config.dart';
 import 'package:cekgizi/features/account/domain/entities/export_document.dart';
 
 /// Mengubah [ExportSnapshot] menjadi berkas JSON atau CSV.
@@ -89,14 +90,16 @@ abstract final class ExportSerializer {
 
   static ExportDocument _jsonDocument(ExportSnapshot snapshot) {
     final payload = <String, Object?>{
-      'app': 'CekGizi',
+      'app': AppConfig.appName,
       'format_version': 1,
       'exported_at': snapshot.exportedAt.toUtc().toIso8601String(),
       'account': snapshot.account,
       ...snapshot.tables,
     };
     return ExportDocument(
-      fileName: 'cekgizi-export-${fileStamp(snapshot.exportedAt)}.json',
+      fileName:
+          '${AppConfig.appName.toLowerCase().replaceAll(' ', '-')}-export-'
+          '${fileStamp(snapshot.exportedAt)}.json',
       mimeType: 'application/json',
       content: const JsonEncoder.withIndent('  ').convert(payload),
     );

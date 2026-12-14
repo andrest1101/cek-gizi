@@ -1,0 +1,55 @@
+name: Supabase database backup
+
+# Backup mingguan ke storage privat. TIDAK menyimpan dump di repo.
+# Secret yang diperlukan (semua wajib agar job benar-benar jalan):
+#   DATABASE_URL           - connection string Supabase (service/owner, JANGAN di-commit)
+#   BACKUP_S3_URI          - tujuan privat, mis. s3://nama-bucket/cekgizi-backup
+#   AWS_ACCESS_KEY_ID
+#   AWS_SECRET_ACCESS_KEY
+#   AWS_REGION
+# Bila belum diset, job skip dengan peringatan dan tidak menggagalkan CI.
+on:
+  schedule:
+    - cron: '23 3 * * 0'
+  workflow_dispatch:
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cek konfigurasi secret
+        id: check
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_S3_URI: ${{ secrets.BACKUP_S3_URI }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_S3_URI" ] || \
+             -z "$AWS_ACCESS_KEY_ID" || -z "$AWS_SECRET_ACCESS_KEY" || \
+             -z "$AWS_REGION" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secret backup belum lengkap; backup dilewati."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Buat dump database
+        if: steps.check.outputs.ready == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npx -y supabase db dump --db-url "$DATABASE_URL" -f cegkizi-dump.sql
+
+      - name: Unggah ke storage privat
+        if: steps.check.outputs.ready == 'true'
+        env:
+          BACKUP_S3_URI: ${{ secrets.BACKUP_S3_URI }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+        run: |
+          STAMP=$(date +%Y%m%d)
+          aws s3 cp cegkizi-dump.sql \
+            "$BACKUP_S3_URI/cekgizi-$STAMP.sql" --only-show-errors
+          rm -f cegkizi-dump.sql

@@ -17,6 +17,7 @@ import 'package:cekgizi/features/meals/presentation/providers/meals_providers.da
 import 'package:cekgizi/features/meals/presentation/widgets/food_group_logo.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/hero_pattern_painter.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/piring_ring.dart';
+import 'package:cekgizi/shared/widgets/press_scale.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
 
 /// Kartu hero "Piring Hari Ini" di Beranda (PRD §6.3).
@@ -167,14 +168,16 @@ class _PiringContent extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                FilledButton.icon(
-                  onPressed: () => context.go('/makan'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colors.onHeroSurface,
-                    foregroundColor: colors.heroSurface,
+                PressScale(
+                  child: FilledButton.icon(
+                    onPressed: () => context.go('/makan'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colors.onHeroSurface,
+                      foregroundColor: colors.heroSurface,
+                    ),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text(AppStrings.piringCta),
                   ),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text(AppStrings.piringCta),
                 ),
               ],
             ),
