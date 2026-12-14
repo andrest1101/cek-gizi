@@ -85,7 +85,7 @@ Future<void> _pumpHome(
 }) async {
   final prefs = await _prefs({
     'onboarding_completed': true,
-    'consent_version_accepted': '2',
+    'consent_version_accepted': '3',
     'auth_gate_dismissed': true,
   });
 
@@ -126,7 +126,7 @@ Future<void> _pumpSheet(
         localPrefsProvider.overrideWithValue(
           await _prefs({
             'onboarding_completed': true,
-            'consent_version_accepted': '2',
+            'consent_version_accepted': '3',
             'auth_gate_dismissed': true,
           }),
         ),

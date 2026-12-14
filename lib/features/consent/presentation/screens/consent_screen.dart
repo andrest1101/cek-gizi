@@ -321,6 +321,7 @@ const _consentDataIcons = <IconData>[
   Icons.photo_camera_rounded,
   Icons.lock_rounded,
   Icons.tune_rounded,
+  Icons.no_accounts_rounded,
 ];
 
 class _ConsentDataRow extends StatelessWidget {

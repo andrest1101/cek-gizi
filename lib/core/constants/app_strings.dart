@@ -58,8 +58,12 @@ abstract final class AppStrings {
   static const consentBullets = <String>[
     'Data yang tersimpan: nama panggilan, tanggal lahir, jenis kelamin, berat, tinggi, dan catatan perkembangannya.',
     'Foto makanan dikirim hanya untuk dikenali oleh AI dan dihapus setelah dianalisis. Foto tidak disimpan.',
-    'Data kamu sendiri yang bisa mengaksesnya (pengamanan tingkat baris di server).',
-    'Kamu bisa mengekspor data, menghapus riwayat chat, atau menghapus akun beserta seluruh datanya kapan pun di Pengaturan.',
+    'Data ini tersimpan di perangkat kamu dan diakses dengan sesi privat '
+        '(pengamanan tingkat baris di server). Tidak perlu akun atau email.',
+    'Kamu bisa mengekspor data sebagai cadangan, menghapus riwayat chat, '
+        'atau menghapus seluruh data kapan pun di Pengaturan.',
+    'Bila aplikasi dihapus dari perangkat, data yang tersimpan ikut hilang '
+        'dan tidak bisa dipulihkan. Simpan cadangan bila perlu.',
   ];
   static const consentAgreeLabel =
       'Saya setuju data anak saya disimpan untuk tujuan pemantauan dan edukasi.';
@@ -103,8 +107,14 @@ abstract final class AppStrings {
     (
       title: 'Kendali penuh',
       body:
-          'Ekspor data, hapus riwayat chat, atau hapus akun beserta seluruh '
-          'datanya kapan pun di Pengaturan.',
+          'Ekspor data sebagai cadangan, hapus riwayat chat, atau hapus '
+          'seluruh data kapan pun di Pengaturan.',
+    ),
+    (
+      title: 'Tidak perlu akun',
+      body:
+          'Cukup buka aplikasi. Bila aplikasi dihapus, data ikut hilang '
+          'kecuali kamu sudah menyimpan cadangan.',
     ),
   ];
 
@@ -925,11 +935,11 @@ abstract final class AppStrings {
   static String accountMeasurementDaysAgo(int days) => '$days hari lalu';
   static const accountPrivacyTitle = 'Privasi & data';
   static const accountPrivacyAnonymousNote =
-      'Akun ini masih anonim. Bila aplikasi dihapus atau perangkat diganti, '
-      'data di server tidak bisa diakses kembali.';
+      'Data ini tersimpan di perangkat kamu. Bila aplikasi dihapus, data ikut '
+      'hilang — cadangkan dulu bila ingin menyimpannya.';
   static const accountPrivacyChildTitle = 'Profil anak';
   static const accountPrivacyChildBody =
-      'Tersimpan di akun anonim kamu dan hanya bisa diakses dari akun ini.';
+      'Tersimpan di perangkat ini dan hanya bisa diakses dari perangkat ini.';
   static const accountPrivacyPhotoTitle = 'Foto profil';
   static const accountPrivacyPhotoBody =
       'Opsional, hanya di perangkat ini, dan tidak pernah diunggah.';
@@ -939,15 +949,38 @@ abstract final class AppStrings {
   static const accountPrivacyReminderTitle = 'Pengingat';
   static const accountPrivacyReminderBody =
       'Hanya di perangkat ini dan bisa dimatikan kapan saja.';
-  static const accountDeleteTitle = 'Hapus akun';
+
+  // ── Data di perangkat (guest-only, tanpa akun/email) ────────────────
+  static const deviceDataSection = 'Data kamu';
+  static const deviceDataTitle = 'Data di perangkat ini';
+  static const deviceDataBody =
+      'Anak, pengukuran, catatan makan, dan chat tersimpan di perangkat ini. '
+      'Kamu tidak perlu akun atau email untuk memakai aplikasi.';
+  static const deviceDataWarning =
+      'Bila aplikasi dihapus, data di perangkat ini ikut hilang. Simpan '
+      'cadangan bila kamu ingin menyimpannya.';
+  static const deviceDataBadge = 'Tanpa akun';
+  static const deviceDataExportAction = 'Cadangkan data';
+  static const deviceDataExportHint =
+      'Berkas JSON atau CSV dibagikan lewat pilihan kamu.';
+  static const homeBackupStrip = 'Data tersimpan di perangkat ini';
+  static const homeBackupStripAction = 'Cadangkan';
+  static const backupTipTitle = 'Simpan cadangan datamu';
+  static const backupTipBody =
+      'Data bisa hilang bila aplikasi dihapus. Ekspor sekali klik untuk '
+      'menyimpannya.';
+  static const backupTipAction = 'Cadangkan sekarang';
+  static const backupTipDismiss = 'Nanti saja';
+
+  static const accountDeleteTitle = 'Hapus data';
   static const accountDeleteBody =
       'Data anak, pengukuran, catatan makan, dan chat akan dihapus permanen '
-      'dari server dan dari perangkat ini (termasuk foto profil anak). '
-      'Tindakan ini tidak bisa dibatalkan.';
-  static const accountDeleteConfirm = 'Hapus akun';
-  static const accountDeleteStarted = 'Akun sedang dihapus…';
-  static const accountDeleteDone = 'Akun dan semua datanya telah dihapus.';
-  static const accountDeleteError = 'Gagal menghapus akun. Coba lagi.';
+      'dari perangkat ini (termasuk foto profil anak). Tindakan ini tidak '
+      'bisa dibatalkan.';
+  static const accountDeleteConfirm = 'Hapus data';
+  static const accountDeleteStarted = 'Data sedang dihapus…';
+  static const accountDeleteDone = 'Data kamu sudah dihapus.';
+  static const accountDeleteError = 'Gagal menghapus data. Coba lagi.';
   static const accountDeleteCancel = 'Batal';
   static const accountDeleteTileSubtitle =
       'Semua data anak dan data terkait ikut dihapus permanen.';
@@ -1019,7 +1052,8 @@ abstract final class AppStrings {
   static const authErrorInvalidCode =
       'Kode salah atau kedaluwarsa. Minta kode baru.';
   static const authErrorEmailNotFound =
-      'Email ini belum terdaftar. Tautkan email dulu lewat menu Daftar.';
+      'Email ini belum terdaftar. Pilih Daftar untuk menautkan email ke akun '
+      'ini.';
   static const authErrorEmailNotConfirmed =
       'Email belum diverifikasi. Buka email kamu dan cek kotak masuk atau '
       'spam.';
@@ -1030,6 +1064,14 @@ abstract final class AppStrings {
   static const authErrorRedirectMisconfigured =
       'Pengaturan masuk Google belum benar. Coba lagi nanti atau hubungi '
       'pemilik aplikasi.';
+  static const authErrorLinkingDisabled =
+      'Penautan akun belum diaktifkan di server. Masuk dengan email dulu, '
+      'lalu coba lagi nanti.';
+  static const authErrorEmailSendFailed =
+      'Email belum bisa dikirim saat ini. Coba lagi beberapa saat, atau masuk '
+      'dengan Google.';
+  static const authErrorServerUnavailable =
+      'Server CekGizi sedang sibuk. Coba lagi beberapa saat lagi.';
   static const authErrorNetwork =
       'Tidak bisa menghubungi server. Periksa koneksi internet kamu, lalu '
       'coba lagi.';
@@ -1081,6 +1123,7 @@ abstract final class AppStrings {
   static const authLoginGoogleAction = 'Masuk dengan Google';
   static const authLoginSwitchQuestion = 'Belum punya akun? ';
   static const authLoginSwitchAction = 'Daftar';
+  static const authRegisterWithThisEmail = 'Daftar dengan email ini';
   static const authLoginNote =
       'Masuk ke akun lama tidak memindahkan data tamu yang ada di '
       'perangkat ini.';

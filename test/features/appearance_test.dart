@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cekgizi/app.dart';
 import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/storage/local_prefs.dart';
-import 'package:cekgizi/features/auth/presentation/providers/auth_providers.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/chat/presentation/providers/chat_providers.dart';
 import 'package:cekgizi/features/growth/presentation/providers/growth_providers.dart';
@@ -29,7 +28,6 @@ void main() {
       ProviderScope(
         overrides: [
           localPrefsProvider.overrideWithValue(prefs),
-          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
           childRepositoryProvider.overrideWithValue(
             FakeChildRepository([fakeChild()]),
           ),
@@ -76,7 +74,7 @@ void main() {
   testWidgets('Default tema = terang', (tester) async {
     final prefs = await prefsFor({
       'onboarding_completed': true,
-      'consent_version_accepted': '2',
+      'consent_version_accepted': '3',
       'auth_gate_dismissed': true,
     });
     await pumpApp(tester, prefs);
@@ -91,7 +89,7 @@ void main() {
   ) async {
     final prefs = await prefsFor({
       'onboarding_completed': true,
-      'consent_version_accepted': '2',
+      'consent_version_accepted': '3',
       'auth_gate_dismissed': true,
     });
     await pumpApp(tester, prefs);
@@ -110,7 +108,7 @@ void main() {
   testWidgets('Sistem & Terang bisa dipilih ulang', (tester) async {
     final prefs = await prefsFor({
       'onboarding_completed': true,
-      'consent_version_accepted': '2',
+      'consent_version_accepted': '3',
       'auth_gate_dismissed': true,
       'theme_mode': 'dark',
     });
@@ -131,7 +129,7 @@ void main() {
   testWidgets('Nilai tema tak dikenal jatuh ke terang', (tester) async {
     final prefs = await prefsFor({
       'onboarding_completed': true,
-      'consent_version_accepted': '2',
+      'consent_version_accepted': '3',
       'auth_gate_dismissed': true,
       'theme_mode': 'bukan-tema',
     });
@@ -153,7 +151,7 @@ void main() {
 
       final prefs = await prefsFor({
         'onboarding_completed': true,
-        'consent_version_accepted': '2',
+        'consent_version_accepted': '3',
         'auth_gate_dismissed': true,
         'theme_mode': brightness == Brightness.light
             ? LocalPrefs.themeModeLight
@@ -169,18 +167,17 @@ void main() {
     });
   }
 
-  testWidgets('Catatan akun anonim tampil di kartu privasi', (tester) async {
+  testWidgets('kartu Data di perangkat ini tampil di tab Akun', (tester) async {
     final prefs = await prefsFor({
       'onboarding_completed': true,
-      'consent_version_accepted': '2',
-      'auth_gate_dismissed': true,
+      'consent_version_accepted': '3',
     });
     await pumpApp(tester, prefs);
     await tester.tap(find.text(AppStrings.navAccount));
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.text(AppStrings.accountPrivacyAnonymousNote),
+      find.byKey(const Key('device-data-section')),
       260,
       scrollable: find
           .descendant(
@@ -191,7 +188,11 @@ void main() {
       maxScrolls: 40,
     );
     await tester.pumpAndSettle();
+
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.accountPrivacyAnonymousNote), findsOneWidget);
+    expect(find.byKey(const Key('device-data-section')), findsOneWidget);
+    expect(find.text(AppStrings.deviceDataTitle), findsOneWidget);
+    expect(find.text(AppStrings.deviceDataWarning), findsOneWidget);
+    expect(find.byKey(const Key('device-data-export')), findsOneWidget);
   });
 }

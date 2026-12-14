@@ -16,6 +16,12 @@ import 'package:cekgizi/core/supabase/timeout_http_client.dart';
 /// percobaan berikutnya mencoba lagi.
 Future<SupabaseClient?>? _inFlight;
 
+/// Buang hasil cache setelah sesi dihapus (hapus data / keluar). Pemanggil
+/// berikutnya akan membuat sesi anonim baru lewat [ensureBackendReady].
+void resetBackendReady() {
+  _inFlight = null;
+}
+
 Future<SupabaseClient?> ensureBackendReady() {
   final running = _inFlight;
   if (running != null) return running;

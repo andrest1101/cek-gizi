@@ -7,7 +7,6 @@ import 'package:cekgizi/app.dart';
 import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/storage/local_prefs.dart';
 import 'package:cekgizi/features/account/presentation/widgets/reminder_settings_section.dart';
-import 'package:cekgizi/features/auth/presentation/providers/auth_providers.dart';
 import 'package:cekgizi/features/chat/presentation/providers/chat_providers.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/growth/presentation/providers/growth_providers.dart';
@@ -20,7 +19,7 @@ import '../fakes.dart';
 Future<void> _pumpApp(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({
     'onboarding_completed': true,
-    'consent_version_accepted': '2',
+    'consent_version_accepted': '3',
     'auth_gate_dismissed': true,
   });
   final prefs = await LocalPrefs.load();
@@ -30,7 +29,6 @@ Future<void> _pumpApp(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         localPrefsProvider.overrideWithValue(prefs),
-        authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
         childRepositoryProvider.overrideWithValue(FakeChildRepository([child])),
         growthRepositoryProvider.overrideWithValue(FakeGrowthRepository()),
         permenkesTablesProvider.overrideWith(

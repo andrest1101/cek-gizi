@@ -7,11 +7,6 @@ import 'package:cekgizi/core/storage/local_prefs.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/features/account/presentation/screens/account_screen.dart';
-import 'package:cekgizi/features/auth/presentation/providers/auth_providers.dart';
-import 'package:cekgizi/features/auth/presentation/screens/auth_entry_screen.dart';
-import 'package:cekgizi/features/auth/presentation/screens/auth_gate_screen.dart';
-import 'package:cekgizi/features/auth/presentation/screens/auth_otp_screen.dart';
-import 'package:cekgizi/features/auth/presentation/screens/auth_recovery_screen.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/children/presentation/screens/child_form_screen.dart';
 import 'package:cekgizi/features/children/presentation/screens/child_photo_crop_screen.dart';
@@ -33,52 +28,19 @@ import 'package:cekgizi/shared/widgets/skeleton.dart';
 final routerProvider = Provider<GoRouter>((ref) {
   final prefs = ref.watch(localPrefsProvider);
 
-  // Segarkan guard saat sesi berubah (OTP/Google kembali dari browser) atau
-  // pengguna memilih lanjut sebagai tamu. Stream auth dibaca defensif karena
-  // Supabase bisa belum selesai diinisialisasi ketika router pertama dibuat.
-  final refresh = ValueNotifier<int>(0);
-  ref.onDispose(refresh.dispose);
-  try {
-    ref.listen(authChangesProvider, (_, _) => refresh.value++);
-  } catch (_) {
-    // Layar auth tetap mendengarkan status secara lokal.
-  }
-  ref.listen(accountLinkProvider, (_, _) => refresh.value++);
-
-  bool isLinked() {
-    try {
-      final repository = ref.read(authRepositoryProvider);
-      return repository.isSignedIn && !repository.isAnonymous;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  bool guestDismissed() {
-    try {
-      return prefs.isAuthGateDismissed ||
-          ref.read(accountLinkProvider).guestContinued;
-    } catch (_) {
-      return prefs.isAuthGateDismissed;
-    }
-  }
-
-  bool gateRequired() =>
-      prefs.isConsentAccepted && !isLinked() && !guestDismissed();
-
   String nextAfterOpening() {
     if (!prefs.isOnboardingCompleted) return '/onboarding';
     if (!prefs.isConsentAccepted) return '/consent';
-    return gateRequired() ? '/auth/welcome' : '/';
+    return '/';
   }
 
   return GoRouter(
-    refreshListenable: refresh,
     initialLocation: '/opening',
     redirect: (context, state) {
       final location = state.matchedLocation;
       // Opening selalu boleh tampil sekali saat aplikasi dimulai. Setelah
-      // animasi, layar mengarahkan ke onboarding/consent/auth/beranda.
+      // animasi, pengguna masuk ke onboarding/consent/Beranda. Aplikasi
+      // berjalan sepenuhnya sebagai tamu: tidak ada gerbang login.
       if (location == '/opening') return null;
       if (!prefs.isOnboardingCompleted && location != '/onboarding') {
         return '/onboarding';
@@ -88,14 +50,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           location != '/consent') {
         return '/consent';
       }
-      final isAuthRoute = location.startsWith('/auth');
-      if (gateRequired() && !isAuthRoute) {
-        return '/auth/welcome';
-      }
       if (prefs.isOnboardingCompleted &&
           prefs.isConsentAccepted &&
-          !gateRequired() &&
-          !isAuthRoute &&
           (location == '/onboarding' || location == '/consent')) {
         return '/';
       }
@@ -119,31 +75,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: '/opening',
         builder: (context, state) =>
             OpeningScreen(nextLocation: nextAfterOpening()),
-      ),
-      GoRoute(
-        path: '/auth/welcome',
-        name: '/auth/welcome',
-        builder: (context, state) => const AuthGateScreen(),
-      ),
-      GoRoute(
-        path: '/auth/login',
-        name: '/auth/login',
-        builder: (context, state) => const AuthLoginScreen(),
-      ),
-      GoRoute(
-        path: '/auth/register',
-        name: '/auth/register',
-        builder: (context, state) => const AuthRegisterScreen(),
-      ),
-      GoRoute(
-        path: '/auth/otp',
-        name: '/auth/otp',
-        builder: (context, state) => const AuthOtpScreen(),
-      ),
-      GoRoute(
-        path: '/auth/recovery',
-        name: '/auth/recovery',
-        builder: (context, state) => const AuthRecoveryScreen(),
       ),
       GoRoute(
         path: '/scan',

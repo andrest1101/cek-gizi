@@ -87,7 +87,7 @@ Future<void> _pumpSheet(
 
   SharedPreferences.setMockInitialValues(const {
     'onboarding_completed': true,
-    'consent_version_accepted': '2',
+    'consent_version_accepted': '3',
     'auth_gate_dismissed': true,
   });
   final prefs = await LocalPrefs.load();

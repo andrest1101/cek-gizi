@@ -8,7 +8,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cekgizi/app.dart';
 import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/storage/local_prefs.dart';
-import 'package:cekgizi/features/auth/presentation/providers/auth_providers.dart';
 import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
 import 'package:cekgizi/features/children/domain/repositories/child_repository.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
@@ -81,7 +80,7 @@ void main() {
   Future<void> pumpApp(WidgetTester tester, ChildRepository repository) async {
     SharedPreferences.setMockInitialValues({
       'onboarding_completed': true,
-      'consent_version_accepted': '2',
+      'consent_version_accepted': '3',
       'auth_gate_dismissed': true,
     });
     final prefs = await LocalPrefs.load();
@@ -89,7 +88,6 @@ void main() {
       ProviderScope(
         overrides: [
           localPrefsProvider.overrideWithValue(prefs),
-          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
           childRepositoryProvider.overrideWithValue(repository),
           growthRepositoryProvider.overrideWithValue(
             FakeGrowthRepository(const []),

@@ -26,7 +26,6 @@ void main() {
               builder: (context) => SingleChildScrollView(
                 child: AccountPrivacyCard(
                   onExport: () => showExportSheet(context),
-                  showAnonymousNote: false,
                 ),
               ),
             ),

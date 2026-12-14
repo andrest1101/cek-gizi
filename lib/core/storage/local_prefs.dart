@@ -18,17 +18,17 @@ final class LocalPrefs {
   static const _keyReminderDailyHour = 'reminder_daily_hour';
   static const _keyReminderDailyMinute = 'reminder_daily_minute';
   static const _keyThemeMode = 'theme_mode';
-  static const _keyAuthGateDismissed = 'auth_gate_dismissed';
+  static const _keyBackupTipSeen = 'backup_tip_seen';
 
   /// Nilai tersimpan untuk tiga pilihan tema.
   static const themeModeLight = 'light';
   static const themeModeDark = 'dark';
   static const themeModeSystem = 'system';
 
-  /// Versi teks consent terkini - bila dinaikkan, pengguna diminta setuju lagi.
-  /// v2 (2026-11-19): teks consent menambahkan baris "Foto profil (opsional)"
-  /// yang hanya tersimpan di perangkat.
-  static const String consentVersion = '2';
+  /// v3 (2026-12-14): aplikasi berjalan sepenuhnya tanpa akun/email. Consent
+  /// kini menyatakan bahwa data tersimpan di perangkat dan ikut hilang bila
+  /// aplikasi dihapus, serta mengarahkan ke ekspor data sebagai cadangan.
+  static const String consentVersion = '3';
 
   static Future<LocalPrefs> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -67,17 +67,13 @@ final class LocalPrefs {
     value == themeModeDark || value == themeModeSystem ? value : themeModeLight,
   );
 
-  /// Pengguna memilih "Lanjutkan sebagai tamu" pada Auth Gate. Flag ini
-  /// hanya menekan gate pada peluncuran berikutnya; bukan bukti akun.
-  /// Direset saat keluar akun atau hapus akun (`clearAll`).
-  bool get isAuthGateDismissed =>
-      _prefs.getBool(_keyAuthGateDismissed) ?? false;
+  /// Tips sekali jalan "Simpan cadangan datamu" setelah anak pertama dibuat.
+  bool get isBackupTipSeen => _prefs.getBool(_keyBackupTipSeen) ?? false;
 
-  Future<void> setAuthGateDismissed(bool value) =>
-      _prefs.setBool(_keyAuthGateDismissed, value);
+  Future<void> setBackupTipSeen() => _prefs.setBool(_keyBackupTipSeen, true);
 
-  /// Hapus SEMUA flag lokal (first-run, consent, tur singkat, reminder).
-  /// Dipakai saat akun dihapus (UX-5): pengguna kembali ke mulai pertama.
+  /// Hapus SEMUA flag lokal (first-run, consent, tur singkat, reminder, tips).
+  /// Dipakai saat data dihapus: pengguna kembali ke mulai pertama.
   Future<void> clearAll() => _prefs.clear();
 
   /// Untuk tes: tulis flag mentah.

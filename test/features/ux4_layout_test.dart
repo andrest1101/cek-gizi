@@ -25,7 +25,7 @@ void main() {
   Future<LocalPrefs> prefs() async {
     SharedPreferences.setMockInitialValues({
       'onboarding_completed': true,
-      'consent_version_accepted': '2',
+      'consent_version_accepted': '3',
       'auth_gate_dismissed': true,
     });
     return LocalPrefs.load();
