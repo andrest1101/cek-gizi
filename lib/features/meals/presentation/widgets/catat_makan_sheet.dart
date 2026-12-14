@@ -7,6 +7,7 @@ import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_surfaces.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/core/time/clock.dart';
+import 'package:cekgizi/shared/widgets/sheet_drag_handle.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/meals/domain/entities/food_log.dart';
 import 'package:cekgizi/features/meals/domain/services/dietary_diversity.dart';
@@ -127,7 +128,7 @@ class _CatatMakanSheetState extends ConsumerState<CatatMakanSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(child: _DragHandle()),
+                Center(child: SheetDragHandle()),
                 const SizedBox(height: AppSpacing.md),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,10 +248,7 @@ class _CatatMakanSheetState extends ConsumerState<CatatMakanSheet> {
                             horizontal: AppSpacing.md,
                             vertical: AppSpacing.xs,
                           ),
-                          secondary: FoodGroupLogo(
-                            code: code,
-                            size: 26,
-                          ),
+                          secondary: FoodGroupLogo(code: code, size: 26),
                           title: Text(
                             AppStrings.groupShortLabel(code),
                             style: textTheme.bodyMedium?.copyWith(
@@ -282,11 +280,7 @@ class _CatatMakanSheetState extends ConsumerState<CatatMakanSheet> {
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
                   children: [
-                    for (final portion in const [
-                      'sedikit',
-                      'sedang',
-                      'habis',
-                    ])
+                    for (final portion in const ['sedikit', 'sedang', 'habis'])
                       ChoiceChip(
                         key: ValueKey('catat-makan-portion-$portion'),
                         label: Text(portionLabel(portion)),
@@ -331,23 +325,6 @@ class _CatatMakanSheetState extends ConsumerState<CatatMakanSheet> {
   }
 }
 
-class _DragHandle extends StatelessWidget {
-  const _DragHandle();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppTheme.colorsOf(context);
-    return Container(
-      width: 40,
-      height: 4,
-      decoration: BoxDecoration(
-        color: colors.outline,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-      ),
-    );
-  }
-}
-
 class _Label extends StatelessWidget {
   const _Label(this.text);
 
@@ -361,9 +338,9 @@ class _Label extends StatelessWidget {
       child: Text(
         text,
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: colors.textPrimary,
-              fontWeight: FontWeight.w700,
-            ),
+          color: colors.textPrimary,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

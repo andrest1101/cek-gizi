@@ -9,6 +9,7 @@ import 'package:cekgizi/core/theme/app_text_styles.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/features/account/presentation/widgets/account_delete_dialog.dart';
 import 'package:cekgizi/features/account/presentation/widgets/account_export_sheet.dart';
+import 'package:cekgizi/shared/widgets/press_scale.dart';
 
 /// Kartu data guest-only: aplikasi dipakai tanpa akun/email, dan pengguna
 /// diberitahu secara jujur bahwa data ikut hilang bila aplikasi dihapus.
@@ -130,14 +131,16 @@ class DeviceDataSection extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            FilledButton.tonalIcon(
-              key: const Key('device-data-export'),
-              onPressed: () => showExportSheet(context),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
+            PressScale(
+              child: FilledButton.tonalIcon(
+                key: const Key('device-data-export'),
+                onPressed: () => showExportSheet(context),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                icon: const Icon(Icons.ios_share_rounded, size: 20),
+                label: const Text(AppStrings.deviceDataExportAction),
               ),
-              icon: const Icon(Icons.ios_share_rounded, size: 20),
-              label: const Text(AppStrings.deviceDataExportAction),
             ),
             const SizedBox(height: AppSpacing.xs),
             Align(

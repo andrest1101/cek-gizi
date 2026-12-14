@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/theme/app_motion.dart';
 import 'package:cekgizi/core/theme/app_radius.dart';
+import 'package:cekgizi/shared/widgets/sheet_drag_handle.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/core/time/clock.dart';
@@ -338,7 +339,7 @@ class _SheetHeader extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Center(child: _DragHandle()),
+          Center(child: SheetDragHandle()),
           const SizedBox(height: AppSpacing.md),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -670,23 +671,6 @@ class _ItemEntrance extends StatelessWidget {
         ),
       ),
       child: child,
-    );
-  }
-}
-
-class _DragHandle extends StatelessWidget {
-  const _DragHandle();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppTheme.colorsOf(context);
-    return Container(
-      width: 40,
-      height: 4,
-      decoration: BoxDecoration(
-        color: colors.outline,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-      ),
     );
   }
 }

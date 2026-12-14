@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cekgizi/core/constants/app_strings.dart';
+import 'package:cekgizi/core/theme/app_motion.dart';
 import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_surfaces.dart';
@@ -25,11 +26,7 @@ import 'package:cekgizi/shared/widgets/z_score_table.dart';
 /// Kartu status tumbuh (PRD §6.3, §6.5): status terburuk, tanggal, tren,
 /// metrik terakhir (opsional di Beranda), aksi tambah ukuran & detail.
 class GrowthStatusCard extends ConsumerWidget {
-  const GrowthStatusCard({
-    super.key,
-    this.showMetrics = true,
-    this.footer,
-  });
+  const GrowthStatusCard({super.key, this.showMetrics = true, this.footer});
 
   /// Beranda menampilkan metrik berat/tinggi; layar Tumbuh tidak perlu
   /// karena grafik & riwayat sudah ada di bawahnya.
@@ -170,10 +167,16 @@ class _StatusCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      summary.title,
-                      style: AppTextStyles.titleMedium.copyWith(
-                        color: colors.textPrimary,
+                    AnimatedSwitcher(
+                      duration: AppMotion.of(context, AppMotion.normal),
+                      switchInCurve: AppMotion.easeOutCubic,
+                      switchOutCurve: AppMotion.easeOutCubic,
+                      child: Text(
+                        key: ValueKey(summary.title),
+                        summary.title,
+                        style: AppTextStyles.titleMedium.copyWith(
+                          color: colors.textPrimary,
+                        ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),

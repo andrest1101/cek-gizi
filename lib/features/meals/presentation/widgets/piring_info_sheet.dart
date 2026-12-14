@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/theme/app_radius.dart';
+import 'package:cekgizi/shared/widgets/sheet_drag_handle.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_surfaces.dart';
 import 'package:cekgizi/core/theme/app_text_styles.dart';
@@ -58,130 +59,131 @@ class PiringInfoSheet extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(child: _DragHandle()),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: colors.primaryContainer,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.info_outline_rounded,
-                        color: colors.primary,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              AppStrings.piringInfoTitle,
-                              style: AppTextStyles.titleMedium.copyWith(
-                                color: colors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            AppStrings.piringInfoIntro,
-                            style: AppTextStyles.bodySmall.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Expanded(
-                  child: SingleChildScrollView(
-                    key: const Key('piring-info-sheet'),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                _InfoBlock(
-                  icon: Icons.today_rounded,
-                  title: AppStrings.piringInfoResetTitle,
-                  body: AppStrings.piringInfoResetBody,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                _InfoBlock(
-                  icon: Icons.donut_large_rounded,
-                  title: AppStrings.piringInfoTargetTitle,
-                  body: profile == null
-                      ? AppStrings.piringNoProfile
-                      : AppStrings.piringInfoTargetBody(
-                          profile!.targetGroups,
-                          breastMilkNotCounted: profile!.countWithoutBreastMilk,
-                        ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                _InfoBlock(
-                  logoCode: 'breast_milk',
-                  title: AppStrings.piringInfoAsiTitle,
-                  body: AppStrings.piringInfoAsiBody,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                _InfoBlock(
-                  icon: Icons.egg_alt_rounded,
-                  title: AppStrings.piringInfoAnimalTitle,
-                  body: AppStrings.piringInfoAnimalBody,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                _InfoBlock(
-                  icon: Icons.edit_note_rounded,
-                  title: AppStrings.piringInfoNotJudgingTitle,
-                  body: AppStrings.piringInfoNotJudgingBody,
-                ),
-                if (reviewed == false) ...[
-                  const SizedBox(height: AppSpacing.md),
+              Center(child: SheetDragHandle()),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Container(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: AppSurfaces.sunken(context),
-                    child: Row(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.info_outline_rounded,
+                      color: colors.primary,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.science_outlined,
-                          size: 18,
-                          color: colors.statusWatchText,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
+                        Semantics(
+                          header: true,
                           child: Text(
-                            AppStrings.piringUnreviewedCaption,
-                            style: AppTextStyles.bodySmall.copyWith(
-                              color: colors.textSecondary,
+                            AppStrings.piringInfoTitle,
+                            style: AppTextStyles.titleMedium.copyWith(
+                              color: colors.textPrimary,
                             ),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          AppStrings.piringInfoIntro,
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: colors.textSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
                 ],
-                ],
               ),
+              const SizedBox(height: AppSpacing.lg),
+              Expanded(
+                child: SingleChildScrollView(
+                  key: const Key('piring-info-sheet'),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _InfoBlock(
+                        icon: Icons.today_rounded,
+                        title: AppStrings.piringInfoResetTitle,
+                        body: AppStrings.piringInfoResetBody,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _InfoBlock(
+                        icon: Icons.donut_large_rounded,
+                        title: AppStrings.piringInfoTargetTitle,
+                        body: profile == null
+                            ? AppStrings.piringNoProfile
+                            : AppStrings.piringInfoTargetBody(
+                                profile!.targetGroups,
+                                breastMilkNotCounted:
+                                    profile!.countWithoutBreastMilk,
+                              ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _InfoBlock(
+                        logoCode: 'breast_milk',
+                        title: AppStrings.piringInfoAsiTitle,
+                        body: AppStrings.piringInfoAsiBody,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _InfoBlock(
+                        icon: Icons.egg_alt_rounded,
+                        title: AppStrings.piringInfoAnimalTitle,
+                        body: AppStrings.piringInfoAnimalBody,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _InfoBlock(
+                        icon: Icons.edit_note_rounded,
+                        title: AppStrings.piringInfoNotJudgingTitle,
+                        body: AppStrings.piringInfoNotJudgingBody,
+                      ),
+                      if (reviewed == false) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        Container(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          decoration: AppSurfaces.sunken(context),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.science_outlined,
+                                size: 18,
+                                color: colors.statusWatchText,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  AppStrings.piringUnreviewedCaption,
+                                  style: AppTextStyles.bodySmall.copyWith(
+                                    color: colors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text(AppStrings.piringInfoClose),
-                  ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text(AppStrings.piringInfoClose),
                 ),
+              ),
             ],
           ),
         ),
@@ -251,23 +253,6 @@ class _InfoBlock extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _DragHandle extends StatelessWidget {
-  const _DragHandle();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppTheme.colorsOf(context);
-    return Container(
-      width: 40,
-      height: 4,
-      decoration: BoxDecoration(
-        color: colors.outline,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-      ),
     );
   }
 }
