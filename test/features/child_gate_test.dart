@@ -109,6 +109,28 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Status anak di Akun kini berada di bawah kartu Data kamu (v4);
+  /// gulir targetnya masuk viewport sebelum diperiksa/diketuk.
+  Future<void> scrollAccountTo(
+    WidgetTester tester,
+    Finder finder, {
+    bool settle = true,
+    double delta = 240,
+  }) async {
+    await tester.scrollUntilVisible(
+      finder,
+      delta,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('account-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      maxScrolls: 40,
+    );
+    if (settle) await tester.pumpAndSettle();
+  }
+
   testWidgets('Akun: gagal memuat menampilkan ErrorCard + Coba lagi', (
     tester,
   ) async {
@@ -117,8 +139,8 @@ void main() {
     await tester.tap(find.text(AppStrings.navAccount));
     await tester.pumpAndSettle();
 
+    await scrollAccountTo(tester, find.text(AppStrings.childListLoadError));
     expect(tester.takeException(), isNull);
-    expect(find.text(AppStrings.childListLoadError), findsOneWidget);
     expect(find.text(AppStrings.retry), findsOneWidget);
     expect(find.text(AppStrings.accountChildEmptyTitle), findsNothing);
   });
@@ -129,11 +151,13 @@ void main() {
     await tester.tap(find.text(AppStrings.navAccount));
     await tester.pumpAndSettle();
 
+    await scrollAccountTo(tester, find.text(AppStrings.retry));
     await tester.tap(find.text(AppStrings.retry));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
     expect(find.text(AppStrings.childListLoadError), findsNothing);
+    await scrollAccountTo(tester, find.text('Arka'), delta: -240);
     expect(find.text('Arka'), findsWidgets);
   });
 
@@ -146,6 +170,11 @@ void main() {
       await tester.tap(find.text(AppStrings.navAccount));
       await tester.pump();
 
+      await scrollAccountTo(
+        tester,
+        find.byKey(const Key('account-child-loading')),
+        settle: false,
+      );
       expect(tester.takeException(), isNull);
       expect(find.byKey(const Key('account-child-loading')), findsOneWidget);
       expect(find.text(AppStrings.accountChildEmptyTitle), findsNothing);
@@ -206,6 +235,7 @@ void main() {
 
     await tester.tap(find.text(AppStrings.navAccount));
     await tester.pumpAndSettle();
+    await scrollAccountTo(tester, find.text(AppStrings.accountChildEmptyTitle));
     expect(find.text(AppStrings.accountChildEmptyTitle), findsOneWidget);
   });
 }

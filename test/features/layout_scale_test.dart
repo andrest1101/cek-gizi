@@ -309,6 +309,19 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
+        // Tombol Kelola anak berada di bawah kartu Data kamu; gulir dulu.
+        await tester.scrollUntilVisible(
+          find.text(AppStrings.accountChildManage),
+          240,
+          scrollable: find
+              .descendant(
+                of: find.byKey(const Key('account-list')),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+          maxScrolls: 40,
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.text(AppStrings.accountChildManage));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -356,12 +369,23 @@ void main() {
       await tester.tap(find.text(AppStrings.navAccount));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.text(AppStrings.accountChildSection), findsOneWidget);
 
       final accountScrollable = find.descendant(
         of: find.byKey(const Key('account-list')),
         matching: find.byType(Scrollable),
       );
+
+      // Kartu Data kamu di puncak Akun mendorong Profil anak ke bawah
+      // viewport awal pada 360dp @1.3; gulir masuk sebelum diperiksa.
+      await tester.scrollUntilVisible(
+        find.text(AppStrings.accountChildSection),
+        240,
+        scrollable: accountScrollable.first,
+        maxScrolls: 40,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text(AppStrings.accountChildSection), findsOneWidget);
 
       await tester.scrollUntilVisible(
         find.text(AppStrings.settingsRemindersTitle),
