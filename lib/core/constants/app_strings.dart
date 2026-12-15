@@ -337,6 +337,9 @@ abstract final class AppStrings {
   static const piringLegendAnimal = 'Busur oranye menandai protein hewani.';
   static const piringTargetReached = 'Keragaman pangan hari ini tercapai';
   static const piringGroupsLabel = 'kelompok';
+  static const piringLegendMissing = 'Belum tercatat';
+  static const piringLegendMet = 'Tercatat';
+  static const piringLegendSemantics = 'Kelompok pangan';
   static const piringCta = 'Catat makanan';
   static const piringUnreviewedCaption =
       'Aturan keragaman pangan belum ditinjau ahli gizi.';
@@ -425,6 +428,16 @@ abstract final class AppStrings {
   static const makanTitle = 'Makan';
   static const makanSubtitle =
       'Catat apa yang anak makan hari ini. Porsi tidak dinilai.';
+  static const homeSubtitle = 'Catatan kecil untuk mendampingi tumbuh kembang.';
+  static const makanCaptureAction = 'Foto makanan';
+  static const makanManualAction = 'Catat manual';
+  static const homeGrowthAction = 'Lihat perkembangan';
+  static const homePortraitFallbackSemantics =
+      'Foto ilustrasi anak sedang makan';
+  static const homeDecorativeHeartSemantics = 'Dekorasi hati';
+  static const homeDecorativeLeafSemantics = 'Dekorasi daun';
+  static const capturePanelCtaLabel = 'Foto makanan';
+  static const capturePanelManualLabel = 'Catat manual';
 
   // Segment Hari ini / Riwayat.
   static const makanSectionToday = 'Hari ini';

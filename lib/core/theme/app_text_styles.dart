@@ -46,6 +46,14 @@ abstract final class AppTextStyles {
     fontWeight: FontWeight.w700,
   );
 
+  /// Judul layar editorial (26/32, w700), khusus header layar utama.
+  static const TextStyle screenTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 26,
+    height: 32 / 26,
+    fontWeight: FontWeight.w700,
+  );
+
   /// Judul section / kartu (17/24, w600).
   static const TextStyle titleMedium = TextStyle(
     fontFamily: fontFamily,
