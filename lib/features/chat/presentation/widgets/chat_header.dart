@@ -32,7 +32,10 @@ class ChatHeader extends StatelessWidget {
         border: Border(bottom: BorderSide(color: colors.outline, width: 1)),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs,
+          vertical: AppSpacing.sm,
+        ),
         child: Row(
           children: [
             IconButton(
@@ -44,8 +47,8 @@ class ChatHeader extends StatelessWidget {
             Semantics(
               label: 'Asisten ${AppConfig.appName}',
               child: Container(
-                width: 36,
-                height: 36,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: colors.primaryContainer,
                   shape: BoxShape.circle,
