@@ -6,13 +6,10 @@ import 'package:cekgizi/core/config/app_config.dart';
 import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
-import 'package:cekgizi/core/theme/app_text_styles.dart';
-import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/core/utils/greeting.dart';
 import 'package:cekgizi/core/utils/date_format.dart';
 import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
-import 'package:cekgizi/features/home/presentation/widgets/backup_data_strip.dart';
 import 'package:cekgizi/features/meals/presentation/providers/meals_providers.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/growth_status_card.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/piring_hero_card.dart';
@@ -20,9 +17,12 @@ import 'package:cekgizi/features/meals/presentation/widgets/piring_tips_card.dar
 import 'package:cekgizi/features/meals/presentation/widgets/week_strip.dart';
 import 'package:cekgizi/features/chat/presentation/widgets/tanya_bubble.dart';
 import 'package:cekgizi/shared/illustrations/seedling_illustration.dart';
-import 'package:cekgizi/shared/widgets/child_switcher.dart';
+import 'package:cekgizi/shared/widgets/botanical_backdrop.dart';
+import 'package:cekgizi/shared/widgets/child_identity_pill.dart';
+import 'package:cekgizi/shared/widgets/editorial_header.dart';
 import 'package:cekgizi/shared/widgets/empty_state.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
+import 'package:cekgizi/shared/widgets/hero_portrait.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
 
 /// Beranda (PRD §6.3, v2.1): sapaan + anak aktif + ringkasan hari ini.
@@ -52,10 +52,14 @@ class HomeScreen extends ConsumerWidget {
               AppSpacing.xxxl + AppSpacing.lg,
             ),
             children: [
-              const _HomeHeader(),
+              BotanicalBackdrop(
+                child: _HomeHeader(
+                  child: childrenAsync.value?.isNotEmpty == true
+                      ? ref.watch(selectedChildProvider).value
+                      : null,
+                ),
+              ),
               const SizedBox(height: AppSpacing.md),
-              const BackupDataStrip(),
-              const SizedBox(height: AppSpacing.lg),
               childrenAsync.when(
                 loading: () => const _HomeSkeleton(),
                 error: (error, stackTrace) => ErrorCard(
@@ -84,17 +88,24 @@ class HomeScreen extends ConsumerWidget {
                     children: [
                       // 3 blok berhierarki: fokus hari ini → minggu ini →
                       // tumbuh ringkas (tips jadi baris di dalamnya).
-                      const PiringHeroCard(),
                       if (selectedChild != null) ...[
+                        _HomeHero(child: selectedChild),
                         const SizedBox(height: AppSpacing.sectionGap),
                         HomeWeekChips(childId: selectedChild.id),
                       ],
                       const SizedBox(height: AppSpacing.sectionGap),
-                      const GrowthStatusCard(footer: PiringTipsCard()),
-                      if (children.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.sectionGap),
-                        const BackupTipCard(),
-                      ],
+                      GrowthStatusCard(
+                        footer: const Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            PiringTipsCard(),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: _GrowthLink(),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   );
                 },
@@ -115,13 +126,14 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _HomeHeader extends ConsumerWidget {
-  const _HomeHeader();
+  const _HomeHeader({this.child});
+
+  final ChildProfile? child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = AppTheme.colorsOf(context);
     final now = DateTime.now();
-    final selectedChild = ref.watch(selectedChildProvider).value;
+    final selectedChild = child;
     final childName = selectedChild?.nickname;
     // Berlangganan data catatan hari ini: saat resume/tengah malam
     // (lihat `TodayWatcher`), header ini ikut dibangun ulang dengan tanggal
@@ -130,39 +142,89 @@ class _HomeHeader extends ConsumerWidget {
       ref.watch(foodLogsProvider(selectedChild.id));
     }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                IdDateFormat.eyebrow(now),
-                style: AppTextStyles.label.copyWith(
-                  color: colors.textSecondary,
-                  letterSpacing: 0.5,
-                ),
+        EditorialHeader(
+          eyebrow: IdDateFormat.eyebrow(now),
+          title: childName == null
+              ? AppConfig.appName
+              : AppStrings.homeGreeting(Greeting.of(now), childName),
+          subtitle: AppStrings.homeSubtitle,
+        ),
+        if (selectedChild != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ConstrainedBox(
+              // Sisakan ruang untuk cutout anak di kanan; nama panjang
+              // dipendekkan dengan elipsis, bukan menabrak foto.
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.6,
               ),
-              const SizedBox(height: 2),
-              Semantics(
-                header: true,
-                child: Text(
-                  childName == null
-                      ? AppConfig.appName
-                      : AppStrings.homeGreeting(Greeting.of(now), childName),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.titleLarge.copyWith(
-                    color: colors.textPrimary,
-                  ),
-                ),
-              ),
-            ],
+              child: ChildIdentityPill(child: selectedChild),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _HomeHero extends StatelessWidget {
+  const _HomeHero({required this.child});
+
+  final ChildProfile child;
+
+  /// Komposisi mengikuti referensi Beranda: kepala bayi sejajar bagian atas
+  /// pill identitas, sisi kanan menempel ke tepi layar, dan tubuh bagian bawah
+  /// masuk ke belakang kartu. Angka ini dihitung dari tinggi pill 52–66dp
+  /// (skala teks 1,0–1,3) agar teks header tidak pernah tertutup.
+  static const double _cardTop = 112;
+  static const double _portraitTop = -76;
+  static const double _portraitBleed = 22;
+  static const double _accentTop = -72;
+  static const double _accentBleed = 28;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        const Positioned(
+          top: _accentTop,
+          right: -_accentBleed,
+          child: IgnorePointer(child: HomePortraitAccent()),
+        ),
+        Positioned(
+          top: _portraitTop,
+          right: -_portraitBleed,
+          child: IgnorePointer(
+            child: HeroPortrait(
+              key: const Key('home-hero-portrait'),
+              child: child,
+            ),
           ),
         ),
-        if (selectedChild != null) const ChildSwitcherButton(),
+        const Padding(
+          padding: EdgeInsets.only(top: _cardTop),
+          child: PiringHeroCard(),
+        ),
       ],
+    );
+  }
+}
+
+class _GrowthLink extends StatelessWidget {
+  const _GrowthLink();
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: () => context.go('/growth'),
+      style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+      icon: const Icon(Icons.trending_up_rounded, size: 18),
+      label: const Text(AppStrings.homeGrowthAction),
     );
   }
 }

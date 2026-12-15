@@ -226,15 +226,27 @@ class _StatusCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           FilledButton.icon(
             onPressed: onAdd,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
             icon: const Icon(Icons.straighten_rounded),
             label: const Text(AppStrings.statusAddFirst),
           ),
           const SizedBox(height: AppSpacing.xs),
-          TextButton.icon(
-            onPressed: onDetail,
-            icon: const Icon(Icons.chevron_right_rounded),
-            label: const Text(AppStrings.statusViewDetail),
-            iconAlignment: IconAlignment.end,
+          Row(
+            children: [
+              Expanded(
+                child: TextButton.icon(
+                  onPressed: onDetail,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  icon: const Icon(Icons.chevron_right_rounded),
+                  label: const Text(AppStrings.statusViewDetail),
+                  iconAlignment: IconAlignment.end,
+                ),
+              ),
+            ],
           ),
           if (footer != null) ...[
             Divider(height: 1, color: colors.outline),
