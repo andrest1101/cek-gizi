@@ -22,7 +22,7 @@ import 'package:cekgizi/features/account/presentation/widgets/reminder_settings_
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/chat/presentation/widgets/tanya_bubble.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
-import 'package:cekgizi/shared/widgets/screen_header.dart';
+import 'package:cekgizi/shared/widgets/editorial_header.dart';
 import 'package:cekgizi/shared/widgets/section_heading.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
 
@@ -67,12 +67,16 @@ class AccountScreen extends ConsumerWidget {
             AppSpacing.xxxl * 3,
           ),
           children: [
-            const ScreenHeader(
+            const EditorialHeader(
               eyebrow: AppStrings.accountEyebrow,
               title: AppStrings.accountTitle,
               subtitle: AppStrings.accountSubtitle,
             ),
             const SizedBox(height: AppSpacing.lg),
+            const SectionHeading(title: AppStrings.deviceDataSection),
+            const SizedBox(height: AppSpacing.md),
+            const DeviceDataSection(),
+            const SizedBox(height: AppSpacing.xxl),
             SectionHeading(
               title: AppStrings.accountChildSection,
               action: TextButton(
@@ -114,22 +118,40 @@ class AccountScreen extends ConsumerWidget {
               },
             ),
             const SizedBox(height: AppSpacing.xxl),
-            const SectionHeading(title: AppStrings.deviceDataSection),
+            const SectionHeading(title: AppStrings.accountSettingsTitle),
             const SizedBox(height: AppSpacing.md),
-            const DeviceDataSection(),
-            const SizedBox(height: AppSpacing.xxl),
-            const AppearanceSection(),
-            const SizedBox(height: AppSpacing.xxl),
-            const ReminderSettingsSection(),
-            const SizedBox(height: AppSpacing.xxl),
-            const SectionHeading(title: AppStrings.accountPrivacyTitle),
-            const SizedBox(height: AppSpacing.md),
-            AccountPrivacyCard(
-              onDelete: () => confirmAccountDelete(context, ref),
-              onExport: () => showExportSheet(context),
+            Container(
+              decoration: AppSurfaces.card(context),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const AppearanceSection(embedded: true),
+                  Divider(
+                    height: 1,
+                    indent: 68,
+                    color: AppTheme.colorsOf(context).outline,
+                  ),
+                  const ReminderSettingsSection(embedded: true),
+                  Divider(
+                    height: 1,
+                    indent: 68,
+                    color: AppTheme.colorsOf(context).outline,
+                  ),
+                  AccountPrivacyCard(
+                    embedded: true,
+                    onDelete: () => confirmAccountDelete(context, ref),
+                    onExport: () => showExportSheet(context),
+                  ),
+                  Divider(
+                    height: 1,
+                    indent: 68,
+                    color: AppTheme.colorsOf(context).outline,
+                  ),
+                  const AccountAboutSection(embedded: true),
+                ],
+              ),
             ),
-            const SizedBox(height: AppSpacing.xxl),
-            const AccountAboutSection(),
           ],
         ),
       ),

@@ -15,7 +15,11 @@ import 'package:cekgizi/shared/widgets/tonal_icon_circle.dart';
 /// Murni lokal (tersimpan di `LocalPrefs`), tidak bergantung pada Supabase
 /// maupun pengaturan tema perangkat. Default aplikasi = terang.
 class AppearanceSection extends ConsumerWidget {
-  const AppearanceSection({super.key});
+  const AppearanceSection({super.key, this.embedded = false});
+
+  /// `true` bila seksi ini dirender di dalam kartu grup Pengaturan:
+  /// tanpa heading & dekorasi kartu sendiri (judul di dalam kartu tetap).
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,10 +29,10 @@ class AppearanceSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeading(title: AppStrings.accountAppearanceTitle),
-        const SizedBox(height: AppSpacing.md),
+        if (!embedded) const SectionHeading(title: AppStrings.accountAppearanceTitle),
+        if (!embedded) const SizedBox(height: AppSpacing.md),
         Container(
-          decoration: AppSurfaces.card(context),
+          decoration: embedded ? null : AppSurfaces.card(context),
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

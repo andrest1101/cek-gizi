@@ -14,7 +14,11 @@ import 'package:cekgizi/shared/widgets/settings_tile.dart';
 /// disclaimer tetap. Tidak ada tautan yang dikarang - rujukan ditulis apa
 /// adanya dan bisa diperiksa sendiri oleh orang tua.
 class AccountAboutSection extends StatelessWidget {
-  const AccountAboutSection({super.key});
+  const AccountAboutSection({super.key, this.embedded = false});
+
+  /// `true` bila di dalam kartu grup Pengaturan: tanpa heading luar &
+  /// dekorasi kartu sendiri; label subseksi tetap ada di dalam grup.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -22,14 +26,32 @@ class AccountAboutSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeading(title: AppStrings.accountDisclaimerTitle),
-        const SizedBox(height: AppSpacing.md),
+        if (!embedded) const SectionHeading(title: AppStrings.accountDisclaimerTitle),
+        if (!embedded) const SizedBox(height: AppSpacing.md),
         Container(
-          decoration: AppSurfaces.card(context),
-          clipBehavior: Clip.antiAlias,
+          decoration: embedded ? null : AppSurfaces.card(context),
+          clipBehavior: embedded ? Clip.none : Clip.antiAlias,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (embedded)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    0,
+                  ),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      AppStrings.accountDisclaimerTitle,
+                      style: AppTextStyles.titleMedium.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
               SettingsTile(
                 icon: Icons.menu_book_rounded,
                 title: AppStrings.accountReferenceTitle,
