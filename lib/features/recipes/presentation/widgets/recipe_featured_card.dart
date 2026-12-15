@@ -63,7 +63,7 @@ class RecipeFeaturedCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AspectRatio(
-                aspectRatio: 16 / 10,
+                aspectRatio: 4 / 3,
                 child: RecipeImage(
                   recipeId: recipe.id,
                   groups: recipe.groups,
@@ -71,7 +71,7 @@ class RecipeFeaturedCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                padding: const EdgeInsets.all(AppSpacing.xl),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

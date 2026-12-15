@@ -17,10 +17,10 @@ import 'package:cekgizi/features/recipes/presentation/widgets/recipe_card.dart';
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_featured_card.dart';
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_filter_bar.dart';
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_notices.dart';
-import 'package:cekgizi/shared/widgets/child_switcher.dart';
+import 'package:cekgizi/shared/widgets/child_identity_pill.dart';
+import 'package:cekgizi/shared/widgets/editorial_header.dart';
 import 'package:cekgizi/shared/widgets/empty_state.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
-import 'package:cekgizi/shared/widgets/screen_header.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
 
 /// Tab Resep (PRD §6.6): katalog resep terkurasi dari `recipes.json`.
@@ -77,12 +77,18 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
             AppSpacing.xxxl + AppSpacing.lg,
           ),
           children: [
-            ScreenHeader(
+            EditorialHeader(
               eyebrow: AppStrings.recipesEyebrow,
               title: AppStrings.recipesTitle,
               subtitle: AppStrings.recipesSubtitle,
-              trailing: const ChildSwitcherButton(),
             ),
+            if (child != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ChildIdentityPill(child: child),
+              ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             if (child == null) ...[
               RecipeNoChildNotice(
