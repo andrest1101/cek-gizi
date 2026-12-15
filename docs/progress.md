@@ -2254,3 +2254,25 @@ diterima pemilik untuk kebutuhan demo/portofolio.
 - `flutter build apk --debug`: OK. `flutter build apk --release`: OK, 66.988.967 byte (sekitar 63,9 MB).
 - DoD 10.1: gradien 0; `Colors.*` mentah 0 di features/shared (kecuali transparent); tidak ada kunci Gemini literal. `git diff --check` bersih.
 - Tidak ada dependency baru. Tidak ada commit.
+
+## Editorial Hangat v4 - C4 Tumbuh, C5 Resep+Akun+Tanya, C6 rilis (2026-12-15)
+
+### C4 - Tumbuh (presentation-only)
+- Header editorial "Tumbuh Kembang" + `ChildIdentityPill`; banner ilustrasi skematik (`growth-banner`) berisi tanggal ukur terakhir + arah tren ikon/teks dengan semantik satu kalimat; `ZScoreSummaryStrip` menjadi pil tersegmen (terpilih solid `primary`/`onPrimary` di atas `sunken`, status tetap ikon+teks); kartu **Pengukuran terakhir** (`growth-latest-card`, dua `MetricTile` + CTA "Tambah ukuran" 56dp) menggantikan CTA kecil kartu status; pil nilai terakhir pada judul grafik; grafik tetap full-bleed; riwayat accordion dipertahankan. Belum ada pengukuran: satu kartu kosong berilustrasi bibit.
+- Tren banner memakai `GrowthTrend` yang ada (tanpa hitung baru di widget); kata tren stabil, bukan vonis.
+
+### C5 - Resep, Akun, Tanya (presentation-only)
+- Resep: header editorial + `ChildIdentityPill`; kartu unggulan foto 4/3 dengan padding teks `xl`; chip usia terpilih solid `primary` (aksen tonal untuk protein hewani).
+- Akun: header editorial; **Data kamu** (`DeviceDataSection`) di puncak; Profil anak di bawahnya; satu kartu grup **Pengaturan** berisi Tampilan -> Pengingat -> Privasi & data -> Tentang aplikasi. Appearance/Reminder/Privacy/About menerima mode `embedded` (tanpa heading/dekorasi kartu sendiri; label subseksi tetap, logika provider tidak berubah). Judul baris privasi dibedakan dari judul seksi ("Data profil anak", "Foto profil anak", "Data pengingat") agar tidak ganda di layar.
+- Tanya: header sedikit lebih lega (avatar 40dp; mark AI tetap 24dp sesuai tes), kuota composer menjadi pil tonal `primaryContainer` berikon jam pasir + teks tabular, semantik kuota utuh.
+
+### Penyesuaian tes akibat urutan Akun baru
+- Tes yang mengasumsikan Profil anak di viewport awal kini menggulir targetnya dulu (`account_screen_test`, `navigation_test`, `layout_scale_test`, `child_gate_test`): asersi tidak dilemahkan, hanya posisi gulir disesuaikan dengan kartu Data di puncak.
+- Tes baru `test/features/editorial_v4_test.dart` (5 test): banner Tumbuh, kartu ukuran terakhir + CTA, pil kuota Tanya, urutan Akun, header/pil/kartu unggulan Resep.
+
+### Verifikasi C4-C6 (2026-12-15)
+- `flutter analyze`: No issues.
+- `flutter test`: 469 lulus (464 baseline + 5 tes v4 baru), termasuk layout 360dp @1,3 light/dark.
+- `flutter build apk --debug`: OK. `flutter build apk --release`: OK, 66.989.031 byte (sekitar 63,9 MB).
+- DoD 10.1: gradien 0; `Colors.*` mentah 0 di features/shared (kecuali transparent); tidak ada kunci Gemini literal. `git diff --check` bersih.
+- Tidak ada dependency baru; domain/repository/migrasi/data gizi tidak disentuh. Tidak ada commit (manual oleh pemilik).
