@@ -60,8 +60,7 @@ void main() {
     await pumpApp(tester);
 
     expect(find.text(AppStrings.authWelcomeTitle), findsNothing);
-    expect(find.byKey(const Key('home-backup-strip')), findsOneWidget);
-    expect(find.text(AppStrings.homeBackupStrip), findsOneWidget);
+    expect(find.byKey(const Key('home-backup-strip')), findsNothing);
     expect(find.text(AppStrings.childEmptyTitle), findsOneWidget);
   });
 
@@ -77,29 +76,16 @@ void main() {
     expect(find.text(AppStrings.authRegisterGoogleAction), findsNothing);
   });
 
-  testWidgets('tips cadangan muncul setelah anak ada dan bisa ditutup', (
+  testWidgets('cadangan data hanya ditampilkan pada tab Akun, bukan Beranda', (
     tester,
   ) async {
     await pumpApp(tester, children: [fakeChild()]);
 
-    expect(find.byKey(const Key('home-backup-tip')), findsOneWidget);
-    expect(find.text(AppStrings.backupTipTitle), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text(AppStrings.backupTipDismiss),
-      250,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const Key('home-list')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-      maxScrolls: 20,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(AppStrings.backupTipDismiss));
-    await tester.pumpAndSettle();
-
+    expect(find.byKey(const Key('home-backup-strip')), findsNothing);
     expect(find.byKey(const Key('home-backup-tip')), findsNothing);
+    await tester.tap(find.text(AppStrings.navAccount));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('device-data-section')), findsOneWidget);
+    expect(find.text(AppStrings.deviceDataExportAction), findsOneWidget);
   });
 }

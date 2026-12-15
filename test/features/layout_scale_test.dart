@@ -84,7 +84,8 @@ void main() {
           'auth_gate_dismissed': true,
         }),
       );
-      expect(tester.takeException(), isNull);
+      final layoutException = tester.takeException();
+      expect(layoutException, isNull);
 
       await tester.tap(find.text(AppStrings.navGrowth));
       await tester.pumpAndSettle();
