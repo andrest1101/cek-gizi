@@ -1,4 +1,4 @@
-# CekGizi — Spesifikasi Visual (v3.8, guest-only & data perangkat)
+# CekGizi — Spesifikasi Visual (v3.9, editorial hangat v4)
 
 Dokumen ini adalah **kontrak visual** untuk seluruh layar. PRD v2.0 tetap
 sumber kebenaran fitur; dokumen ini hanya mengatur bagaimana fitur tampil.
@@ -85,6 +85,7 @@ Aturan:
 | `heroNumber` | 28/34 | 700 | Angka besar lain |
 | `metricNumber` | 26/32 | 700 | Angka metrik kartu (tabular) |
 | `titleLarge` | 22/28 | 700 | Judul layar/sapaan |
+| `screenTitle` | 26/32 | 700 | Judul editorial Beranda/Makan |
 | `titleMedium` | 16/22 | 700 | Judul kartu/section |
 | `body` | 15/22 | 400 | Teks isi |
 | `bodyTabular` | 15/22 | 400 | Teks isi berangka (tabular) |
@@ -174,19 +175,25 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
 
 ## 8. Pola per layar
 
-- **Beranda** (v2.3): sapaan + `ChildSwitcherButton` di header, lalu **3 blok**:
-  (1) `PiringHeroCard` — hero hijau, satu angka dominan 40dp + dua ubin metrik
-  (protein hewani & tren berat) dipisah hairline; di belakang hero digambar
-  dekorasi **busur konsentris + 3 titik** (`HeroPatternPainter`, alpha ±0,09,
-  `IgnorePointer` + `ExcludeSemantics`, di-clip radius kartu) → (2) `HomeWeekChips` — pil
-  horizontal yang bisa digeser; (3) `GrowthStatusCard` dengan tips sebagai
-  satu baris di dalamnya. Header tidak menyimpan aksi kelola/pengaturan.
-- **Makan**: header (tanggal + judul + ganti anak + segmen Hari
-  ini/Riwayat) **ikut menggulir** di dalam daftar — tidak disematkan di atas
-  layar. Lalu `CapturePanel` (viewfinder + 3 langkah + privasi + CTA + pintu
-  "Catat tanpa foto") → panel ringkasan → tur singkat → checklist kelompok →
-  catatan hari ini. Pita protein hewani memakai `accentContainer` bila belum
-  ada, `primaryContainer` bila sudah ada — selalu ikon + teks.
+- **Beranda** (Editorial Hangat v4): `EditorialHeader` + `ChildIdentityPill`
+  (foto profil lokal bila tersedia; tidak pernah diunggah; lebar pill dibatasi
+  60% layar agar tidak menabrak cutout) dengan `BotanicalBackdrop` datar
+  berlapis (ranting daun di dua sisi + doodle hati). Foto cutout bayi
+  menempel tepi kanan layar, kepalanya sejajar bagian atas pill, dan tubuh
+  bagian bawahnya masuk ke belakang `PiringHeroCard` yang menutup di depannya;
+  blob mint besar + oval tipis di belakang foto menjaga area tengah tetap
+  berisi. Tidak ada strip atau tips cadangan di Beranda; pengelolaan data
+  tetap di Akun. Hero memakai ring dua tone, legenda
+  8 kelompok pangan (dua kolom), status protein hewani sebagai `StatusStrip`,
+  dan CTA ≥52dp. Strip 7 hari → kartu pertumbuhan beserta tautan “Lihat
+  perkembangan” → tips. Dekorasi tidak interaktif dan dikecualikan
+  dari semantik.
+- **Makan** (Editorial Hangat v4): header editorial + identitas anak + segmen
+  Hari ini/Riwayat tetap ikut menggulir. Panel ringkasan menampilkan ring
+  ringkas, legenda 8/7 kelompok dan status protein dengan ikon + teks.
+  `CapturePanel` mempertahankan privasi dan alur, tetapi CTA “Foto makanan”
+  menjadi dominan dengan jalur manual sekunder. Diary memakai thumbnail logo
+  kelompok lokal dan label jenis makan. Data/domain tidak berubah.
 - **Riwayat makan** (v3.4): ringkasan 30 hari → strip 7 hari → kalender
   bulanan → detail hari terpilih.
   - Kalender: sel **56 dp**, lingkaran 36 dp, angka `labelLarge` dengan
@@ -310,11 +317,11 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   Tidak ada layar Masuk/Daftar/OTP/Google, tidak ada tombol "Lanjut sebagai
   tamu", dan tidak ada logo Google. Sesi anonim tetap ada di belakang layar
   untuk RLS/kuota AI, tetapi tidak pernah ditampilkan sebagai "akun".
-  Data diberi tempat yang jelas: strip sunken di Beranda ("Data tersimpan di
-  perangkat ini" + aksi "Cadangkan") dan kartu `device-data-section` di tab
-  Akun (ikon + judul + badge "Tanpa akun" + peringatan hilangnya data + tombol
-  tonal **Cadangkan data** + teks "Hapus data"). Tips `home-backup-tip` muncul
-  sekali setelah anak pertama, bisa ditutup, dan tidak memblokir aksi utama.
+  Data diberi tempat yang jelas: kartu `device-data-section` di tab Akun
+  (ikon + judul + badge "Tanpa akun" + peringatan hilangnya data + tombol
+  tonal **Cadangkan data** + teks "Hapus data"). Beranda tidak lagi memuat
+  strip `home-backup-strip` maupun tips `home-backup-tip`; semua aksi
+  cadangan/hapus data hanya ada di Akun.
   Semua ikon/chart punya `Semantics`; status tidak hanya mengandalkan warna;
   target sentuh ≥ 48dp; muat di 360dp @1.3 light/dark. Tidak ada gradien dan
   tidak ada `Colors.*` mentah.
