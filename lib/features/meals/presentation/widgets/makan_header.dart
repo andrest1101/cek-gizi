@@ -6,8 +6,8 @@ import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/time/clock.dart';
 import 'package:cekgizi/core/utils/date_format.dart';
 import 'package:cekgizi/features/meals/presentation/providers/makan_section.dart';
-import 'package:cekgizi/shared/widgets/child_switcher.dart';
-import 'package:cekgizi/shared/widgets/screen_header.dart';
+import 'package:cekgizi/shared/widgets/child_identity_pill.dart';
+import 'package:cekgizi/shared/widgets/editorial_header.dart';
 import 'package:cekgizi/shared/widgets/segment_control.dart';
 
 /// Kepala Makan: tanggal, judul, ganti anak, dan dua bagian
@@ -27,11 +27,15 @@ class MakanHeader extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ScreenHeader(
+        EditorialHeader(
           eyebrow: IdDateFormat.eyebrow(now),
           title: AppStrings.makanTitle,
           subtitle: AppStrings.makanSubtitle,
-          trailing: const ChildSwitcherButton(),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: ChildIdentityPill(),
         ),
         const SizedBox(height: AppSpacing.lg),
         SegmentControl<MakanSection>(
