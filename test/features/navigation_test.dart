@@ -90,6 +90,19 @@ void main() {
 
     await tester.tap(find.text(AppStrings.navAccount));
     await tester.pumpAndSettle();
+    // Seksi Profil anak berada di bawah kartu Data kamu; gulir dulu.
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.accountChildSection),
+      240,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('account-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      maxScrolls: 40,
+    );
+    await tester.pumpAndSettle();
     expect(find.text(AppStrings.accountChildSection), findsOneWidget);
 
     // Kembali ke Beranda: state tab lain tidak menghalangi.
@@ -123,6 +136,19 @@ void main() {
     await tester.tap(find.text(AppStrings.navAccount));
     await tester.pumpAndSettle();
 
+    // Seksi Profil anak berada di bawah kartu Data kamu; gulir dulu.
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.accountChildSection),
+      240,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('account-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      maxScrolls: 40,
+    );
+    await tester.pumpAndSettle();
     expect(find.text(AppStrings.accountChildSection), findsOneWidget);
     expect(find.text(AppStrings.accountChildManage), findsOneWidget);
 
@@ -140,7 +166,19 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.dragFrom(tester.getCenter(accountList), const Offset(0, 720));
+    // Kembali ke tombol "Kelola anak" dengan menggulirnya masuk viewport
+    // (posisi awal kini kartu Data kamu, bukan Profil anak).
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.accountChildManage),
+      -240,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('account-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      maxScrolls: 40,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.accountChildManage));
     await tester.pumpAndSettle();

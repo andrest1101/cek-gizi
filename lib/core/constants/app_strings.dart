@@ -280,6 +280,18 @@ abstract final class AppStrings {
   static const growthNoMeasurementsBody =
       'Ukur berat dan panjang/tinggi anak untuk melihat grafik dan statusnya.';
   static const growthNoMeasurementsCta = 'Tambah ukuran pertama';
+  static const growthEyebrow = 'TUMBUH';
+  static const growthHeaderTitle = 'Tumbuh Kembang';
+  static String growthBannerTitle(String name) =>
+      'Pantau tumbuh kembang $name';
+  static const growthBannerBody =
+      'Catat ukuran rutin agar arah tumbuh anak terlihat.';
+  static const growthBannerDateLabel = 'Ukur terakhir';
+  static const growthBannerTrendOk = 'Tren stabil';
+  static const growthBannerTrendAttention = 'Berat turun dari ukur sebelumnya';
+  static const growthBannerTrendInsufficient = 'Butuh satu ukuran lagi';
+  static const growthLatestCardTitle = 'Pengukuran terakhir';
+  static const growthLatestValueSemantics = 'Nilai terakhir pada grafik';
 
   // â”€â”€ Validasi ukur (PRD Â§5.1 skema: 1â€“30 kg, 35â€“130 cm, 0â€“60 bln) â”€â”€
   static const validationWeightRange = 'Berat harus antara 1 dan 30 kg.';
@@ -337,6 +349,9 @@ abstract final class AppStrings {
   static const piringLegendAnimal = 'Busur oranye menandai protein hewani.';
   static const piringTargetReached = 'Keragaman pangan hari ini tercapai';
   static const piringGroupsLabel = 'kelompok';
+  static const piringLegendMissing = 'Belum tercatat';
+  static const piringLegendMet = 'Tercatat';
+  static const piringLegendSemantics = 'Kelompok pangan';
   static const piringCta = 'Catat makanan';
   static const piringUnreviewedCaption =
       'Aturan keragaman pangan belum ditinjau ahli gizi.';
@@ -425,6 +440,16 @@ abstract final class AppStrings {
   static const makanTitle = 'Makan';
   static const makanSubtitle =
       'Catat apa yang anak makan hari ini. Porsi tidak dinilai.';
+  static const homeSubtitle = 'Catatan kecil untuk mendampingi tumbuh kembang.';
+  static const makanCaptureAction = 'Foto makanan';
+  static const makanManualAction = 'Catat manual';
+  static const homeGrowthAction = 'Lihat perkembangan';
+  static const homePortraitFallbackSemantics =
+      'Foto ilustrasi anak sedang makan';
+  static const homeDecorativeHeartSemantics = 'Dekorasi hati';
+  static const homeDecorativeLeafSemantics = 'Dekorasi daun';
+  static const capturePanelCtaLabel = 'Foto makanan';
+  static const capturePanelManualLabel = 'Catat manual';
 
   // Segment Hari ini / Riwayat.
   static const makanSectionToday = 'Hari ini';
@@ -908,6 +933,7 @@ abstract final class AppStrings {
   static const accountEyebrow = 'AKUN';
   static const accountTitle = 'Akun';
   static const accountSubtitle = 'Profil anak, foto, dan pengingat kamu.';
+  static const accountSettingsTitle = 'Pengaturan';
   static const accountAppearanceTitle = 'Tampilan';
   static const accountAppearanceBody = 'Pilih tema yang nyaman untuk kamu.';
   static const accountAppearanceSemantics = 'Pilih tema tampilan';
@@ -937,16 +963,16 @@ abstract final class AppStrings {
   static const accountPrivacyAnonymousNote =
       'Data ini tersimpan di perangkat kamu. Bila aplikasi dihapus, data ikut '
       'hilang — cadangkan dulu bila ingin menyimpannya.';
-  static const accountPrivacyChildTitle = 'Profil anak';
+  static const accountPrivacyChildTitle = 'Data profil anak';
   static const accountPrivacyChildBody =
       'Tersimpan di perangkat ini dan hanya bisa diakses dari perangkat ini.';
-  static const accountPrivacyPhotoTitle = 'Foto profil';
+  static const accountPrivacyPhotoTitle = 'Foto profil anak';
   static const accountPrivacyPhotoBody =
       'Opsional, hanya di perangkat ini, dan tidak pernah diunggah.';
   static const accountPrivacyFoodTitle = 'Foto makanan';
   static const accountPrivacyFoodBody =
       'Dihapus setelah dikenali. Tidak disimpan.';
-  static const accountPrivacyReminderTitle = 'Pengingat';
+  static const accountPrivacyReminderTitle = 'Data pengingat';
   static const accountPrivacyReminderBody =
       'Hanya di perangkat ini dan bisa dimatikan kapan saja.';
 

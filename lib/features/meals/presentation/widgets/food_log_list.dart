@@ -79,9 +79,17 @@ class FoodLogRow extends StatelessWidget {
         '${local.minute.toString().padLeft(2, '0')}';
   }
 
+  (IconData, String) _mealLabel() => switch (log.mealType) {
+    MealType.breakfast => (Icons.wb_sunny_outlined, AppStrings.mealBreakfast),
+    MealType.lunch => (Icons.wb_sunny_rounded, AppStrings.mealLunch),
+    MealType.dinner => (Icons.nightlight_outlined, AppStrings.mealDinner),
+    MealType.snack => (Icons.cookie_outlined, AppStrings.mealSnack),
+  };
+
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
+    final (mealIcon, mealLabel) = _mealLabel();
 
     return Dismissible(
       key: ValueKey('log-${log.id}'),
@@ -96,20 +104,25 @@ class FoodLogRow extends StatelessWidget {
       child: ListTile(
         contentPadding: EdgeInsets.zero,
         minLeadingWidth: 0,
-        leading: SizedBox(
-          width: 40,
-          height: 40,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.primaryContainer,
-              shape: BoxShape.circle,
-            ),
+        leading: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: colors.primaryContainer,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Center(
             child: log.groups.length == 1
-                ? FoodGroupLogo(code: log.groups.first, size: 34)
-                : Icon(
-                    Icons.restaurant_rounded,
-                    size: 20,
-                    color: colors.textSecondary,
+                ? FoodGroupLogo(code: log.groups.first, size: 40)
+                : Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 0,
+                    runSpacing: 0,
+                    children: [
+                      for (final code in log.groups.take(4))
+                        FoodGroupLogo(code: code, size: 21),
+                    ],
                   ),
           ),
         ),
@@ -119,12 +132,23 @@ class FoodLogRow extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: AppTextStyles.body.copyWith(color: colors.textPrimary),
         ),
-        subtitle: Text(
-          _time(log.eatenAt),
-          style: AppTextStyles.label.copyWith(
-            color: colors.textSecondary,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+        subtitle: Row(
+          children: [
+            Icon(mealIcon, size: 14, color: colors.primary),
+            const SizedBox(width: 4),
+            Text(
+              mealLabel,
+              style: AppTextStyles.label.copyWith(color: colors.primary),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              _time(log.eatenAt),
+              style: AppTextStyles.label.copyWith(
+                color: colors.textSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
         ),
         trailing: IconButton(
           tooltip: AppStrings.makanDeleteLog,

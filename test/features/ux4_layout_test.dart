@@ -62,12 +62,15 @@ void main() {
   }
 
   testWidgets(
-    'Beranda: hero, strip pil horizontal, tips di dalam kartu tumbuh',
+    'Beranda: editorial portrait, Piring hero, tips, no backup strip',
     (tester) async {
       await pumpApp(tester, child: fakeChild());
 
       expect(find.text(AppStrings.piringTitle.toUpperCase()), findsOneWidget);
       expect(find.byType(HomeWeekChips), findsOneWidget);
+      expect(find.byKey(const Key('home-hero-portrait')), findsOneWidget);
+      expect(find.byKey(const Key('home-backup-strip')), findsNothing);
+      expect(find.byKey(const Key('home-backup-tip')), findsNothing);
       // Identitas pindah ke header, bukan kartu berdiri sendiri.
       expect(find.byType(ChildSwitcherCard), findsNothing);
       // Tips tetap tampil, tetapi sebagai baris di dalam blok tumbuh.

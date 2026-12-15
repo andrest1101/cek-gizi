@@ -1,4 +1,4 @@
-# CekGizi — Spesifikasi Visual (v3.8, guest-only & data perangkat)
+# CekGizi — Spesifikasi Visual (v4.0, editorial hangat v4)
 
 Dokumen ini adalah **kontrak visual** untuk seluruh layar. PRD v2.0 tetap
 sumber kebenaran fitur; dokumen ini hanya mengatur bagaimana fitur tampil.
@@ -85,6 +85,7 @@ Aturan:
 | `heroNumber` | 28/34 | 700 | Angka besar lain |
 | `metricNumber` | 26/32 | 700 | Angka metrik kartu (tabular) |
 | `titleLarge` | 22/28 | 700 | Judul layar/sapaan |
+| `screenTitle` | 26/32 | 700 | Judul editorial Beranda/Makan |
 | `titleMedium` | 16/22 | 700 | Judul kartu/section |
 | `body` | 15/22 | 400 | Teks isi |
 | `bodyTabular` | 15/22 | 400 | Teks isi berangka (tabular) |
@@ -174,19 +175,25 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
 
 ## 8. Pola per layar
 
-- **Beranda** (v2.3): sapaan + `ChildSwitcherButton` di header, lalu **3 blok**:
-  (1) `PiringHeroCard` — hero hijau, satu angka dominan 40dp + dua ubin metrik
-  (protein hewani & tren berat) dipisah hairline; di belakang hero digambar
-  dekorasi **busur konsentris + 3 titik** (`HeroPatternPainter`, alpha ±0,09,
-  `IgnorePointer` + `ExcludeSemantics`, di-clip radius kartu) → (2) `HomeWeekChips` — pil
-  horizontal yang bisa digeser; (3) `GrowthStatusCard` dengan tips sebagai
-  satu baris di dalamnya. Header tidak menyimpan aksi kelola/pengaturan.
-- **Makan**: header (tanggal + judul + ganti anak + segmen Hari
-  ini/Riwayat) **ikut menggulir** di dalam daftar — tidak disematkan di atas
-  layar. Lalu `CapturePanel` (viewfinder + 3 langkah + privasi + CTA + pintu
-  "Catat tanpa foto") → panel ringkasan → tur singkat → checklist kelompok →
-  catatan hari ini. Pita protein hewani memakai `accentContainer` bila belum
-  ada, `primaryContainer` bila sudah ada — selalu ikon + teks.
+- **Beranda** (Editorial Hangat v4): `EditorialHeader` + `ChildIdentityPill`
+  (foto profil lokal bila tersedia; tidak pernah diunggah; lebar pill dibatasi
+  60% layar agar tidak menabrak cutout) dengan `BotanicalBackdrop` datar
+  berlapis (ranting daun di dua sisi + doodle hati). Foto cutout bayi
+  menempel tepi kanan layar, kepalanya sejajar bagian atas pill, dan tubuh
+  bagian bawahnya masuk ke belakang `PiringHeroCard` yang menutup di depannya;
+  blob mint besar + oval tipis di belakang foto menjaga area tengah tetap
+  berisi. Tidak ada strip atau tips cadangan di Beranda; pengelolaan data
+  tetap di Akun. Hero memakai ring dua tone, legenda
+  8 kelompok pangan (dua kolom), status protein hewani sebagai `StatusStrip`,
+  dan CTA ≥52dp. Strip 7 hari → kartu pertumbuhan beserta tautan “Lihat
+  perkembangan” → tips. Dekorasi tidak interaktif dan dikecualikan
+  dari semantik.
+- **Makan** (Editorial Hangat v4): header editorial + identitas anak + segmen
+  Hari ini/Riwayat tetap ikut menggulir. Panel ringkasan menampilkan ring
+  ringkas, legenda 8/7 kelompok dan status protein dengan ikon + teks.
+  `CapturePanel` mempertahankan privasi dan alur, tetapi CTA “Foto makanan”
+  menjadi dominan dengan jalur manual sekunder. Diary memakai thumbnail logo
+  kelompok lokal dan label jenis makan. Data/domain tidak berubah.
 - **Riwayat makan** (v3.4): ringkasan 30 hari → strip 7 hari → kalender
   bulanan → detail hari terpilih.
   - Kalender: sel **56 dp**, lingkaran 36 dp, angka `labelLarge` dengan
@@ -206,15 +213,21 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   footer sticky dengan pratinjau Piring Hari Ini berbasis aturan (bukan AI).
   Porsi memakai `Wrap` selebar konten — dilarang `Wrap` di dalam `Row`
   (penyebab overflow 7,2 px).
-- **Resep** (v3.2): katalog terkurasi dari `assets/recipes/recipes.json`
-  (offline, tanpa jaringan). `ScreenHeader` + `ChildSwitcherButton` →
-  penanda jujur **belum ditinjau ahli gizi/bidan** bila `reviewed_by` null
+- **Resep** (v4.0): katalog terkurasi dari `assets/recipes/recipes.json`
+  (offline, tanpa jaringan). `EditorialHeader` (“RESEP” + judul + subtitle)
+  + `ChildIdentityPill` anak terpilih → penanda jujur **belum ditinjau
+  ahli gizi/bidan** bila `reviewed_by` null
   (PRD §9.1, tidak bisa ditutup) → pencarian (judul/bahan) → chip usia
-  horizontal (Semua · 6–8 · 9–11 · 12–23 · 24+ bln, target 48dp; default
-  mengikuti usia anak) → saring **Protein hewani** + jumlah hasil.
-  - Kartu resep: sampul **kolase logo kelompok pangan** (aset yang sudah ada,
-    bukan foto karangan), judul 2 baris, meta jam + pil usia + pil protein
-    hewani (ikon + teks), lalu chip kelompok. Seluruh kartu = satu tombol.
+  horizontal (Semua · 6–8 · 9–11 · 12–23 · 24+ bln, target 48dp; terpilih =
+  `primary` solid + `onPrimary`; default mengikuti usia anak) → saring
+  **Protein hewani** (aksen tonal) + jumlah hasil.
+  - Kartu unggulan “Ide hari ini”: foto besar **4/3** selebar layar,
+    padding teks `xl`, judul `titleLarge` (maks. 3 baris), meta, dan chip.
+    Resep yang sama tidak digandakan di daftar di bawahnya.
+  - Kartu resep biasa: sampul **kolase logo kelompok pangan** (aset yang
+    sudah ada, bukan foto karangan), judul 2 baris, meta jam + pil usia +
+    pil protein hewani (ikon + teks), lalu chip kelompok. Seluruh kartu =
+    satu tombol.
   - Detail (`/recipes/:id`, layar penuh tanpa nav bawah): blok hero tonal
     (sampul + judul + meta) → **Bahan** (kartu berhairline, takaran rata
     kanan) → **Langkah memasak** (lingkaran nomor tonal) → **Catatan keamanan**
@@ -225,26 +238,44 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   - Anak < 6 bulan: catatan ASI eksklusif; katalog tetap bisa dijelajahi.
     Empty state filter punya tombol "Atur ulang filter"; galat memuat punya
     kartu Coba lagi.
-- **Tumbuh** (v2.3–v2.8): ringkasan `ZScoreSummaryStrip` (3 ubin, sekaligus
-  pemilih indeks) → grafik pita SD **full-bleed** dengan judul sumbu + satuan
-  (X: usia/panjang-tinggi, Y: tinggi/berat), **tap titik** → kartu detail
+- **Tumbuh** (v4.0): `EditorialHeader` (“TUMBUH” + “Tumbuh Kembang” +
+  subtitle Permenkes) + `ChildIdentityPill` → banner `primaryContainer`
+  berilustrasi skematik (tanpa angka) berisi ajakan memantau, **tanggal
+  ukur terakhir**, dan arah tren (ikon + teks; semantik satu kalimat) →
+  kartu **Pengukuran terakhir** (dua `MetricTile` berat/tinggi + CTA
+  “Tambah ukuran” **56dp**) → `ZScoreSummaryStrip` sebagai **pil
+  tersegmen**: ubin terpilih `primary` solid + `onPrimary`, ubin lain di
+  atas `sunken`; status tetap ikon + teks → grafik pita SD **full-bleed**
+  dengan judul sumbu + satuan
+  (X: usia/panjang-tinggi, Y: tinggi/berat) + pil nilai terakhir untuk
+  indeks aktif, **tap titik** → kartu detail
   (tanggal, usia, nilai, z-score, kategori + ikon, selisih ke median)
   muncul halus lewat `AnimatedSize` + fade/slide `AppMotion` (reduce-motion
   → durasi 0), hint ketuk → riwayat berbentuk
   accordion (ringkasan selalu tampil, z-score & aksi dibuka saat diketuk).
-- **Akun** (v2.5): `ScreenHeader` → seksi **Profil anak** (`SectionHeading` +
+  Belum ada pengukuran: satu kartu kosong dengan ilustrasi bibit + CTA
+  “Tambah ukuran pertama” (tanpa blok grafik/riwayat kosong).
+- **Akun** (v4.0): `EditorialHeader` → seksi **Data kamu**
+  (`DeviceDataSection`: “Data di perangkat ini”, lencana Tanpa akun,
+  peringatan hapus-ikut-hilang, ekspor sebagai aksi utama, hapus data) di
+  puncak layar → seksi **Profil anak** (`SectionHeading` +
   aksi "Kelola anak") → `AccountIdentityCard` (foto/avatar 68dp, nama 20 w700,
   pill usia & jenis kelamin, aksi ubah, divider hairline, baris **Pengukuran
   terakhir** — berat/tinggi + tanggal relatif, atau CTA "Belum ada
   pengukuran") → chip anak horizontal `AccountChildStrip` (hanya bila ≥ 2
   anak; state terpilih `primaryContainer` + border `primary`, plus chip
-  "+ Tambah") → `ReminderSettingsSection` bergaya `SettingsTile` → seksi
-  **Privasi & data** (`AccountPrivacyCard`: profil anak, foto profil, foto
-  makanan, pengingat — jujur, tanpa klaim berlebihan, plus baris **Hapus akun**
-  yang membuka dialog konfirmasi 48dp: server → foto lokal → prefs → logout →
-  `/opening`) → seksi **Tentang
-  aplikasi** (`AccountAboutSection`: sumber rujukan dalam sheet — Permenkes
-  2/2020 & WHO — versi app, disclaimer).
+  "+ Tambah") → **satu kartu grup Pengaturan** berhairline berisi
+  subseksi **Tampilan** (segmented Terang/Gelap/Sistem) → **Pengingat**
+  (`SettingsTile` dua pengingat + footnote) → **Privasi & data**
+  (`AccountPrivacyCard` embedded: Data profil anak, Foto profil anak,
+  Foto makanan, Data pengingat — jujur, tanpa klaim berlebihan, plus baris
+  **Hapus data** yang membuka dialog konfirmasi 48dp: server → foto lokal →
+  prefs → logout → `/opening`) → **Tentang aplikasi** (`AccountAboutSection`
+  embedded: sumber rujukan dalam sheet — Permenkes 2/2020 & WHO — versi app,
+  disclaimer). Judul baris privasi sengaja dibedakan dari judul seksi
+  (mis. “Data profil anak”, bukan “Profil anak”) agar tidak ganda.
+  Seksi-seksi grup mempertahankan widget & perilakunya lewat mode
+  `embedded` (tanpa heading/dekorasi kartu sendiri).
 - **Formatir anak** (v2.5–v2.8): preview besar 104dp + badge **pencil**;
   avatar/pencil → `ChildPhotoViewerSheet` full-screen (Atur · Hapus ·
   Selesai; tanpa Perbarui/Bingkai). Photo picker → `ChildPhotoCropScreen`
@@ -257,7 +288,7 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   **disclaimer tetap** → **kotak tulis**.
   - **Avatar di header** = mark AI asli (`tanya_gizi_mono_white_1024.png`,
     24dp, di-tint ke `colors.primary` via `BlendMode.srcIn` di dalam lingkaran
-    `primaryContainer` 36dp), bukan ikon Material generik. Varian duotone
+    `primaryContainer` 40dp), bukan ikon Material generik. Varian duotone
     (`tanya_gizi_duotone_1024.png`) disimpan untuk brand besar di tema terang.
   - Jawaban asisten berupa **lembar `surface` ber-border hairline** (radius
     `card` 20, padding 16, tanpa shadow), **tanpa avatar dan tanpa nama**:
@@ -285,7 +316,9 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
     dengan tombol Coba lagi; peringatan sinkronisasi memakai baris `cloud_off`.
   - Kotak tulis: pil `surface` + border, `TextField` 1–5 baris, tombol kirim
     bulat 48dp. Baris konteks di atasnya: "Untuk {nama} · {usia}" dan sisa
-    kuota (informasi tampilan; server tetap penentu, input tidak dikunci).
+    kuota sebagai **pil tonal `primaryContainer`** berikon jam pasir +
+    teks tabular (informasi tampilan; server tetap penentu, input tidak
+    dikunci saat kuota 0).
   - Safety card tetap kartu status (ikon + teks + warna). Setelah "Mengerti"
     kartu menyusut jadi baris "Panduan sudah dibaca", tidak hilang tanpa jejak.
   - Long-press pesan → sheet "Salin teks". Gulir otomatis hanya saat pengguna
@@ -310,11 +343,11 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   Tidak ada layar Masuk/Daftar/OTP/Google, tidak ada tombol "Lanjut sebagai
   tamu", dan tidak ada logo Google. Sesi anonim tetap ada di belakang layar
   untuk RLS/kuota AI, tetapi tidak pernah ditampilkan sebagai "akun".
-  Data diberi tempat yang jelas: strip sunken di Beranda ("Data tersimpan di
-  perangkat ini" + aksi "Cadangkan") dan kartu `device-data-section` di tab
-  Akun (ikon + judul + badge "Tanpa akun" + peringatan hilangnya data + tombol
-  tonal **Cadangkan data** + teks "Hapus data"). Tips `home-backup-tip` muncul
-  sekali setelah anak pertama, bisa ditutup, dan tidak memblokir aksi utama.
+  Data diberi tempat yang jelas: kartu `device-data-section` di tab Akun
+  (ikon + judul + badge "Tanpa akun" + peringatan hilangnya data + tombol
+  tonal **Cadangkan data** + teks "Hapus data"). Beranda tidak lagi memuat
+  strip `home-backup-strip` maupun tips `home-backup-tip`; semua aksi
+  cadangan/hapus data hanya ada di Akun.
   Semua ikon/chart punya `Semantics`; status tidak hanya mengandalkan warna;
   target sentuh ≥ 48dp; muat di 360dp @1.3 light/dark. Tidak ada gradien dan
   tidak ada `Colors.*` mentah.

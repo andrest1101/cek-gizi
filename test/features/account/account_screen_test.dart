@@ -61,6 +61,20 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.navAccount));
     await tester.pumpAndSettle();
+    // Kartu "Data kamu" kini di puncak Akun (Editorial Hangat v4), jadi
+    // seksi Profil anak digulir masuk viewport sebelum diperiksa.
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.accountChildSection),
+      240,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('account-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      maxScrolls: 40,
+    );
+    await tester.pumpAndSettle();
   }
 
   testWidgets(

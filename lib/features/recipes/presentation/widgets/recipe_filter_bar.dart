@@ -157,10 +157,10 @@ class _FilterPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
     final background = selected
-        ? (accent ? colors.accentContainer : colors.primaryContainer)
+        ? (accent ? colors.accentContainer : colors.primary)
         : colors.surface;
     final foreground = selected
-        ? (accent ? colors.onAccentContainer : colors.primary)
+        ? (accent ? colors.onAccentContainer : colors.onPrimary)
         : colors.textSecondary;
     final border = selected
         ? (accent ? colors.accent : colors.primary)

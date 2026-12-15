@@ -16,7 +16,11 @@ import 'package:cekgizi/shared/widgets/settings_tile.dart';
 /// `LocalPrefs` lalu dijadwalkan ulang penuh oleh [ReminderScheduler];
 /// bila penerapan gagal, provider mengembalikan state sebelumnya.
 class ReminderSettingsSection extends ConsumerWidget {
-  const ReminderSettingsSection({super.key});
+  const ReminderSettingsSection({super.key, this.embedded = false});
+
+  /// `true` bila di dalam kartu grup Pengaturan: tanpa heading luar &
+  /// dekorasi kartu sendiri; label subseksi tetap ada di dalam grup.
+  final bool embedded;
 
   static String _formatTime(int hour, int minute) =>
       '${hour.toString().padLeft(2, '0')}.${minute.toString().padLeft(2, '0')}';
@@ -92,14 +96,32 @@ class ReminderSettingsSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeading(title: AppStrings.settingsRemindersTitle),
-        const SizedBox(height: AppSpacing.md),
+        if (!embedded) const SectionHeading(title: AppStrings.settingsRemindersTitle),
+        if (!embedded) const SizedBox(height: AppSpacing.md),
         Container(
-          decoration: AppSurfaces.card(context),
-          clipBehavior: Clip.antiAlias,
+          decoration: embedded ? null : AppSurfaces.card(context),
+          clipBehavior: embedded ? Clip.none : Clip.antiAlias,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (embedded)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    0,
+                  ),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      AppStrings.settingsRemindersTitle,
+                      style: AppTextStyles.titleMedium.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
               SettingsTile(
                 icon: Icons.calendar_month_rounded,
                 title: AppStrings.settingsReminderMonthlyTitle,
@@ -194,13 +216,30 @@ class ReminderSettingsSection extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        Text(
-          AppStrings.settingsReminderFootnote,
-          style: AppTextStyles.label.copyWith(
-            color: colors.textSecondary,
-            fontWeight: FontWeight.w400,
+        if (embedded)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.lg,
+            ),
+            child: Text(
+              AppStrings.settingsReminderFootnote,
+              style: AppTextStyles.label.copyWith(
+                color: colors.textSecondary,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          )
+        else
+          Text(
+            AppStrings.settingsReminderFootnote,
+            style: AppTextStyles.label.copyWith(
+              color: colors.textSecondary,
+              fontWeight: FontWeight.w400,
+            ),
           ),
-        ),
       ],
     );
   }

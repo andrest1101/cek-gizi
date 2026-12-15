@@ -20,6 +20,8 @@ import 'package:cekgizi/features/meals/presentation/widgets/piring_info_sheet.da
 import 'package:cekgizi/features/meals/presentation/widgets/piring_ring.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/makan_header.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/piring_tour_card.dart';
+import 'package:cekgizi/shared/widgets/group_legend.dart';
+import 'package:cekgizi/shared/widgets/status_strip.dart';
 import 'package:cekgizi/shared/illustrations/empty_plate_illustration.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
 import 'package:cekgizi/shared/widgets/section_header.dart';
@@ -73,6 +75,7 @@ class MakanTodayView extends ConsumerWidget {
           SectionReveal(
             child: _TodayPanel(
               piringAsync: piringAsync,
+              asiCounted: asiCounted,
               onInfo: () => showPiringInfoSheet(
                 context,
                 profile: piringAsync.value?.profile,
@@ -136,9 +139,14 @@ class MakanTodayView extends ConsumerWidget {
 
 /// Panel ringkasan "hari ini": ring progres berangka + status protein hewani.
 class _TodayPanel extends StatelessWidget {
-  const _TodayPanel({required this.piringAsync, required this.onInfo});
+  const _TodayPanel({
+    required this.piringAsync,
+    required this.asiCounted,
+    required this.onInfo,
+  });
 
   final AsyncValue<PiringDay?> piringAsync;
+  final bool asiCounted;
   final VoidCallback onInfo;
 
   @override
@@ -168,8 +176,8 @@ class _TodayPanel extends StatelessWidget {
               PiringProgressRing(
                 met: met,
                 total: total,
-                size: 60,
-                strokeWidth: 8,
+                size: 76,
+                strokeWidth: 9,
                 semanticsLabel: AppStrings.piringGroupsMetSemantics(met, total),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -212,58 +220,33 @@ class _TodayPanel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
+          GroupLegend(
+            codes: piring.targetCodes,
+            met: piring.countedGroups,
+            columns: 2,
+          ),
+          const SizedBox(height: AppSpacing.md),
           Divider(height: 1, thickness: 1, color: colors.outline),
           const SizedBox(height: AppSpacing.md),
-          // Status selalu ikon + teks + warna; pita tonal hangat menandakan
-          // "belum ada" tanpa menilai anak.
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: animalPresent
-                        ? colors.primaryContainer
-                        : colors.accentContainer,
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        animalPresent
-                            ? Icons.check_circle_rounded
-                            : Icons.info_outline_rounded,
-                        size: 16,
-                        color: animalPresent
-                            ? colors.primary
-                            : colors.onAccentContainer,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: Text(
-                          animalPresent
-                              ? AppStrings.piringAnimalProteinPresent
-                              : AppStrings.piringAnimalProteinMissing,
-                          style: AppTextStyles.label.copyWith(
-                            color: animalPresent
-                                ? colors.primary
-                                : colors.onAccentContainer,
-                            fontSize: 11,
-                            height: 1.3,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+          StatusStrip(
+            icon: animalPresent
+                ? Icons.check_circle_rounded
+                : Icons.info_outline_rounded,
+            label: animalPresent
+                ? AppStrings.piringAnimalProteinPresent
+                : AppStrings.piringAnimalProteinMissing,
+            tone: animalPresent
+                ? StatusStripTone.positive
+                : StatusStripTone.attention,
           ),
+          if (asiCounted) ...[
+            const SizedBox(height: AppSpacing.sm),
+            const StatusStrip(
+              icon: Icons.water_drop_rounded,
+              label: AppStrings.makanAsiToday,
+              tone: StatusStripTone.neutral,
+            ),
+          ],
         ],
       ),
     );
