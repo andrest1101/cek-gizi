@@ -16,15 +16,18 @@ import 'package:cekgizi/features/growth/domain/entities/growth_measurement.dart'
 import 'package:cekgizi/features/growth/presentation/growth_summary.dart';
 import 'package:cekgizi/features/growth/presentation/providers/growth_providers.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/add_measurement_sheet.dart';
+import 'package:cekgizi/features/growth/presentation/widgets/growth_banner.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/growth_chart.dart';
-import 'package:cekgizi/features/growth/presentation/widgets/growth_status_card.dart';
+import 'package:cekgizi/features/growth/presentation/widgets/growth_latest_card.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/status_copy.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/zscore_summary_strip.dart';
 import 'package:cekgizi/features/chat/presentation/widgets/tanya_bubble.dart';
+import 'package:cekgizi/shared/illustrations/seedling_illustration.dart';
 import 'package:cekgizi/shared/widgets/child_gate.dart';
-import 'package:cekgizi/shared/widgets/child_switcher.dart';
+import 'package:cekgizi/shared/widgets/child_identity_pill.dart';
+import 'package:cekgizi/shared/widgets/editorial_header.dart';
+import 'package:cekgizi/shared/widgets/empty_state.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
-import 'package:cekgizi/shared/widgets/screen_header.dart';
 import 'package:cekgizi/shared/widgets/section_header.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
 import 'package:cekgizi/shared/widgets/status_pill.dart';
@@ -73,11 +76,6 @@ class _GrowthBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final measurementsAsync = ref.watch(measurementsProvider(child.id));
-    final now = DateTime.now();
-    final hasMeasurements = measurementsAsync.value?.isNotEmpty ?? false;
-    // Saat data belum ada, cukup satu empty state di kartu status - grafik
-    // dan riwayat kosong disembunyikan agar tidak ada tiga blok kosong.
-    final showChart = measurementsAsync.isLoading || hasMeasurements;
 
     // Grafik sengaja full-bleed: blok lain dibungkus padding, grafik tidak.
     Widget block(Widget child) => Padding(
@@ -93,69 +91,142 @@ class _GrowthBody extends ConsumerWidget {
       ),
       children: [
         block(
-          ScreenHeader(
-            eyebrow: IdDateFormat.eyebrow(now),
-            title: AppStrings.growthTitle,
-            subtitle: AppStrings.growthSubtitle,
-            trailing: const ChildSwitcherButton(),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              EditorialHeader(
+                eyebrow: AppStrings.growthEyebrow,
+                title: AppStrings.growthHeaderTitle,
+                subtitle: AppStrings.growthSubtitle,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ChildIdentityPill(child: child),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        block(const GrowthStatusCard(showMetrics: false)),
-        if (showChart) ...[
-          const SizedBox(height: AppSpacing.lg),
-          if (measurementsAsync.value != null &&
-              measurementsAsync.value!.isNotEmpty)
-            block(
-              ZScoreSummaryStrip(
-                latest: GrowthSummary.sorted(measurementsAsync.value!).last,
-                selected: index,
-                onChanged: onIndexChanged,
-              ),
-            ),
-          const SizedBox(height: AppSpacing.lg),
-          GrowthChartCard(
-            child: child,
-            index: index,
-            measurementsAsync: measurementsAsync,
-          ),
-          const SizedBox(height: AppSpacing.sectionGap),
-          block(const SectionHeader(title: AppStrings.growthHistoryTitle)),
-          const SizedBox(height: AppSpacing.md),
-          block(
-            measurementsAsync.when(
-              loading: () => const _HistorySkeleton(),
-              error: (error, stackTrace) => ErrorCard(
-                message: AppStrings.growthLoadError,
-                onRetry: () => ref.invalidate(measurementsProvider(child.id)),
-              ),
-              data: (measurements) {
-                final sorted = GrowthSummary.sorted(measurements);
-                if (sorted.isEmpty) {
-                  return Container(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    decoration: AppSurfaces.sunken(context),
-                    child: Text(
-                      AppStrings.growthHistoryEmpty,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppTheme.colorsOf(context).textSecondary,
-                      ),
-                    ),
-                  );
-                }
-                return Column(
-                  children: [
-                    for (final measurement in sorted.reversed)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                        child: _MeasurementTile(measurement: measurement),
-                      ),
-                  ],
-                );
-              },
+        measurementsAsync.when(
+          loading: () => block(const _GrowthSkeleton()),
+          error: (error, stackTrace) => block(
+            ErrorCard(
+              message: AppStrings.growthLoadError,
+              onRetry: () => ref.invalidate(measurementsProvider(child.id)),
             ),
           ),
-        ],
+          data: (measurements) {
+            if (measurements.isEmpty) {
+              return block(
+                _GrowthEmptyCard(
+                  onAdd: () => showMeasurementSheet(context),
+                ),
+              );
+            }
+
+            final sorted = GrowthSummary.sorted(measurements);
+            final latest = sorted.last;
+            final trend = GrowthSummary.trendOf(measurements).trend;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                block(
+                  GrowthBanner(
+                    child: child,
+                    latest: latest,
+                    trend: trend,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                block(
+                  GrowthLatestCard(
+                    latest: latest,
+                    onAdd: () => showMeasurementSheet(context),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                block(
+                  ZScoreSummaryStrip(
+                    latest: latest,
+                    selected: index,
+                    onChanged: onIndexChanged,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                GrowthChartCard(
+                  child: child,
+                  index: index,
+                  measurementsAsync: measurementsAsync,
+                ),
+                const SizedBox(height: AppSpacing.sectionGap),
+                block(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SectionHeader(title: AppStrings.growthHistoryTitle),
+                      const SizedBox(height: AppSpacing.md),
+                      for (final measurement in sorted.reversed)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: AppSpacing.md,
+                          ),
+                          child: _MeasurementTile(measurement: measurement),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// Keadaan benar-benar kosong di layar Tumbuh: satu ajakan mengukur.
+class _GrowthEmptyCard extends StatelessWidget {
+  const _GrowthEmptyCard({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('growth-empty-card'),
+      decoration: AppSurfaces.card(context),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: EmptyState(
+        icon: Icons.straighten_rounded,
+        iconSemantics: AppStrings.growthNoMeasurementsTitle,
+        illustration: const SeedlingIllustration(),
+        title: AppStrings.growthNoMeasurementsTitle,
+        body: AppStrings.growthNoMeasurementsBody,
+        action: FilledButton(
+          onPressed: onAdd,
+          child: const Text(AppStrings.growthNoMeasurementsCta),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kerangka Tumbuh saat pengukuran masih dimuat.
+class _GrowthSkeleton extends StatelessWidget {
+  const _GrowthSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Skeleton(height: 172),
+        SizedBox(height: AppSpacing.lg),
+        Skeleton(height: 96),
+        SizedBox(height: AppSpacing.lg),
+        Skeleton(height: 184),
       ],
     );
   }
@@ -177,6 +248,20 @@ class GrowthChartCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = AppTheme.colorsOf(context);
+    final measurements = measurementsAsync.value;
+    final latest = measurements == null || measurements.isEmpty
+        ? null
+        : GrowthSummary.sorted(measurements).last;
+    final latestValue = latest == null
+        ? null
+        : switch (index) {
+            AnthropometryIndex.haz =>
+              '${GrowthStatusCopy.formatKgCm(latest.lengthHeightCm)} cm',
+            AnthropometryIndex.waz =>
+              '${GrowthStatusCopy.formatKgCm(latest.weightKg)} kg',
+            AnthropometryIndex.whz =>
+              '${GrowthStatusCopy.formatKgCm(latest.weightKg)} kg',
+          };
 
     // Permukaan grafik menyentuh tepi layar: tidak ada kartu melayang.
     // Kedalaman tetap dari tone + hairline, bukan bayangan.
@@ -195,14 +280,28 @@ class GrowthChartCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              AppStrings.growthChartTitle,
-              style: AppTextStyles.titleMedium.copyWith(
-                color: colors.textPrimary,
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    AppStrings.growthChartTitle,
+                    style: AppTextStyles.titleMedium.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                ),
               ),
-            ),
+              if (latestValue != null) ...[
+                const SizedBox(width: AppSpacing.sm),
+                _LatestValuePill(
+                  label: latestValue,
+                  semantics:
+                      '${AppStrings.growthLatestValueSemantics}: $latestValue',
+                ),
+              ],
+            ],
           ),
           const SizedBox(height: AppSpacing.md),
           measurementsAsync.when(
@@ -309,6 +408,44 @@ class GrowthChartCard extends ConsumerWidget {
     };
     return 'Grafik pertumbuhan. Pengukuran terakhir $value, '
         'usia ${latest.ageMonths} bulan.';
+  }
+}
+
+/// Pil angka terakhir pada grafik: nilai ukur terbaru untuk indeks aktif.
+/// Warna bukan satu-satunya sinyal - pil ini murni informasi, bukan status.
+class _LatestValuePill extends StatelessWidget {
+  const _LatestValuePill({required this.label, required this.semantics});
+
+  final String label;
+  final String semantics;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.colorsOf(context);
+    return Semantics(
+      label: semantics,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: 4,
+        ),
+        decoration: BoxDecoration(
+          color: colors.primaryContainer,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.label.copyWith(
+            color: colors.textPrimary,
+            fontWeight: FontWeight.w700,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -471,21 +608,6 @@ class _LegendItem extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _HistorySkeleton extends StatelessWidget {
-  const _HistorySkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: const [
-        Skeleton(height: 84),
-        SizedBox(height: AppSpacing.md),
-        Skeleton(height: 84),
-      ],
     );
   }
 }

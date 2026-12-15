@@ -12,9 +12,10 @@ import 'package:cekgizi/features/growth/presentation/widgets/status_copy.dart';
 
 /// Ringkasan tiga z-score pengukuran terakhir, sekaligus pemilih indeks grafik.
 ///
-/// Tiga ubin sama tinggi, terpusat vertikal: label → angka z (dominan) →
-/// status ikon+teks. Terpilih diberi latar `primaryContainer` + hairline
-/// `primary`; tidak terpilih transparan. Tidak ada divider kaku.
+/// Tiga ubin sama tinggi di dalam satu pil tersegmen: label → angka z
+/// (dominan) → status ikon+teks. Ubin terpilih memakai `primary` solid agar
+/// jelas seperti kontrol segmen; ubin lain transparan di atas `sunken`.
+/// Status tetap dibedakan lewat ikon + teks, bukan warna saja.
 class ZScoreSummaryStrip extends StatelessWidget {
   const ZScoreSummaryStrip({
     super.key,
@@ -30,8 +31,8 @@ class ZScoreSummaryStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: AppSurfaces.card(context),
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: AppSurfaces.sunken(context, radius: AppRadius.pill),
+      padding: const EdgeInsets.all(4),
       // ListView memberi constraint tinggi tak-terbatas; `stretch` di dalam
       // Row butuh tinggi terukur → `IntrinsicHeight` menghitung tinggi
       // mengikuti ubin tertinggi (bukan stretch infinity).
@@ -95,11 +96,13 @@ class _ZTile extends StatelessWidget {
     final (label, statusCode, z) = _data;
     final tone = GrowthStatusCopy.toneOf(index, statusCode);
     final status = GrowthStatusCopy.categoryLabel(index, statusCode);
-    final (icon, iconColor) = switch (tone) {
+    final (icon, toneColor) = switch (tone) {
       StatusTone.good => (Icons.check_circle_rounded, colors.statusGood),
       StatusTone.watch => (Icons.info_rounded, colors.statusWatchText),
       StatusTone.alert => (Icons.warning_rounded, colors.statusAlert),
     };
+    final foreground = selected ? colors.onPrimary : colors.textSecondary;
+    final iconColor = selected ? colors.onPrimary : toneColor;
 
     return Semantics(
       button: true,
@@ -108,22 +111,20 @@ class _ZTile extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadius.control),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.control),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 84),            child: Container(
+            constraints: const BoxConstraints(minHeight: 84),
+            child: Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.xs,
                 vertical: AppSpacing.sm,
               ),
               decoration: BoxDecoration(
-                color: selected ? colors.primaryContainer : Colors.transparent,
-                borderRadius: BorderRadius.circular(AppRadius.control),
-                border: selected
-                    ? Border.all(color: colors.primary, width: 1.5)
-                    : null,
+                color: selected ? colors.primary : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -133,7 +134,7 @@ class _ZTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.label.copyWith(
-                      color: selected ? colors.primary : colors.textSecondary,
+                      color: foreground,
                       fontSize: 11,
                       letterSpacing: 0.4,
                       fontWeight: FontWeight.w700,
@@ -143,7 +144,7 @@ class _ZTile extends StatelessWidget {
                   Text(
                     GrowthStatusCopy.formatZ(z),
                     style: AppTextStyles.heroNumber.copyWith(
-                      color: colors.textPrimary,
+                      color: selected ? colors.onPrimary : colors.textPrimary,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
