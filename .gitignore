@@ -47,6 +47,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+# Cache Kotlin/Gradle yang dibuat otomatis saat build Android.
+**/.kotlin/
 
 # Secrets & environment (PRD §12 constraint 4 — no keys/tokens/.env in repo)
 .env
