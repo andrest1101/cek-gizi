@@ -16,6 +16,8 @@ CekGizi membantu orang tua:
 | [`PRD.md`](PRD.md) | Product Requirements Document v2.0 — sumber kebenaran tunggal |
 | [`AGENTS.md`](AGENTS.md) | Aturan kerja AI agent (Clean Architecture, workflow, git policy) |
 | [`docs/progress.md`](docs/progress.md) | Catatan progres per batch + alasan dependency |
+| [`docs/ui-guidelines.md`](docs/ui-guidelines.md) | Kontrak visual v4.0 per layar |
+| [`docs/ui-audit.md`](docs/ui-audit.md) | Audit UI/UX: kontras, a11y, state, responsif |
 | [`docs/reference-notes.md`](docs/reference-notes.md) | Catatan tabel referensi Permenkes 2/2020 |
 
 ## Menjalankan

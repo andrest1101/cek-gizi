@@ -71,7 +71,7 @@ When given a task or a feature request from the PRD:
 4. **Verify:** `flutter analyze` → No issues; `flutter test` → all pass. Check the Definition of Done (PRD §10.1):
    - `grep -rnE "LinearGradient|RadialGradient|SweepGradient" lib/` → empty
    - `grep -rnP "Colors\.(?!transparent)" lib/features lib/shared` → empty
-   - `grep -rniE "GEMINI_API_KEY\s*=\s*['\"A-Za-z0-9]" . --exclude-dir=.git` → empty
+   - `grep -rniE "GEMINI_API_KEY\s*=\s*['\"]" . --exclude-dir=.git` → empty (kunci literal; `Deno.env.get` tidak dihitung)
 5. **STOP.** Report what was done and the verification results — do NOT commit.
 
 Batch discipline: work one batch at a time (PRD §10), on branch **`feature/app4-mvp`** — never merge to `main`. Do NOT commit if analyze/test fails (PRD constraint #7). After each batch, stop and wait for the owner's go-ahead.

@@ -1,6 +1,7 @@
 # PRD — {AppName} (nama kerja: BebasStunting)
 
 **Versi:** 2.0
+**Revisi dokumen:** 2026-12-15 (sinkronisasi dengan implementasi; tanpa perubahan lingkup)
 **Platform:** Flutter (Android dulu, iOS menyusul)
 **Backend:** Supabase (Postgres + Auth + Edge Functions)
 **AI:** Gemini, hanya lewat Edge Function (tidak pernah dari aplikasi)
@@ -435,39 +436,46 @@ Alur: (1) cek red flag (3.8) tanpa LLM, (2) cek kuota, (3) panggil Gemini. Instr
 
 ## 6. Spesifikasi Aplikasi & Layar
 
+> **Catatan implementasi (2026-12-15).** Rincian visual per layar dipelihara di
+> `docs/ui-guidelines.md` (v4.0). Bagian ini mengatur perilaku dan isi produk;
+> bila dokumen ini dan ui-guidelines berbeda soal tampilan, ui-guidelines yang
+> berlaku, dan perbedaan itu dicatat di `docs/progress.md`.
+
 ### 6.1 Alur Pertama Kali
 
 Splash → Onboarding (3 layar) → **Consent** (wajib setuju) → **Beranda** langsung. Tidak ada Auth Gate, tidak ada menu Masuk/Daftar/OTP/Google, dan tidak ada "Lanjutkan sebagai tamu" — seluruh aplikasi dipakai tanpa akun. Sesi anonim dibuat otomatis di latar untuk RLS, kuota AI, dan penyimpanan data.
 
-Consent versi 3 menyatakan dengan jujur bahwa data tersimpan di perangkat dan ikut hilang bila aplikasi dihapus. Karena itu **ekspor data** ditonjolkan: strip "Data tersimpan di perangkat ini" di Beranda, kartu "Data di perangkat ini" di tab Akun, dan tips sekali jalan setelah anak pertama. Tombol "Hapus data" menghapus seluruh data, mereset prefs, dan membuat sesi anonim baru. Tidak ada mekanisme pemulihan lintas perangkat.
+Consent versi 3 menyatakan dengan jujur bahwa data tersimpan di perangkat dan ikut hilang bila aplikasi dihapus. Karena itu **ekspor data** ditonjolkan: kartu "Data di perangkat ini" di tab Akun (satu-satunya tempat aksi cadangkan dan hapus data). Tombol "Hapus data" menghapus seluruh data, mereset prefs, dan membuat sesi anonim baru. Tidak ada mekanisme pemulihan lintas perangkat.
 
 ### 6.2 Navigasi
 
-Material 3 `NavigationBar` dengan 5 destinasi: **Beranda · Makan · Tumbuh · Resep · Tanya**. Pengaturan lewat avatar di header Beranda. Tombol "Foto makanan" adalah FAB di Beranda dan Makan. Konten scroll wajib punya padding bawah = tinggi nav bar + ruang FAB.
+Material 3 `NavigationBar` dengan 5 destinasi: **Beranda · Makan · Resep · Tumbuh · Akun**. Pengaturan, tema, pengingat, ekspor, dan hapus data ada di tab Akun. **Tanya Gizi bukan tab**: pintunya pil "Tanya gizi" di kanan bawah setiap tab, membuka layar penuh. **Kamera bukan FAB global**: pintunya panel "Foto makanan" di tab Makan (disembunyikan untuk anak di bawah 6 bulan). Konten scroll wajib punya padding bawah = tinggi nav bar + ruang aksi mengambang.
 
 ### 6.3 Beranda
 
-1. **Header:** `ChildSwitcher` (nama panggilan, usia), avatar menu.
-2. **Piring Hari Ini** (satu-satunya permukaan solid berwarna): ring dengan 8 busur (satu per kelompok pangan), diameter ±200dp, jarak antar busur 4dp, tebal 18dp. Busur menyala = `primary`; busur protein hewani yang menyala = `accent`; busur belum menyala = `surfaceVariant`. Tengah: "4/8" dan kata "kelompok". Di bawah ring: kalimat ringkas ("Belum ada protein hewani hari ini") dan tombol "Foto makanan". Status tercapai: ikon centang dan teks "Keragaman pangan hari ini tercapai". Kosong: "Belum ada catatan makan hari ini."
-3. **Kartu status tumbuh:** status terbaru (3.9), tanggal ukur, tren, tombol "Tambah ukuran".
-4. **Tips hari ini:** satu baris teks dari `nutrition_rules.json` sesuai kelompok yang belum tercapai.
+1. **Header:** `EditorialHeader` (sapaan menurut jam + nama anak, subtitle) dengan dekorasi botani, lalu `ChildIdentityPill` (nama panggilan, usia, foto profil lokal bila ada). Tidak ada tombol pengaturan di header; semua ada di tab Akun.
+2. **Piring Hari Ini** (satu-satunya permukaan solid berwarna, `heroSurface`): ring dua tone dengan busur per kelompok pangan (semesta 8 kelompok untuk 6–23 bulan, 7 tanpa ASI untuk 24–59 bulan), diameter ±196dp, tebal 18dp, celah antar busur dihitung dari stroke agar tidak bertumpuk. Busur menyala = `onHeroSurface`; busur protein hewani = `onHeroAccent`; busur belum menyala = `heroTrack`. Tengah: "n/8 kelompok". Di bawah ring: legenda kelompok, status protein hewani (selalu tampil), dan CTA "Catat makanan" (≥52dp) yang membuka tab Makan. Status tercapai: ikon centang + teks. Kosong: "Belum ada catatan makan hari ini."
+3. **Minggu ini:** strip 7 hari (pil horizontal) dengan pintasan ke Riwayat Makan.
+4. **Kartu status tumbuh:** status terbaru (3.9), tanggal ukur, tren, tombol "Tambah ukuran", dengan tips hari ini sebagai footer baris dari `nutrition_rules.json` (kelompok yang belum tercapai, penanda bila belum ditinjau ahli gizi).
 
-### 6.4 Makan (Scanner dan Diary)
+### 6.4 Makan (Hari ini, Riwayat, Scanner, Diary)
 
-- **Scanner:** viewfinder berbentuk piring (lingkaran panduan), tombol ambil, tombol galeri, tombol "Catat manual". Izin kamera ditolak: ilustrasi dan tombol ke Pengaturan.
-- **Alur:** ambil → kompres dan buang EXIF → loading ("Mengenali isi piring…") → **bottom sheet hasil**.
-- **Sheet hasil (human-in-the-loop):** item terdeteksi sebagai chip yang bisa dihapus, diubah, atau ditambah. Pilihan porsi opsional (sedikit/sedang/habis). Pilih jenis makan. Tombol "Simpan ke catatan".
-- **Catat manual:** pilih dari daftar pangan lokal (`foods_id.json`, dicari dengan kolom pencarian), atau ketuk kelompok pangan langsung. Jalur ini harus berfungsi penuh saat kuota AI habis atau offline-parsial.
-- **Toggle "ASI hari ini"** mencatat `breast_milk`.
-- **Diary:** daftar per hari (terbaru di atas), setiap hari menampilkan ring mini dan item. Geser untuk hapus.
+- **Dua bagian (segmented):** **Hari ini** (ringkasan target, checklist kelompok, catatan hari ini) dan **Riwayat** (30 hari terakhir: ringkasan, strip 7 hari, kalender bulan, detail hari terpilih). Header ikut menggulir bersama konten.
+- **Panel kamera:** viewfinder berbentuk piring (lingkaran panduan) dengan CTA "Foto makanan" dominan dan jalur sekunder "Catat tanpa foto". Jalur manual harus berfungsi penuh saat kuota AI habis atau offline-parsial. Izin kamera ditolak: ilustrasi dan tombol ke Pengaturan.
+- **Alur scan:** ambil → kompres dan buang EXIF → loading ("Mengenali isi piring…") → **bottom sheet hasil**.
+- **Sheet hasil (human-in-the-loop):** item terdeteksi bisa dihapus, diubah namanya, atau ditambah; kelompok divalidasi terhadap 8 kode resmi (maks. 3 per item). Pilihan porsi opsional (sedikit/sedang/habis). Pilih jenis makan. Pratinjau "Setelah disimpan: n dari m kelompok hari ini" dihitung dari aturan usia, bukan dari AI. Tombol "Simpan ke catatan".
+- **Checklist kelompok:** baris ASI + 7 kelompok pangan dengan logo kelompok, nama, contoh, status (ikon + teks, tidak pernah warna saja), dan aksi eksplisit Catat/Hapus.
+- **Composer "Catat satu kali makan":** satu catatan multi-kelompok dengan jenis makan dan porsi opsional; semua aksi hapus memakai snackbar "Urungkan".
+- **Catat manual:** pilih dari daftar pangan lokal (`foods_id.json`, dicari dengan kolom pencarian) bila berkas tersedia, atau ketuk kelompok pangan langsung.
+- **Diary:** timeline per hari (hari ini selalu terbuka, hari sebelumnya dilipat), setiap hari menampilkan ring mini dan item. Geser untuk hapus.
 - **Error:** foto bukan makanan → "Makanan tidak terdeteksi. Coba foto ulang dengan cahaya cukup." · kuota → "Kuota analisis hari ini habis. Kamu masih bisa mencatat manual." · gangguan → "Layanan sedang sibuk, coba lagi sebentar."
 
 ### 6.5 Tumbuh
 
-- Tiga tab grafik: **Tinggi/Umur**, **Berat/Umur**, **Berat/Tinggi**. Pita SD dari tabel Permenkes: area −2 s.d. +1 (atau +3 untuk PB/U) berwarna hijau lembut, area di luarnya kuning/merah lembut, garis median tegas. Garis anak lebih tebal dengan titik. Setiap warna pita **dibantu label dan pola**, bukan warna saja.
-- Kartu ringkasan di atas grafik: status (3.9) + tren + tombol "Lihat detail" (nilai z, kategori resmi, tanggal).
+- **Pemilih indeks tersegmen** (Tinggi, Berat, BB/TB) yang sekaligus menampilkan z-score + status resmi tiap indeks. Pita SD dari tabel Permenkes: area −2 s.d. +1 (atau +3 untuk PB/U) berwarna hijau lembut, area di luarnya kuning/merah lembut, garis median tegas. Garis anak lebih tebal dengan titik. Setiap warna pita **dibantu label dan pola**, bukan warna saja. Grafik full-bleed dengan judul sumbu + satuan.
+- **Ketuk titik grafik** → kartu detail ringkas: tanggal, usia, nilai + satuan, z-score, kategori resmi + ikon, dan selisih ke median.
 - **Tambah ukuran (bottom sheet):** tanggal, berat (kg, langkah 0,1), panjang/tinggi (cm, langkah 0,1), cara ukur (default menurut usia). Validasi: nilai di luar rentang, tanggal masa depan, tanggal sebelum lahir, satu pengukuran per anak per tanggal. Setelah simpan, tampilkan hasil dan statusnya.
-- Riwayat pengukuran: daftar, ketuk untuk edit atau hapus.
+- **Riwayat pengukuran:** accordion (ringkasan selalu terlihat; z-score dan aksi edit/hapus terbuka saat diketuk).
 - Ringkasan pembacaan untuk pembaca layar: "Tinggi 76 cm, di jalur normal untuk umur 11 bulan."
 
 ### 6.6 Resep
@@ -476,11 +484,11 @@ Daftar resep dengan filter usia (6–8, 9–11, 12–23, 24+ bulan). Kartu: judu
 
 ### 6.7 Tanya
 
-UI chat bergaya sederhana, chip pertanyaan cepat ("Ide MPASI untuk bayi 1 tahun", "Anak susah makan sayur"), sisa kuota hari ini terlihat, banner tetap "Informasi umum, bukan pengganti tenaga kesehatan". Pesan `refer_doctor` dan `emergency` tampil sebagai kartu khusus dengan tombol aksi. Tombol "Hapus riwayat chat".
+Layar penuh yang dibuka dari pil "Tanya gizi" (bukan tab). Ruang percakapan editorial: header ringkas, jawaban asisten sebagai lembar `surface` ber-border, pesan pengguna sebagai pil `primary`, pembatas hari dan jam. Jawaban dirender lokal (tebal, miring, daftar; tanpa HTML/gambar/tautan yang dieksekusi). Sisa kuota hari ini terlihat, banner tetap "Informasi umum, bukan pengganti tenaga kesehatan" tidak bisa ditutup. Saran pertanyaan di keadaan awal dan pertanyaan lanjutan di bawah jawaban terakhir. Pesan `refer_doctor` dan `emergency` tampil sebagai kartu khusus dengan tombol aksi (112 untuk darurat). Tombol "Hapus riwayat chat" di menu header.
 
-### 6.8 Pengaturan
+### 6.8 Akun (Pengaturan)
 
-Profil anak (tambah, ubah, hapus), pengingat (ukur bulanan pada tanggal pilihan, catat makan harian, default mati), **kartu "Data di perangkat ini"** (status tanpa akun + tombol **Cadangkan data** + tombol **Hapus data**), privasi (lihat consent, **ekspor data JSON/CSV**, hapus riwayat chat), tentang dan disclaimer, sumber rujukan (Permenkes 2/2020, WHO/UNICEF). Tidak ada menu akun, kata sandi, atau OAuth.
+Tab Akun: **kartu "Data di perangkat ini"** di puncak (status tanpa akun + tombol **Cadangkan data** + tombol **Hapus data**), profil anak (tambah, ubah, hapus, foto profil lokal opsional), satu grup Pengaturan berisi **Tampilan** (Terang/Gelap/Sistem, default Terang), **Pengingat** (ukur bulanan pada tanggal pilihan, catat makan harian, default mati), **Privasi & data** (lihat consent, **ekspor data JSON/CSV**, hapus riwayat chat, hapus akun), dan **Tentang aplikasi** (versi, disclaimer, sumber rujukan Permenkes 2/2020 dan WHO/UNICEF). Tidak ada menu masuk/daftar, kata sandi, atau OAuth.
 
 ### 6.9 Empty, Loading, Error
 
@@ -652,7 +660,7 @@ Branch kerja `feature/app4-mvp`. Tiap batch: `flutter analyze` bersih, `flutter 
 ```bash
 grep -rnE "LinearGradient|RadialGradient|SweepGradient" lib/       # harus kosong
 grep -rnP "Colors\.(?!transparent)" lib/features lib/shared        # harus kosong
-grep -rniE "GEMINI_API_KEY\s*=\s*['\"A-Za-z0-9]" . --exclude-dir=.git  # harus kosong
+grep -rniE "GEMINI_API_KEY\s*=\s*['\"]" . --exclude-dir=.git  # harus kosong (kunci literal, bukan Deno.env)
 flutter analyze                                                    # No issues found
 flutter test                                                       # semua lolos
 ```
