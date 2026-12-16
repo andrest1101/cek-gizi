@@ -1,0 +1,986 @@
+[
+  {
+    "id": "nasi-putih",
+    "name": "Nasi Putih",
+    "aliases": ["nasi", "beras putih"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "nasi-merah",
+    "name": "Nasi Merah",
+    "aliases": ["beras merah"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "bubur-nasi",
+    "name": "Bubur Nasi",
+    "aliases": ["bubur", "bubur putih"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "nasi-tim",
+    "name": "Nasi Tim",
+    "aliases": ["nasi lunak"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kentang",
+    "name": "Kentang",
+    "aliases": ["ubi kentang"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "ubi-jalar",
+    "name": "Ubi Jalar",
+    "aliases": ["ubi", "ubi rambat"],
+    "groups": ["grains_tubers", "vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "ubi-ungu",
+    "name": "Ubi Ungu",
+    "aliases": ["ubi ungu"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "singkong",
+    "name": "Singkong",
+    "aliases": ["ubi kayu"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "jagung",
+    "name": "Jagung Manis",
+    "aliases": ["jagung"],
+    "groups": ["grains_tubers", "vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "labu-kuning",
+    "name": "Labu Kuning",
+    "aliases": ["labu", "waluh"],
+    "groups": ["vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "labu-siam",
+    "name": "Labu Siam",
+    "aliases": ["labu siam"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "wortel",
+    "name": "Wortel",
+    "aliases": ["wortel"],
+    "groups": ["vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "bayam",
+    "name": "Bayam",
+    "aliases": ["bayam hijau"],
+    "groups": ["vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kangkung",
+    "name": "Kangkung",
+    "aliases": ["kangkung"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "sawi-putih",
+    "name": "Sawi Putih",
+    "aliases": ["sawi putih", "pecai"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "sawi-hijau",
+    "name": "Sawi Hijau",
+    "aliases": ["caisim", "sawi"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "brokoli",
+    "name": "Brokoli",
+    "aliases": ["brokoli"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "buncis",
+    "name": "Buncis",
+    "aliases": ["buncis"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kacang-panjang",
+    "name": "Kacang Panjang",
+    "aliases": ["kacang panjang"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "terong",
+    "name": "Terong",
+    "aliases": ["terong", "terung"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "timun",
+    "name": "Timun",
+    "aliases": ["mentimun", "timun"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "tomat",
+    "name": "Tomat",
+    "aliases": ["tomat merah"],
+    "groups": ["vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "taoge",
+    "name": "Taoge",
+    "aliases": ["tauge", "kecambah"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kol",
+    "name": "Kol",
+    "aliases": ["kubis", "kol"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kembang-kol",
+    "name": "Kembang Kol",
+    "aliases": ["bunga kol"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "daun-singkong",
+    "name": "Daun Singkong",
+    "aliases": ["daun singkong"],
+    "groups": ["vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "daun-kelor",
+    "name": "Daun Kelor",
+    "aliases": ["kelor"],
+    "groups": ["vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "daun-katuk",
+    "name": "Daun Katuk",
+    "aliases": ["katuk"],
+    "groups": ["vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "tempe",
+    "name": "Tempe",
+    "aliases": ["tempe kedelai"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "tahu-putih",
+    "name": "Tahu Putih",
+    "aliases": ["tahu"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "tahu-sutra",
+    "name": "Tahu Sutra",
+    "aliases": ["tahu sutra"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kacang-hijau",
+    "name": "Kacang Hijau",
+    "aliases": ["kacang hijau"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kacang-merah",
+    "name": "Kacang Merah",
+    "aliases": ["kacang merah"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kacang-tanah",
+    "name": "Kacang Tanah",
+    "aliases": ["kacang tanah"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kacang-kedelai",
+    "name": "Kacang Kedelai",
+    "aliases": ["kedelai"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kacang-tolo",
+    "name": "Kacang Tolo",
+    "aliases": ["kacang tunggak"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "daging-sapi",
+    "name": "Daging Sapi",
+    "aliases": ["daging sapi", "sapi"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "daging-ayam",
+    "name": "Daging Ayam",
+    "aliases": ["ayam", "dada ayam", "paha ayam"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "daging-kambing",
+    "name": "Daging Kambing",
+    "aliases": ["kambing"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "ikan-kembung",
+    "name": "Ikan Kembung",
+    "aliases": ["kembung"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "ikan-nila",
+    "name": "Ikan Nila",
+    "aliases": ["nila"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "ikan-lele",
+    "name": "Ikan Lele",
+    "aliases": ["lele"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "ikan-tuna",
+    "name": "Ikan Tuna",
+    "aliases": ["tuna"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "ikan-salmon",
+    "name": "Ikan Salmon",
+    "aliases": ["salmon"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "ikan-teri",
+    "name": "Ikan Teri",
+    "aliases": ["teri", "ikan teri nasi"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "ikan-gurame",
+    "name": "Ikan Gurame",
+    "aliases": ["gurame"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "ikan-tongkol",
+    "name": "Ikan Tongkol",
+    "aliases": ["tongkol"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "udang",
+    "name": "Udang",
+    "aliases": ["udang segar"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "cumi",
+    "name": "Cumi",
+    "aliases": ["sotong"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "hati-ayam",
+    "name": "Hati Ayam",
+    "aliases": ["hati ayam kampung"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "hati-sapi",
+    "name": "Hati Sapi",
+    "aliases": ["hati sapi"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "telur-ayam",
+    "name": "Telur Ayam",
+    "aliases": ["telur", "telur ayam negeri"],
+    "groups": ["eggs"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "telur-kampung",
+    "name": "Telur Ayam Kampung",
+    "aliases": ["telur kampung"],
+    "groups": ["eggs"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "telur-puyuh",
+    "name": "Telur Puyuh",
+    "aliases": ["telur puyuh"],
+    "groups": ["eggs"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "telur-bebek",
+    "name": "Telur Bebek",
+    "aliases": ["telur bebek"],
+    "groups": ["eggs"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "susu-uht",
+    "name": "Susu UHT",
+    "aliases": ["susu", "susu sapi"],
+    "groups": ["dairy"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "yogurt-plain",
+    "name": "Yogurt Plain",
+    "aliases": ["yogurt", "yoghurt tanpa gula"],
+    "groups": ["dairy"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "keju",
+    "name": "Keju",
+    "aliases": ["keju cheddar"],
+    "groups": ["dairy"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "mentega",
+    "name": "Mentega",
+    "aliases": ["butter", "mentega tawar"],
+    "groups": ["dairy"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "santan",
+    "name": "Santan",
+    "aliases": ["santan kelapa"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "pisang",
+    "name": "Pisang",
+    "aliases": ["pisang ambon", "pisang cavendish"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "pisang-raja",
+    "name": "Pisang Raja",
+    "aliases": ["pisang raja"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "pepaya",
+    "name": "Pepaya",
+    "aliases": ["papaya"],
+    "groups": ["vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "mangga",
+    "name": "Mangga",
+    "aliases": ["mangga matang"],
+    "groups": ["vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "alpukat",
+    "name": "Alpukat",
+    "aliases": ["avokad"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "apel",
+    "name": "Apel",
+    "aliases": ["apel merah", "apel hijau"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "jeruk",
+    "name": "Jeruk",
+    "aliases": ["jeruk manis", "jeruk baby"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "semangka",
+    "name": "Semangka",
+    "aliases": ["semangka"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "melon",
+    "name": "Melon",
+    "aliases": ["melon"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "pir",
+    "name": "Pir",
+    "aliases": ["pear"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "anggur",
+    "name": "Anggur",
+    "aliases": ["anggur hijau", "anggur merah"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "stroberi",
+    "name": "Stroberi",
+    "aliases": ["strawberry"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "buah-naga",
+    "name": "Buah Naga",
+    "aliases": ["naga"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "salak",
+    "name": "Salak",
+    "aliases": ["salak pondoh"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "rambutan",
+    "name": "Rambutan",
+    "aliases": ["rambutan"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "duku",
+    "name": "Duku",
+    "aliases": ["langsat"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "jambu-biji",
+    "name": "Jambu Biji",
+    "aliases": ["jambu biji merah"],
+    "groups": ["vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "jambu-air",
+    "name": "Jambu Air",
+    "aliases": ["jambu air"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "belimbing",
+    "name": "Belimbing",
+    "aliases": ["belimbing manis"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "nanas",
+    "name": "Nanas",
+    "aliases": ["nanás"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "klengkeng",
+    "name": "Kelengkeng",
+    "aliases": ["lengkeng", "klengkeng"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "durian",
+    "name": "Durian",
+    "aliases": ["duren"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "manggis",
+    "name": "Manggis",
+    "aliases": ["manggis"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "sawo",
+    "name": "Sawo",
+    "aliases": ["sawo manila"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "sirsak",
+    "name": "Sirsak",
+    "aliases": ["sirsak"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "markisa",
+    "name": "Markisa",
+    "aliases": ["passion fruit"],
+    "groups": ["vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "blewah",
+    "name": "Blewah",
+    "aliases": ["blewah"],
+    "groups": ["vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "semangka-merah",
+    "name": "Semangka Merah",
+    "aliases": ["semangka merah"],
+    "groups": ["vit_a_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kurma",
+    "name": "Kurma",
+    "aliases": ["kurma"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kismis",
+    "name": "Kismis",
+    "aliases": ["kismis"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "biskuit-bayi",
+    "name": "Biskuit Bayi",
+    "aliases": ["biskuit", "biskuit MPASI"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "roti-tawar",
+    "name": "Roti Tawar",
+    "aliases": ["roti"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "oat",
+    "name": "Oat",
+    "aliases": ["oatmeal", "havermout"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "makaroni",
+    "name": "Makaroni",
+    "aliases": ["macaroni"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "mie-bayi",
+    "name": "Mie Bayi",
+    "aliases": ["mie MPASI"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "tepung-beras",
+    "name": "Tepung Beras",
+    "aliases": ["tepung beras"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "tepung-maizena",
+    "name": "Tepung Maizena",
+    "aliases": ["maizena"],
+    "groups": ["grains_tubers"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "minyak-kelapa",
+    "name": "Minyak Kelapa",
+    "aliases": ["minyak kelapa"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "minyak-zaitun",
+    "name": "Minyak Zaitun",
+    "aliases": ["olive oil"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "air-kelapa",
+    "name": "Air Kelapa",
+    "aliases": ["air kelapa"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "madu",
+    "name": "Madu",
+    "aliases": ["madu"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "gula-aren",
+    "name": "Gula Aren",
+    "aliases": ["gula merah"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "garam",
+    "name": "Garam",
+    "aliases": ["garam dapur"],
+    "groups": [],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kecap-manis",
+    "name": "Kecap Manis",
+    "aliases": ["kecap"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "bumbu-kuning",
+    "name": "Bumbu Kuning",
+    "aliases": ["bumbu kunyit"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "bawang-merah",
+    "name": "Bawang Merah",
+    "aliases": ["bawang merah"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "bawang-putih",
+    "name": "Bawang Putih",
+    "aliases": ["bawang putih"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "jahe",
+    "name": "Jahe",
+    "aliases": ["jahe"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "kunyit",
+    "name": "Kunyit",
+    "aliases": ["kunyit"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "daun-bawang",
+    "name": "Daun Bawang",
+    "aliases": ["daun bawang"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "seledri",
+    "name": "Seledri",
+    "aliases": ["daun seledri"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "daun-salam",
+    "name": "Daun Salam",
+    "aliases": ["daun salam"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "serai",
+    "name": "Serai",
+    "aliases": ["sereh"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "daun-pandan",
+    "name": "Daun Pandan",
+    "aliases": ["pandan"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "daun-kemangi",
+    "name": "Daun Kemangi",
+    "aliases": ["kemangi"],
+    "groups": ["other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "tahu-goreng",
+    "name": "Tahu Goreng",
+    "aliases": ["tahu goreng"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "tempe-goreng",
+    "name": "Tempe Goreng",
+    "aliases": ["tempe goreng"],
+    "groups": ["legumes_nuts"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "perkedel",
+    "name": "Perkedel",
+    "aliases": ["perkedel kentang"],
+    "groups": ["grains_tubers", "eggs"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "bola-bola",
+    "name": "Bola-bola",
+    "aliases": ["bola daging", "bola ikan"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "nugget",
+    "name": "Nugget",
+    "aliases": ["nugget ayam", "nugget ikan"],
+    "groups": ["flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "sup-ayam",
+    "name": "Sup Ayam",
+    "aliases": ["sop ayam"],
+    "groups": ["flesh", "other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "soto",
+    "name": "Soto",
+    "aliases": ["soto ayam"],
+    "groups": ["flesh", "other_fruit_veg"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  {
+    "id": "bubur-ayam",
+    "name": "Bubur Ayam",
+    "aliases": ["bubur ayam"],
+    "groups": ["grains_tubers", "flesh"],
+    "reviewed_by": null,
+    "reviewed_on": null
+  }
+]

@@ -7,7 +7,9 @@ import 'package:cekgizi/features/meals/presentation/providers/makan_section.dart
 import 'package:cekgizi/features/chat/presentation/widgets/tanya_bubble.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/makan_history_view.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/makan_today_view.dart';
+import 'package:cekgizi/shared/widgets/botanical_backdrop.dart';
 import 'package:cekgizi/shared/widgets/child_gate.dart';
+import 'package:cekgizi/shared/widgets/content_frame.dart';
 
 /// Layar Makan (PRD §6.4) dengan dua bagian: **Hari ini** (target harian,
 /// checklist kelompok pangan, catatan hari ini) dan **Riwayat** (30 hari
@@ -22,9 +24,7 @@ class MakanScreen extends ConsumerWidget {
       body: SafeArea(
         // Memuat/gagal/kosong dibedakan oleh ChildGate: jangan menampilkan
         // "belum ada anak" saat daftar anak masih dimuat atau error.
-        child: ChildGate(
-          builder: (context, child) => _MakanBody(child: child),
-        ),
+        child: ChildGate(builder: (context, child) => _MakanBody(child: child)),
       ),
     );
   }
@@ -39,21 +39,22 @@ class _MakanBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final section = ref.watch(makanSectionProvider);
 
-    // Header (tanggal, judul, ganti anak, dua bagian) ikut menggulir di
-    // dalam daftar - lihat MakanTodayView / MakanHistoryView.
-    return AnimatedSwitcher(
-      duration: AppMotion.of(context, AppMotion.normal),
-      transitionBuilder: (child, animation) =>
-          FadeTransition(opacity: animation, child: child),
-      child: section == MakanSection.today
-          ? MakanTodayView(
-              key: const ValueKey('makan-today'),
-              child: child,
-            )
-          : MakanHistoryView(
-              key: const ValueKey('makan-history'),
-              child: child,
-            ),
+    // Header (tanggal, judul, dua bagian) ikut menggulir di dalam daftar -
+    // lihat MakanTodayView / MakanHistoryView.
+    return PageBackdrop(
+      child: ContentFrame(
+        child: AnimatedSwitcher(
+          duration: AppMotion.of(context, AppMotion.normal),
+          transitionBuilder: (child, animation) =>
+              FadeTransition(opacity: animation, child: child),
+          child: section == MakanSection.today
+              ? MakanTodayView(key: const ValueKey('makan-today'), child: child)
+              : MakanHistoryView(
+                  key: const ValueKey('makan-history'),
+                  child: child,
+                ),
+        ),
+      ),
     );
   }
 }

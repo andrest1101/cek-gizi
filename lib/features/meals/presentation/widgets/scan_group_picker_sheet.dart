@@ -306,6 +306,7 @@ class _GroupTile extends StatelessWidget {
       button: true,
       selected: selected,
       label: AppStrings.groupLabel(code),
+      onTap: onTap,
       child: ExcludeSemantics(
         child: Material(
           color: Colors.transparent,

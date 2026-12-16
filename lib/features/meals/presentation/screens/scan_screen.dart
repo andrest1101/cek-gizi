@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
@@ -149,19 +150,47 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
   ChildProfile? get _child => ref.read(selectedChildProvider).value;
 
+  /// Beri tahu pengguna bila aksi butuh profil anak tetapi datanya belum ada.
+  bool _ensureChild() {
+    if (_child != null) return true;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text(AppStrings.scanNoChild)),
+    );
+    return false;
+  }
+
+  /// Coba lagi yang benar-benar mengulang:
+  /// - galat kamera (atau kamera belum siap) → inisialisasi ulang;
+  /// - galat analisis → tutup panel dan kembali ke viewfinder untuk foto ulang.
+  Future<void> _retry() async {
+    final controller = _controller;
+    final cameraReady =
+        controller != null &&
+        controller.value.isInitialized &&
+        !_initializing;
+    if (_cameraError != null || !cameraReady) {
+      await _initCamera();
+      return;
+    }
+    if (mounted) setState(() => _scanError = null);
+  }
+
   /// Buka sheet "Catat manual" untuk anak terpilih (offline-first);
   /// setelah tersimpan, kembali ke layar sebelumnya.
   void _openManualEntry() {
-    final child = _child;
-    if (child == null) return;
-    showManualFoodSheet(context, childId: child.id).then((saved) {
+    if (!_ensureChild()) return;
+    showManualFoodSheet(context, childId: _child!.id).then((saved) {
       if (saved == true && mounted) context.pop();
     });
   }
 
   Future<void> _analyzeFile(XFile file) async {
     final child = _child;
-    if (child == null || _busy) return;
+    if (_busy) return;
+    if (child == null) {
+      _ensureChild();
+      return;
+    }
     final ageMonths = child.ageInCompletedMonths(DateTime.now());
     setState(() {
       _busy = true;
@@ -322,7 +351,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                     _ScanErrorPanel(
                       code: _scanError!,
                       onCloseError: () => setState(() => _scanError = null),
-                      onRetry: _initCamera,
+                      onRetry: _retry,
                       onManual: _openManualEntry,
                     ),
                 ],
@@ -395,9 +424,16 @@ class _PlateOverlay extends StatelessWidget {
         child: Center(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final size = constraints.maxWidth < 340
-                  ? constraints.maxWidth - 32
-                  : 288.0;
+              // Ikuti sisi terpendek agar overlay tidak terpotong di
+              // landscape pendek, dengan batas bawah yang tetap terlihat.
+              final available = math.min(
+                constraints.maxWidth,
+                constraints.maxHeight,
+              );
+              final size = math.max(
+                96.0,
+                math.min(288.0, available - 32),
+              );
               return Semantics(
                 label: AppStrings.scanHint,
                 child: SizedBox(
@@ -439,14 +475,10 @@ class _TopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Semantics(
-            button: true,
-            label: AppStrings.scanClose,
-            child: IconButton(
-              tooltip: AppStrings.scanClose,
-              onPressed: onClose,
-              icon: Icon(Icons.close_rounded, color: colors.onPrimary),
-            ),
+          IconButton(
+            tooltip: AppStrings.scanClose,
+            onPressed: onClose,
+            icon: Icon(Icons.close_rounded, color: colors.onPrimary),
           ),
           Expanded(
             child: Text(
@@ -519,18 +551,16 @@ class _BottomBar extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Semantics(
-                  button: true,
-                  label: AppStrings.scanGallery,
-                  child: IconButton.filledTonal(
-                    tooltip: AppStrings.scanGallery,
-                    onPressed: busy ? null : onGallery,
-                    icon: const Icon(Icons.photo_library_outlined),
-                  ),
+                IconButton.filledTonal(
+                  tooltip: AppStrings.scanGallery,
+                  onPressed: busy ? null : onGallery,
+                  icon: const Icon(Icons.photo_library_outlined),
                 ),
                 Semantics(
                   button: true,
                   label: AppStrings.scanShutterSemantics,
+                  onTap: busy ? null : onShutter,
+                  excludeSemantics: true,
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: busy ? null : onShutter,
@@ -632,15 +662,20 @@ class _ScanErrorPanel extends StatelessWidget {
           AppSpacing.xl,
         ),
         child: Container(
+          // Landscape pendek: panel dibatasi lalu isinya digulir.
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.55,
+          ),
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: AppSurfaces.card(context),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(icon, color: colors.accent, size: 28),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(icon, color: colors.accent, size: 28),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Semantics(
@@ -698,6 +733,7 @@ class _ScanErrorPanel extends StatelessWidget {
                 ],
               ),
             ],
+            ),
           ),
         ),
       ),
@@ -725,7 +761,8 @@ class _CameraFallback extends StatelessWidget {
     final permission = kind == 'permission';
 
     return Center(
-      child: Padding(
+      // Landscape pendek: fallback harus bisa digulir, bukan overflow.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,

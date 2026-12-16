@@ -215,6 +215,12 @@ class ScanResultItemTile extends StatelessWidget {
                   button: true,
                   selected: item.portion == portion,
                   label: '${AppStrings.portionLabel}: ${portion.label}',
+                  onTap: () {
+                    item.portion = item.portion == portion
+                        ? ScanPortion.none
+                        : portion;
+                    onChanged();
+                  },
                   child: ExcludeSemantics(
                     child: ChoiceChip(
                       label: Text(portion.label),

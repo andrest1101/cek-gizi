@@ -139,6 +139,7 @@ class _GroupChecklistRow extends ConsumerWidget {
     return Semantics(
       button: true,
       label: AppStrings.makanChecklistSemantics(_label, _examples, logged),
+      onTap: onRowTap,
       excludeSemantics: true,
       child: AnimatedContainer(
         duration: AppMotion.of(context, AppMotion.fast),

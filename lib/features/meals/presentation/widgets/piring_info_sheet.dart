@@ -40,6 +40,8 @@ class PiringInfoSheet extends ConsumerWidget {
     final rulesAsync = ref.watch(nutritionRulesProvider);
     final media = MediaQuery.of(context);
     final reviewed = rulesAsync.value?.isReviewed;
+    // Kegagalan memuat aturan tidak boleh tampak seperti "sudah ditinjau".
+    final reviewUnknown = rulesAsync.hasError;
 
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
@@ -146,7 +148,7 @@ class PiringInfoSheet extends ConsumerWidget {
                         title: AppStrings.piringInfoNotJudgingTitle,
                         body: AppStrings.piringInfoNotJudgingBody,
                       ),
-                      if (reviewed == false) ...[
+                      if (reviewed == false || reviewUnknown) ...[
                         const SizedBox(height: AppSpacing.md),
                         Container(
                           padding: const EdgeInsets.all(AppSpacing.md),
@@ -155,14 +157,18 @@ class PiringInfoSheet extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Icon(
-                                Icons.science_outlined,
+                                reviewUnknown
+                                    ? Icons.cloud_off_rounded
+                                    : Icons.science_outlined,
                                 size: 18,
                                 color: colors.statusWatchText,
                               ),
                               const SizedBox(width: AppSpacing.sm),
                               Expanded(
                                 child: Text(
-                                  AppStrings.piringUnreviewedCaption,
+                                  reviewUnknown
+                                      ? AppStrings.piringReviewStatusError
+                                      : AppStrings.piringUnreviewedCaption,
                                   style: AppTextStyles.bodySmall.copyWith(
                                     color: colors.textSecondary,
                                   ),
