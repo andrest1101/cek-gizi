@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cekgizi/core/constants/app_strings.dart';
+import 'package:cekgizi/core/theme/app_layout.dart';
 import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_surfaces.dart';
@@ -21,6 +22,7 @@ import 'package:cekgizi/features/children/presentation/widgets/child_photo_viewe
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/growth/domain/entities/sex.dart';
 import 'package:cekgizi/shared/widgets/child_avatar.dart';
+import 'package:cekgizi/shared/widgets/content_frame.dart';
 import 'package:cekgizi/shared/widgets/segment_control.dart';
 
 /// Formulir tambah/ubah anak. Tanggal lahir dibatasi 0–60 bulan
@@ -328,11 +330,13 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           AppSpacing.screenPadding,
           AppSpacing.lg,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_error != null) ...[
+        child: ContentFrame(
+          maxWidth: AppLayout.formMaxWidth,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_error != null) ...[
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -369,13 +373,16 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
               label: const Text(AppStrings.childSave),
             ),
           ],
+          ),
         ),
       ),
       body: SafeArea(
-        child: Form(
-          key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          child: ListView(
+        child: ContentFrame(
+          maxWidth: AppLayout.formMaxWidth,
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: ListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.screenPadding,
               AppSpacing.sm,
@@ -611,6 +618,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

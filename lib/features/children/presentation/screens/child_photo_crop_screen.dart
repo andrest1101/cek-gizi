@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -119,26 +120,34 @@ class _ChildPhotoCropScreenState extends ConsumerState<ChildPhotoCropScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               Expanded(
-                child: Center(
-                  child: Semantics(
-                    label: AppStrings.childPhotoCropGuideSemantics,
-                    child: SizedBox.square(
-                      dimension: _guideSize,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          RepaintBoundary(
-                            key: _boundaryKey,
-                            child: SizedBox.square(
-                              dimension: _guideSize,
-                              child: InteractiveViewer(
-                                transformationController: _controller,
-                                minScale: 1,
-                                maxScale: 4,
-                                child: Image.memory(
-                                  widget.args.bytes,
-                                  width: _guideSize,
-                                  height: _guideSize,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Di landscape pendek panduan 280dp tidak muat: kecilkan
+                    // mengikuti ruang yang tersedia (bukan overflow).
+                    final guide = math.min(
+                      _guideSize,
+                      math.min(constraints.maxWidth, constraints.maxHeight),
+                    );
+                    return Center(
+                      child: Semantics(
+                        label: AppStrings.childPhotoCropGuideSemantics,
+                        child: SizedBox.square(
+                          dimension: guide,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              RepaintBoundary(
+                                key: _boundaryKey,
+                                child: SizedBox.square(
+                                  dimension: guide,
+                                  child: InteractiveViewer(
+                                    transformationController: _controller,
+                                    minScale: 1,
+                                    maxScale: 4,
+                                    child: Image.memory(
+                                      widget.args.bytes,
+                                      width: guide,
+                                      height: guide,
                                   fit: BoxFit.cover,
                                   filterQuality: FilterQuality.medium,
                                 ),
@@ -156,9 +165,11 @@ class _ChildPhotoCropScreenState extends ConsumerState<ChildPhotoCropScreen> {
                             ),
                           ),
                         ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
               if (_error != null) ...[

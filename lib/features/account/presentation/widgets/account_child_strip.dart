@@ -87,6 +87,7 @@ class _ChildChip extends StatelessWidget {
       button: true,
       selected: selected,
       label: '${child.nickname}, $age',
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,

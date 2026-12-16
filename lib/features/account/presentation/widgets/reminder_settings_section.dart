@@ -128,9 +128,14 @@ class ReminderSettingsSection extends ConsumerWidget {
                 subtitle: AppStrings.settingsReminderMonthlyBody(
                   settings.monthlyDay,
                 ),
-                trailing: Switch.adaptive(
-                  value: settings.monthlyEnabled,
-                  onChanged: toggleMonthly,
+                trailing: MergeSemantics(
+                  child: Semantics(
+                    label: AppStrings.settingsReminderMonthlyTitle,
+                    child: Switch.adaptive(
+                      value: settings.monthlyEnabled,
+                      onChanged: toggleMonthly,
+                    ),
+                  ),
                 ),
               ),
               if (settings.monthlyEnabled)
@@ -141,27 +146,29 @@ class ReminderSettingsSection extends ConsumerWidget {
                     AppSpacing.lg,
                     AppSpacing.md,
                   ),
-                  child: Row(
-                    children: [
-                      Text(
-                        AppStrings.settingsReminderMonthlyDayLabel,
-                        style: AppTextStyles.label.copyWith(
-                          color: colors.textSecondary,
+                  child: MergeSemantics(
+                    child: Row(
+                      children: [
+                        Text(
+                          AppStrings.settingsReminderMonthlyDayLabel,
+                          style: AppTextStyles.label.copyWith(
+                            color: colors.textSecondary,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      DropdownButton<int>(
-                        value: settings.monthlyDay,
-                        onChanged: changeMonthlyDay,
-                        items: [
-                          for (var day = 1; day <= 28; day++)
-                            DropdownMenuItem<int>(
-                              value: day,
-                              child: Text('$day'),
-                            ),
-                        ],
-                      ),
-                    ],
+                        const SizedBox(width: AppSpacing.md),
+                        DropdownButton<int>(
+                          value: settings.monthlyDay,
+                          onChanged: changeMonthlyDay,
+                          items: [
+                            for (var day = 1; day <= 28; day++)
+                              DropdownMenuItem<int>(
+                                value: day,
+                                child: Text('$day'),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               Divider(height: 1, indent: 68, color: colors.outline),
@@ -171,9 +178,14 @@ class ReminderSettingsSection extends ConsumerWidget {
                 subtitle: AppStrings.settingsReminderDailyBody(
                   _formatTime(settings.dailyHour, settings.dailyMinute),
                 ),
-                trailing: Switch.adaptive(
-                  value: settings.dailyEnabled,
-                  onChanged: toggleDaily,
+                trailing: MergeSemantics(
+                  child: Semantics(
+                    label: AppStrings.settingsReminderDailyTitle,
+                    child: Switch.adaptive(
+                      value: settings.dailyEnabled,
+                      onChanged: toggleDaily,
+                    ),
+                  ),
                 ),
               ),
               if (settings.dailyEnabled)
