@@ -23,8 +23,9 @@ import 'package:cekgizi/features/growth/presentation/widgets/status_copy.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/zscore_summary_strip.dart';
 import 'package:cekgizi/features/chat/presentation/widgets/tanya_bubble.dart';
 import 'package:cekgizi/shared/illustrations/seedling_illustration.dart';
+import 'package:cekgizi/shared/widgets/botanical_backdrop.dart';
 import 'package:cekgizi/shared/widgets/child_gate.dart';
-import 'package:cekgizi/shared/widgets/child_identity_pill.dart';
+import 'package:cekgizi/shared/widgets/content_frame.dart';
 import 'package:cekgizi/shared/widgets/editorial_header.dart';
 import 'package:cekgizi/shared/widgets/empty_state.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
@@ -83,105 +84,97 @@ class _GrowthBody extends ConsumerWidget {
       child: child,
     );
 
-    return ListView(
-      key: const Key('growth-list'),
-      padding: const EdgeInsets.only(
-        top: AppSpacing.md,
-        bottom: AppSpacing.xxxl + AppSpacing.lg,
-      ),
-      children: [
-        block(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+    return PageBackdrop(
+      child: ContentFrame(
+        child: ListView(
+          key: const Key('growth-list'),
+          padding: const EdgeInsets.only(
+            top: AppSpacing.md,
+            bottom: AppSpacing.xxxl + AppSpacing.lg,
+          ),
+          children: [
+            block(
               EditorialHeader(
                 eyebrow: AppStrings.growthEyebrow,
                 title: AppStrings.growthHeaderTitle,
                 subtitle: AppStrings.growthSubtitle,
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: ChildIdentityPill(child: child),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        measurementsAsync.when(
-          loading: () => block(const _GrowthSkeleton()),
-          error: (error, stackTrace) => block(
-            ErrorCard(
-              message: AppStrings.growthLoadError,
-              onRetry: () => ref.invalidate(measurementsProvider(child.id)),
             ),
-          ),
-          data: (measurements) {
-            if (measurements.isEmpty) {
-              return block(
-                _GrowthEmptyCard(
-                  onAdd: () => showMeasurementSheet(context),
+            const SizedBox(height: AppSpacing.lg),
+            measurementsAsync.when(
+              loading: () => block(const _GrowthSkeleton()),
+              error: (error, stackTrace) => block(
+                ErrorCard(
+                  message: AppStrings.growthLoadError,
+                  onRetry: () => ref.invalidate(measurementsProvider(child.id)),
                 ),
-              );
-            }
+              ),
+              data: (measurements) {
+                if (measurements.isEmpty) {
+                  return block(
+                    _GrowthEmptyCard(
+                      onAdd: () => showMeasurementSheet(context),
+                    ),
+                  );
+                }
 
-            final sorted = GrowthSummary.sorted(measurements);
-            final latest = sorted.last;
-            final trend = GrowthSummary.trendOf(measurements).trend;
+                final sorted = GrowthSummary.sorted(measurements);
+                final latest = sorted.last;
+                final trend = GrowthSummary.trendOf(measurements).trend;
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                block(
-                  GrowthBanner(
-                    child: child,
-                    latest: latest,
-                    trend: trend,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                block(
-                  GrowthLatestCard(
-                    latest: latest,
-                    onAdd: () => showMeasurementSheet(context),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                block(
-                  ZScoreSummaryStrip(
-                    latest: latest,
-                    selected: index,
-                    onChanged: onIndexChanged,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                GrowthChartCard(
-                  child: child,
-                  index: index,
-                  measurementsAsync: measurementsAsync,
-                ),
-                const SizedBox(height: AppSpacing.sectionGap),
-                block(
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const SectionHeader(title: AppStrings.growthHistoryTitle),
-                      const SizedBox(height: AppSpacing.md),
-                      for (final measurement in sorted.reversed)
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: AppSpacing.md,
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    block(
+                      GrowthBanner(child: child, latest: latest, trend: trend),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    block(
+                      GrowthLatestCard(
+                        latest: latest,
+                        onAdd: () => showMeasurementSheet(context),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    block(
+                      ZScoreSummaryStrip(
+                        latest: latest,
+                        selected: index,
+                        onChanged: onIndexChanged,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    GrowthChartCard(
+                      child: child,
+                      index: index,
+                      measurementsAsync: measurementsAsync,
+                    ),
+                    const SizedBox(height: AppSpacing.sectionGap),
+                    block(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SectionHeader(
+                            title: AppStrings.growthHistoryTitle,
                           ),
-                          child: _MeasurementTile(measurement: measurement),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
+                          const SizedBox(height: AppSpacing.md),
+                          for (final measurement in sorted.reversed)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.md,
+                              ),
+                              child: _MeasurementTile(measurement: measurement),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -642,12 +635,20 @@ class _MeasurementTileState extends ConsumerState<_MeasurementTile> {
         ],
       ),
     );
-    if (confirmed == true) {
-      final childId = ref.read(selectedChildProvider).value?.id;
-      if (childId == null) return;
+    if (confirmed != true || !context.mounted) return;
+    final childId = ref.read(selectedChildProvider).value?.id;
+    if (childId == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
       await ref
           .read(measurementsProvider(childId).notifier)
           .deleteMeasurement(widget.measurement.id);
+      messenger.showSnackBar(SnackBar(content: Text(AppStrings.growthDeleted)));
+    } catch (_) {
+      // Kegagalan jaringan tidak boleh hilang diam-diam: data masih ada.
+      messenger.showSnackBar(
+        SnackBar(content: Text(AppStrings.growthDeleteError)),
+      );
     }
   }
 
