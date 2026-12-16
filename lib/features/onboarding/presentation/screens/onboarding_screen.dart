@@ -32,6 +32,7 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final _controller = PageController();
   int _page = 0;
+  bool _finishing = false;
 
   static const _slides =
       <({String eyebrow, String title, String body})>[
@@ -61,9 +62,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
-    await widget.prefs.setOnboardingCompleted();
-    if (!mounted) return;
-    context.go('/consent');
+    if (_finishing) return;
+    _finishing = true;
+    try {
+      await widget.prefs.setOnboardingCompleted();
+      if (!mounted) return;
+      context.go('/consent');
+    } catch (_) {
+      // Penyimpanan lokal gagal: beri tahu, jangan tinggalkan pengguna di
+      // slide terakhir tanpa umpan balik. Coba lagi saat tombol ditekan.
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.onboardingError)),
+      );
+    } finally {
+      _finishing = false;
+    }
   }
 
   void _next() {

@@ -2276,3 +2276,213 @@ diterima pemilik untuk kebutuhan demo/portofolio.
 - `flutter build apk --debug`: OK. `flutter build apk --release`: OK, 66.989.031 byte (sekitar 63,9 MB).
 - DoD 10.1: gradien 0; `Colors.*` mentah 0 di features/shared (kecuali transparent); tidak ada kunci Gemini literal. `git diff --check` bersih.
 - Tidak ada dependency baru; domain/repository/migrasi/data gizi tidak disentuh. Tidak ada commit (manual oleh pemilik).
+
+## Audit UI/UX - visual, a11y, state, responsif, dokumen (2026-12-15)
+
+### Ruang lingkup
+Audit menyeluruh lapisan presentasi sesuai lima usulan pemilik: kontrak visual,
+aksesibilitas + kontras, konsistensi keadaan memuat/gagal/kosong, perilaku
+tablet/landscape, dan sinkronisasi dokumen. **Tidak ada perubahan domain, data
+gizi, z-score, skema Supabase, atau dependency baru.** Hasil lengkap ada di
+`docs/ui-audit.md`.
+
+### 1. Kontrak visual
+- Tidak menambah golden test piksel: rendering golden bergantung platform dan
+  golden Windows akan gagal di CI Ubuntu. Kontrak visual tetap dikunci dengan
+  tes struktural (key, urutan, geometri, token) yang sudah menjadi pola proyek.
+- Cakupan layout diperluas ke tablet/landscape dan aksi semantik (bagian 4-5).
+
+### 2. Kontras & aksesibilitas
+- Matriks kontras token menyeluruh menjadi tes di
+  `test/core/theme/app_theme_test.dart` (teks >= 4,5:1, ikon/komponen >= 3:1,
+  splash konstan). Semua pasangan lulus; dua keterbatasan non-teks dicatat di
+  `docs/ui-audit.md` (`accent` di latar terang 2,43:1, `heroTrack` 1,30/1,57).
+- **P0 diperbaiki**: 16 kontrol dengan `Semantics(excludeSemantics: true)` tidak
+  mengekspos aksi ketuk ke TalkBack/VoiceOver. `onTap` yang sama kini
+  didaftarkan di node semantik (nav bar, child switcher x3, pill identitas,
+  segment control, checklist kelompok, week strip x2, kalender bulan, strip
+  z-score, pemilih kelompok scan, filter resep, kartu resep x2, checklist
+  bahan, strip anak Akun, chip porsi scan).
+- Switch pengingat diberi label (`MergeSemantics`), dropdown tanggal digabung
+  dengan labelnya, aksi salin chat mengekspos `onLongPress`, tombol atur ulang
+  bahan 40dp -> 48dp, tabel z-score tidak lagi dibaca ganda, potret hero
+  dekoratif dikecualikan dari semantik, pembungkus semantik ganda di pemindai
+  dihapus.
+- Regresi: `test/features/a11y_semantics_test.dart`.
+
+### 3. State memuat/gagal/kosong
+Sepuluh celah diperbaiki (detail di `docs/ui-audit.md`): retry pemindai yang
+tidak mengulang, galat chat yang selalu tampil "offline", galat ukuran di Akun
+yang tampil sebagai "belum ada", hapus anak/ukuran tanpa umpan balik, panel hari
+ini yang hilang saat galat, simpan ukuran yang diam tanpa anak, status tinjauan
+aturan yang tampak "sudah ditinjau" saat gagal, onboarding tanpa penanganan
+gagal simpan, dan foto profil yang gagal tanpa pesan.
+
+### 4. Responsif
+- `lib/core/theme/app_layout.dart` + `lib/shared/widgets/content_frame.dart`:
+  konten maksimum 720dp (formulir 560dp), dipusatkan lewat padding horizontal
+  `LayoutBuilder` (bukan `Align`/`Center`, yang sempat membuat bilah navigasi
+  setinggi layar).
+- Diterapkan ke lima tab, bilah navigasi, daftar anak, formulir anak, dan detail
+  resep. Kamera/splash tetap full-bleed; grafik Tumbuh full-bleed terhadap frame.
+- Landscape: panduan crop foto adaptif, fallback + panel galat pemindai bisa
+  digulir, overlay piring mengikuti sisi terpendek.
+- Regresi: `test/features/tablet_layout_test.dart` (800x1280, 1024x768,
+  1024x768 @1,3 dark) dan `test/shared/content_frame_test.dart`.
+
+### 5. Dokumen
+- `docs/ui-audit.md` (baru) merangkum metode, temuan, perbaikan, dan sisa item.
+- `docs/ui-guidelines.md` diselaraskan: `ContentFrame` di inventaris komponen,
+  aturan tablet/landscape, catatan kontras `accent`, dan grafik Tumbuh
+  full-bleed terhadap frame konten.
+- `PRD.md` disinkronkan dengan implementasi yang sudah berjalan (navigasi 5 tab,
+  Tanya sebagai route dari bubble, kamera di tab Makan, Akun sebagai pusat
+  pengaturan, struktur Beranda/Makan/Tumbuh/Tanya terkini). Tidak ada perubahan
+  lingkup produk.
+- `README.md`: `docs/ui-audit.md` ditambahkan ke daftar dokumen.
+- `refactor_sementara.md` dihapus: refactor 6.1-6.5 sudah selesai dan seluruh
+  isinya sudah tercatat di `docs/progress.md` (berkas itu sendiri meminta
+  dihapus setelah selesai).
+
+### Verifikasi (2026-12-15)
+- `flutter analyze` -> **No issues found!**
+- `flutter test` -> **480/480 passed** (baseline 469; +11: 3 matriks kontras,
+  3 ContentFrame, 3 tablet/landscape, 2 aksi semantik).
+- DoD 10.1: gradien 0; `Colors.*` di features/shared hanya `Colors.transparent`;
+  tidak ada kunci Gemini literal.
+- Layout 360dp @1,3 light/dark tetap hijau; tablet portrait/landscape dan
+  landscape @1,3 dark tanpa overflow.
+- Belum diverifikasi di perangkat nyata (tidak ada perangkat/emulator pada
+  mesin ini) - menunggu pemilik.
+- Tidak ada dependency baru. Commit belum dijalankan (manual oleh pemilik).
+
+## Integrasi `foods_id.json` - pencarian pangan lokal (2026-12-15)
+
+### Sumber data
+- Berkas dari pemilik dipindah dari `assets/foods/` ke
+  `assets/data/foods_id.json` (lokasi yang sudah tercatat di
+  `docs/deployment-checklist.md`) dan didaftarkan di `pubspec.yaml`.
+- **123 pangan**, id unik, seluruh kelompok adalah 8 kode resmi PRD §3.7.
+  Satu id cacat encoding `melón` dinormalisasi menjadi `melon` (nama "Melon",
+  alias "melon"); tidak ada data gizi yang ditambah, diubah, atau dikarang.
+- `reviewed_by`/`reviewed_on` masih null di semua item, dan satu item
+  (`garam`) tidak punya kelompok pangan. Keduanya ditangani UI secara eksplisit.
+
+### Perubahan
+1. **Domain** (`features/meals/domain`): entity `FoodItem`; kontrak
+   `FoodCatalogRepository`; `FoodCatalog.search` murni Dart (query kosong ->
+   kosong, peringkat nama persis > awalan nama > alias persis > nama mengandung
+   > awalan alias > alias mengandung, stabil alfabetis, limit 8).
+2. **Data** (`features/meals/data`): `FoodCatalogLoader` validasi ketat (akar
+   array tidak kosong, slug id unik, nama unik, alias tidak kosong & unik,
+   kelompok resmi tanpa duplikat, tanggal tinjauan valid termasuk round-trip,
+   reviewed_by/on null atau valid); `FoodCatalogRepositoryImpl` membaca asset
+   sekali lalu cache.
+3. **Presentasi**: `foodCatalogProvider` (retry otomatis dimatikan karena
+   asset lokal korup tidak pulih sendiri; UI punya tombol Coba lagi). Sheet
+   **Catat manual** kini punya kolom pencarian daftar pangan: memilih hasil
+   mengisi nama + kelompok (tetap bisa diubah), menandai asal pengisian,
+   meminta pilihan manual bila item tanpa kelompok, punya empty/loading/error
+   state, dan penanda "belum ditinjau ahli gizi" selama reviewed_by null.
+   Copy baru terpusat di `AppStrings`.
+
+### Tes
+- `test/features/meals/food_catalog_test.dart` (26): peringkat pencarian,
+  alias, limit, normalisasi, invarian berkas asli (setiap nama & alias
+  menemukan itemnya, semua kelompok resmi, tanpa tinjauan), dan penolakan 12
+  bentuk berkas korup.
+- `test/features/meals/manual_food_sheet_test.dart` (6): isi otomatis dari
+  daftar, alias, tidak ditemukan, item tanpa kelompok, galat + retry, simpan
+  memakai kelompok daftar, layout 360dp @1,3.
+- `scan_flow_test` disesuaikan: CTA sheet digulir dulu karena sheet bertambah
+  tinggi (asersi fitur tidak berubah).
+
+### Verifikasi (2026-12-15)
+- `flutter analyze` -> **No issues found!**
+- `flutter test` -> **514/514 passed** (sebelumnya 480; +34 tes pangan).
+- DoD §10.1: gradien 0; `Colors.*` di features/shared hanya
+  `Colors.transparent`; tidak ada kunci Gemini literal.
+- Layout 360dp @1,3 di sheet pencarian: hijau.
+- Belum diverifikasi di perangkat nyata. Tanpa dependency baru.
+- Commit belum dijalankan (manual oleh pemilik).
+
+### Dokumen
+- `planning.md` (baru) berisi empat gerbang yang masih menunggu pemilik
+  (tinjauan ahli, billing + signing, evaluasi §9.3, verifikasi perangkat),
+  ditulis agar bisa langsung dikerjakan lagi di sesi berikutnya.
+- `docs/deployment-checklist.md` diperbarui: foods sudah tersedia tetapi
+  tinjauan ahli tetap wajib.
+- `docs/ui-guidelines.md` mencatat pencarian pangan di sheet Catat manual.
+
+## Editorial Hangat v4.1 - polish lintas layar (2026-12-16)
+
+### Perubahan UI (presentasi saja)
+- Beranda: dua titik aksen kecil (`_AccentDot`) di belakang cutout dihapus dan
+  `_accentTop` diubah -72 -> 0. Hero digambar setelah header, jadi ornamen yang
+  naik melewati tepi atas hero menimpa `ChildIdentityPill` dan membuat nama anak
+  terlihat tertutup/pudar. Blob + oval tetap ada, hanya tidak lagi menyeberang
+  ke area pill.
+- Ganti anak hanya di Beranda: `ChildIdentityPill` dilepas dari Makan
+  (`MakanHeader`), Resep, dan Tumbuh. Akun tetap memakai `AccountChildStrip`
+  karena di sana profil dikelola.
+- `PageBackdrop` baru (`lib/shared/widgets/botanical_backdrop.dart`): dua
+  lingkaran datar + satu rumpun daun alpha <= 0,10, `IgnorePointer` +
+  `ExcludeSemantics`, dipasang di Makan, Resep, Tumbuh, Akun, dan Tanya.
+  Beranda tetap memakai `BotanicalBackdrop` yang lebih padat.
+- `ZScoreSummaryStrip` dirampingkan: minHeight 84 -> 64dp, angka z 28 -> 20px,
+  label 11 -> 10px, status 10,5 -> 9,5px, ikon 14 -> 12px, padding 4/6dp,
+  radius `card`. Target sentuh tetap >= 48dp.
+- Akun: urutan dibalik sesuai permintaan - Profil anak (+ Kelola anak,
+  `AccountIdentityCard`, `AccountChildStrip`) di puncak, lalu seksi Data kamu
+  (`DeviceDataSection`), lalu satu kartu grup Pengaturan.
+
+### Tes
+- `test/features/editorial_v4_test.dart`: Akun menguji urutan (Profil anak di
+  atas `device-data-section`), Resep tanpa pil anak + `PageBackdrop`, dan tes
+  baru "pil identitas hanya di Beranda" yang menelusuri Makan, Resep, Tumbuh,
+  Akun lalu kembali ke Beranda.
+
+### Verifikasi (2026-12-16)
+- `flutter analyze` -> **No issues found!**
+- `flutter test` -> **515/515 passed**.
+- `flutter build apk --debug` -> OK (app-debug.apk 243.824.651 byte).
+- `flutter build apk --release` -> OK (app-release.apk 67.024.823 byte, 63,9 MB).
+- DoD 10.1: gradien 0; `Colors.*` di features/shared hanya
+  `Colors.transparent`; tidak ada kunci Gemini literal (`Deno.env.get` tidak
+  dihitung). `git diff --check` bersih (hanya peringatan LF/CRLF).
+- Tanpa dependency baru; domain/data/migrasi tidak disentuh.
+- Commit belum dijalankan (manual oleh pemilik).
+
+## v4.2 - Detail resep editorial (2026-12-16)
+
+### UI
+- `recipe_detail_screen.dart` ditulis ulang: tanpa AppBar, foto hero
+  full-bleed (rasio 0,86 lebar, clamp 220-360dp) bersudut bawah `card` +
+  tombol kembali bulat 48dp mengambang, judul editorial di atas latar
+  (eyebrow + `screenTitle`), strip fakta `sunken` (waktu, usia, protein).
+- Judul seksi berikon tonal + jumlah item ("12 bahan", "3 langkah").
+- `IngredientChecklist`: progres jadi bar tipis + teks + "Atur ulang",
+  baris >= 60dp, kotak centang 24dp, takaran di pil `sunken`.
+- Langkah memasak jadi timeline bernomor; catatan keamanan satu kartu dua
+  baris (tekstur + alergen, ikon + teks).
+- `RecipeImage` dapat `heroTag` opsional + `heroTagFor(id)`; kartu
+  katalog & kartu unggulan mengirim tag yang sama sehingga foto bertransisi
+  ke detail. Tombol kembali memakai `pop()` dengan fallback `/recipes`.
+- `AppStrings`: `recipesBackTooltip`, `recipesIngredientsCount`,
+  `recipesStepsCount`.
+
+### Tes
+- `recipes_flow_test.dart`: cek bar progres (nilai 0,5) dan hilang setelah
+  "Atur ulang"; tes baru "detail v4.2: tanpa AppBar, kembali 48dp, jumlah
+  bahan & langkah" (menekan tombol kembali dan memastikan katalog tampil).
+
+### Verifikasi (2026-12-16)
+- `flutter analyze` -> No issues found!
+- `flutter test` -> 516/516 passed.
+- `flutter build apk --debug` -> OK (app-debug.apk 243.832.311 byte).
+- `flutter build apk --release` -> OK (app-release.apk 67.123.179 byte, 64,0 MB).
+- DoD 10.1: gradien 0; `Colors.*` di features/shared hanya
+  `Colors.transparent`; tidak ada kunci Gemini literal. `git diff --check`
+  bersih (hanya peringatan LF/CRLF).
+- Tanpa dependency baru; domain/data/migrasi tidak disentuh.
+- Commit belum dijalankan (manual oleh pemilik).

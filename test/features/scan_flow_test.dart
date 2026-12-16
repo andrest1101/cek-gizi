@@ -227,6 +227,9 @@ void main() {
       );
       expect(save.onPressed, isNotNull);
 
+      // Sheet bertambah tinggi (pencarian pangan), jadi CTA digulir dulu.
+      await tester.ensureVisible(find.byKey(const Key('manual-food-save')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('manual-food-save')));
       await tester.pumpAndSettle();
 

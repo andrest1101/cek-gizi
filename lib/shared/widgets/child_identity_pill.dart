@@ -26,6 +26,7 @@ class ChildIdentityPill extends ConsumerWidget {
     return Semantics(
       button: true,
       label: '${selected.nickname}, $age. Ganti anak',
+      onTap: () => showChildSwitcherSheet(context),
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,

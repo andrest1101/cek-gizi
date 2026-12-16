@@ -239,6 +239,7 @@ class _DayCell extends StatelessWidget {
         data?.hasLogs ?? false,
         reached: data?.targetReached ?? false,
       ),
+      onTap: canSelect ? () => onSelect(day) : null,
       excludeSemantics: true,
       child: SizedBox(
         height: _dayCellHeight,

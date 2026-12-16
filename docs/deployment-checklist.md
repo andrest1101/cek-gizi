@@ -58,9 +58,10 @@ memasukkan dump `.sql` ke repo.
 Item ini sengaja diterima sebagai keterbatasan sadar untuk demo/portofolio dan
 **wajib ditutup sebelum rilis publik / uji ke orang tua di luar tim**:
 
-1. `assets/data/foods_id.json` (≥ 120 pangan, ditinjau ahli gizi/bidan) belum
-   disediakan. Aplikasi memakai jalur "ketuk kelompok pangan" dan tidak
-   mengarang daftar pangan.
+1. `assets/data/foods_id.json` (123 pangan) sudah tersedia dan terintegrasi
+   (pencarian pangan mengisi nama + kelompok). `reviewed_by`/`reviewed_on`
+   masih null, jadi UI menampilkan penanda belum ditinjau dan tinjauan ahli
+   gizi/bidan tetap wajib sebelum rilis publik.
 2. `reviewed_by` / `reviewed_on` di `nutrition_rules.json` dan `recipes.json`
    masih `null`. UI menampilkan penanda "belum ditinjau ahli gizi".
 3. Cloud Billing Gemini belum diaktifkan (PRD §8.2). Uji hanya dengan foto

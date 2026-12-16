@@ -65,20 +65,35 @@ class MakanTodayView extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           const PiringTourCard(),
           const SizedBox(height: AppSpacing.lg),
-          FoodGroupChecklist(
-            childId: child.id,
-            piring: piringAsync.value,
-            asiCounted: true,
-            codes: const ['breast_milk'],
+          piringAsync.when(
+            loading: () => const _ChecklistSkeleton(),
+            error: (error, stackTrace) => ErrorCard(
+              message: AppStrings.makanLoadError,
+              onRetry: () => ref.invalidate(piringTodayProvider(child.id)),
+            ),
+            data: (piring) => FoodGroupChecklist(
+              childId: child.id,
+              piring: piring,
+              asiCounted: true,
+              codes: const ['breast_milk'],
+            ),
           ),
         ] else ...[
           SectionReveal(
-            child: _TodayPanel(
-              piringAsync: piringAsync,
-              asiCounted: asiCounted,
-              onInfo: () => showPiringInfoSheet(
-                context,
-                profile: piringAsync.value?.profile,
+            child: piringAsync.when(
+              loading: () => const _SummarySkeleton(),
+              // Satu kartu galat untuk ringkasan + checklist di bawah.
+              error: (error, stackTrace) => ErrorCard(
+                message: AppStrings.makanLoadError,
+                onRetry: () => ref.invalidate(piringTodayProvider(child.id)),
+              ),
+              data: (piring) => _TodayPanel(
+                piring: piring,
+                asiCounted: asiCounted,
+                onInfo: () => showPiringInfoSheet(
+                  context,
+                  profile: piring?.profile,
+                ),
               ),
             ),
           ),
@@ -94,10 +109,8 @@ class MakanTodayView extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           piringAsync.when(
             loading: () => const _ChecklistSkeleton(),
-            error: (error, stackTrace) => ErrorCard(
-              message: AppStrings.makanLoadError,
-              onRetry: () => ref.invalidate(piringTodayProvider(child.id)),
-            ),
+            // Galat sudah ditampilkan oleh panel ringkasan di atas.
+            error: (error, stackTrace) => const SizedBox.shrink(),
             data: (piring) => FoodGroupChecklist(
               childId: child.id,
               piring: piring,
@@ -140,24 +153,21 @@ class MakanTodayView extends ConsumerWidget {
 /// Panel ringkasan "hari ini": ring progres berangka + status protein hewani.
 class _TodayPanel extends StatelessWidget {
   const _TodayPanel({
-    required this.piringAsync,
+    required this.piring,
     required this.asiCounted,
     required this.onInfo,
   });
 
-  final AsyncValue<PiringDay?> piringAsync;
+  final PiringDay? piring;
   final bool asiCounted;
   final VoidCallback onInfo;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
-    final piring = piringAsync.value;
+    final piring = this.piring;
 
-    if (piring == null) {
-      if (piringAsync.isLoading) return const _SummarySkeleton();
-      return const SizedBox.shrink();
-    }
+    if (piring == null) return const SizedBox.shrink();
 
     final met = piring.countedCount;
     final total = piring.targetCount;

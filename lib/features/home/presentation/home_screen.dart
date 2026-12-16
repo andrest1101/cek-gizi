@@ -19,6 +19,7 @@ import 'package:cekgizi/features/chat/presentation/widgets/tanya_bubble.dart';
 import 'package:cekgizi/shared/illustrations/seedling_illustration.dart';
 import 'package:cekgizi/shared/widgets/botanical_backdrop.dart';
 import 'package:cekgizi/shared/widgets/child_identity_pill.dart';
+import 'package:cekgizi/shared/widgets/content_frame.dart';
 import 'package:cekgizi/shared/widgets/editorial_header.dart';
 import 'package:cekgizi/shared/widgets/empty_state.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
@@ -42,75 +43,79 @@ class HomeScreen extends ConsumerWidget {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () => _refresh(ref),
-          child: ListView(
-            key: const Key('home-list'),
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenPadding,
-              AppSpacing.md,
-              AppSpacing.screenPadding,
-              AppSpacing.xxxl + AppSpacing.lg,
-            ),
-            children: [
-              BotanicalBackdrop(
-                child: _HomeHeader(
-                  child: childrenAsync.value?.isNotEmpty == true
-                      ? ref.watch(selectedChildProvider).value
-                      : null,
-                ),
+          child: ContentFrame(
+            child: ListView(
+              key: const Key('home-list'),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenPadding,
+                AppSpacing.md,
+                AppSpacing.screenPadding,
+                AppSpacing.xxxl + AppSpacing.lg,
               ),
-              const SizedBox(height: AppSpacing.md),
-              childrenAsync.when(
-                loading: () => const _HomeSkeleton(),
-                error: (error, stackTrace) => ErrorCard(
-                  message: AppStrings.homeLoadError,
-                  onRetry: () => ref.invalidate(childrenListProvider),
+              children: [
+                BotanicalBackdrop(
+                  child: _HomeHeader(
+                    child: childrenAsync.value?.isNotEmpty == true
+                        ? ref.watch(selectedChildProvider).value
+                        : null,
+                  ),
                 ),
-                data: (children) {
-                  if (children.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.lg),
-                      child: EmptyState(
-                        icon: Icons.child_care_rounded,
-                        illustration: const SeedlingIllustration(),
-                        title: AppStrings.childEmptyTitle,
-                        body: AppStrings.childEmptyBody,
-                        action: FilledButton(
-                          onPressed: () => context.push('/children/add'),
-                          child: const Text(AppStrings.childEmptyCta),
+                const SizedBox(height: AppSpacing.md),
+                childrenAsync.when(
+                  loading: () => const _HomeSkeleton(),
+                  error: (error, stackTrace) => ErrorCard(
+                    message: AppStrings.homeLoadError,
+                    onRetry: () => ref.invalidate(childrenListProvider),
+                  ),
+                  data: (children) {
+                    if (children.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.lg),
+                        child: EmptyState(
+                          icon: Icons.child_care_rounded,
+                          illustration: const SeedlingIllustration(),
+                          title: AppStrings.childEmptyTitle,
+                          body: AppStrings.childEmptyBody,
+                          action: FilledButton(
+                            onPressed: () => context.push('/children/add'),
+                            child: const Text(AppStrings.childEmptyCta),
+                          ),
                         ),
-                      ),
-                    );
-                  }
-                  final selectedChild = ref.watch(selectedChildProvider).value;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // 3 blok berhierarki: fokus hari ini → minggu ini →
-                      // tumbuh ringkas (tips jadi baris di dalamnya).
-                      if (selectedChild != null) ...[
-                        _HomeHero(child: selectedChild),
+                      );
+                    }
+                    final selectedChild = ref
+                        .watch(selectedChildProvider)
+                        .value;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // 3 blok berhierarki: fokus hari ini → minggu ini →
+                        // tumbuh ringkas (tips jadi baris di dalamnya).
+                        if (selectedChild != null) ...[
+                          _HomeHero(child: selectedChild),
+                          const SizedBox(height: AppSpacing.sectionGap),
+                          HomeWeekChips(childId: selectedChild.id),
+                        ],
                         const SizedBox(height: AppSpacing.sectionGap),
-                        HomeWeekChips(childId: selectedChild.id),
-                      ],
-                      const SizedBox(height: AppSpacing.sectionGap),
-                      GrowthStatusCard(
-                        footer: const Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            PiringTipsCard(),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: _GrowthLink(),
-                            ),
-                          ],
+                        GrowthStatusCard(
+                          footer: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              PiringTipsCard(),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: _GrowthLink(),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ],
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -180,10 +185,14 @@ class _HomeHero extends StatelessWidget {
   /// pill identitas, sisi kanan menempel ke tepi layar, dan tubuh bagian bawah
   /// masuk ke belakang kartu. Angka ini dihitung dari tinggi pill 52–66dp
   /// (skala teks 1,0–1,3) agar teks header tidak pernah tertutup.
+  ///
+  /// Dekorasi digambar setelah header (urutan anak di dalam daftar), jadi
+  /// aksen tidak boleh naik melewati tepi atas hero: kalau naik, warnanya
+  /// menimpa pill identitas dan nama anak terlihat pudar/tertutup.
   static const double _cardTop = 112;
   static const double _portraitTop = -76;
   static const double _portraitBleed = 22;
-  static const double _accentTop = -72;
+  static const double _accentTop = 0;
   static const double _accentBleed = 28;
 
   @override

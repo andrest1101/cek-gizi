@@ -21,6 +21,8 @@ import 'package:cekgizi/features/account/presentation/widgets/device_data_sectio
 import 'package:cekgizi/features/account/presentation/widgets/reminder_settings_section.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/chat/presentation/widgets/tanya_bubble.dart';
+import 'package:cekgizi/shared/widgets/botanical_backdrop.dart';
+import 'package:cekgizi/shared/widgets/content_frame.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
 import 'package:cekgizi/shared/widgets/editorial_header.dart';
 import 'package:cekgizi/shared/widgets/section_heading.dart';
@@ -58,101 +60,105 @@ class AccountScreen extends ConsumerWidget {
     return Scaffold(
       floatingActionButton: const TanyaBubble(),
       body: SafeArea(
-        child: ListView(
-          key: const Key('account-list'),
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenPadding,
-            AppSpacing.md,
-            AppSpacing.screenPadding,
-            AppSpacing.xxxl * 3,
-          ),
-          children: [
-            const EditorialHeader(
-              eyebrow: AppStrings.accountEyebrow,
-              title: AppStrings.accountTitle,
-              subtitle: AppStrings.accountSubtitle,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            const SectionHeading(title: AppStrings.deviceDataSection),
-            const SizedBox(height: AppSpacing.md),
-            const DeviceDataSection(),
-            const SizedBox(height: AppSpacing.xxl),
-            SectionHeading(
-              title: AppStrings.accountChildSection,
-              action: TextButton(
-                onPressed: () => context.push('/children'),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(0, 48),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
+        child: PageBackdrop(
+          child: ContentFrame(
+            child: ListView(
+              key: const Key('account-list'),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenPadding,
+                AppSpacing.md,
+                AppSpacing.screenPadding,
+                AppSpacing.xxxl * 3,
+              ),
+              children: [
+                const EditorialHeader(
+                  eyebrow: AppStrings.accountEyebrow,
+                  title: AppStrings.accountTitle,
+                  subtitle: AppStrings.accountSubtitle,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                SectionHeading(
+                  title: AppStrings.accountChildSection,
+                  action: TextButton(
+                    onPressed: () => context.push('/children'),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                      ),
+                    ),
+                    child: const Text(AppStrings.accountChildManage),
                   ),
                 ),
-                child: const Text(AppStrings.accountChildManage),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            // Bedakan memuat / gagal / benar-benar kosong. Sebelumnya
-            // `.value` membuat keadaan memuat & galat tampil seolah
-            // "belum ada anak".
-            childrenAsync.when(
-              loading: () => const _AccountChildSkeleton(),
-              error: (error, stackTrace) => ErrorCard(
-                message: AppStrings.childListLoadError,
-                onRetry: () => ref.invalidate(childrenListProvider),
-              ),
-              data: (children) {
-                final child = ref.watch(selectedChildProvider).value;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (child == null)
-                      const _NoChildCard()
-                    else
-                      AccountIdentityCard(child: child, now: now),
-                    if (children.length > 1) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      AccountChildStrip(children: children, now: now),
+                const SizedBox(height: AppSpacing.md),
+                // Bedakan memuat / gagal / benar-benar kosong. Sebelumnya
+                // `.value` membuat keadaan memuat & galat tampil seolah
+                // "belum ada anak".
+                childrenAsync.when(
+                  loading: () => const _AccountChildSkeleton(),
+                  error: (error, stackTrace) => ErrorCard(
+                    message: AppStrings.childListLoadError,
+                    onRetry: () => ref.invalidate(childrenListProvider),
+                  ),
+                  data: (children) {
+                    final child = ref.watch(selectedChildProvider).value;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (child == null)
+                          const _NoChildCard()
+                        else
+                          AccountIdentityCard(child: child, now: now),
+                        if (children.length > 1) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          AccountChildStrip(children: children, now: now),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: AppSpacing.xxl),
+                const SectionHeading(title: AppStrings.deviceDataSection),
+                const SizedBox(height: AppSpacing.md),
+                const DeviceDataSection(),
+                const SizedBox(height: AppSpacing.xxl),
+                const SectionHeading(title: AppStrings.accountSettingsTitle),
+                const SizedBox(height: AppSpacing.md),
+                Container(
+                  decoration: AppSurfaces.card(context),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const AppearanceSection(embedded: true),
+                      Divider(
+                        height: 1,
+                        indent: 68,
+                        color: AppTheme.colorsOf(context).outline,
+                      ),
+                      const ReminderSettingsSection(embedded: true),
+                      Divider(
+                        height: 1,
+                        indent: 68,
+                        color: AppTheme.colorsOf(context).outline,
+                      ),
+                      AccountPrivacyCard(
+                        embedded: true,
+                        onDelete: () => confirmAccountDelete(context, ref),
+                        onExport: () => showExportSheet(context),
+                      ),
+                      Divider(
+                        height: 1,
+                        indent: 68,
+                        color: AppTheme.colorsOf(context).outline,
+                      ),
+                      const AccountAboutSection(embedded: true),
                     ],
-                  ],
-                );
-              },
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.xxl),
-            const SectionHeading(title: AppStrings.accountSettingsTitle),
-            const SizedBox(height: AppSpacing.md),
-            Container(
-              decoration: AppSurfaces.card(context),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const AppearanceSection(embedded: true),
-                  Divider(
-                    height: 1,
-                    indent: 68,
-                    color: AppTheme.colorsOf(context).outline,
-                  ),
-                  const ReminderSettingsSection(embedded: true),
-                  Divider(
-                    height: 1,
-                    indent: 68,
-                    color: AppTheme.colorsOf(context).outline,
-                  ),
-                  AccountPrivacyCard(
-                    embedded: true,
-                    onDelete: () => confirmAccountDelete(context, ref),
-                    onExport: () => showExportSheet(context),
-                  ),
-                  Divider(
-                    height: 1,
-                    indent: 68,
-                    color: AppTheme.colorsOf(context).outline,
-                  ),
-                  const AccountAboutSection(embedded: true),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

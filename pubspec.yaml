@@ -98,6 +98,8 @@ flutter:
     - assets/audio/
     - assets/reference/
     - assets/rules/
+    # Daftar pangan lokal (foods_id.json) - disediakan pemilik, offline.
+    - assets/data/
     - assets/recipes/
     # Foto resep hasil tool/optimize_recipe_images.py (nama = id resep).
     - assets/recipes/images/

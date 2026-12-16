@@ -113,6 +113,19 @@ void main() {
         final cardIndex = heroStack.children.indexWhere((c) => c is Padding);
         expect(cardIndex, greaterThan(portraitIndex));
 
+        // Dekorasi aksen tidak boleh naik melewati pill identitas: hero
+        // dilukis setelah header, jadi ornamen yang naik akan menutupi nama.
+        final accent = tester.getRect(find.byType(HomePortraitAccent));
+        expect(accent.top, greaterThanOrEqualTo(pill.bottom));
+        // Hanya blob + oval; tidak ada titik aksen kecil di area pill.
+        expect(
+          find.descendant(
+            of: find.byType(HomePortraitAccent),
+            matching: find.byType(DecoratedBox),
+          ),
+          findsNWidgets(2),
+        );
+
         // Dekorasi tetap tidak menambah beban pembaca layar.
         expect(
           find.descendant(

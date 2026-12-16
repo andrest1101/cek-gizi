@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cekgizi/core/constants/app_strings.dart';
+import 'package:cekgizi/core/theme/app_layout.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/core/time/chat_dates.dart';
+import 'package:cekgizi/features/chat/domain/entities/assistant_reply.dart';
 import 'package:cekgizi/features/chat/domain/entities/chat_message.dart';
 import 'package:cekgizi/features/chat/presentation/providers/chat_providers.dart';
 import 'package:cekgizi/features/chat/presentation/widgets/chat_composer.dart';
@@ -18,6 +20,7 @@ import 'package:cekgizi/features/chat/presentation/widgets/chat_notice.dart';
 import 'package:cekgizi/features/chat/presentation/widgets/safety_card.dart';
 import 'package:cekgizi/features/chat/presentation/widgets/typing_indicator.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
+import 'package:cekgizi/shared/widgets/botanical_backdrop.dart';
 import 'package:cekgizi/shared/widgets/empty_state.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
@@ -169,71 +172,84 @@ class _TanyaScreenState extends ConsumerState<TanyaScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
-              children: [
-                ChatHeader(
-                  onClose: () => context.pop(),
-                  onClearHistory: _confirmClear,
-                  canClear: hasMessages,
-                ),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: child == null
-                            ? _NoChildBody(
-                                onAddChild: () => context.push('/children/add'),
-                              )
-                            : chatAsync.when(
-                                loading: _ChatSkeleton.new,
-                                error: (error, stackTrace) => Center(
-                                  child: SingleChildScrollView(
-                                    padding: const EdgeInsets.all(
-                                      AppSpacing.xl,
-                                    ),
-                                    child: ErrorCard(
-                                      message: AppStrings.tanyaError('offline'),
-                                      onRetry: () =>
-                                          ref.invalidate(chatMessagesProvider),
+        child: PageBackdrop(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppLayout.contentMaxWidth,
+              ),
+              child: Column(
+                children: [
+                  ChatHeader(
+                    onClose: () => context.pop(),
+                    onClearHistory: _confirmClear,
+                    canClear: hasMessages,
+                  ),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: child == null
+                              ? _NoChildBody(
+                                  onAddChild: () =>
+                                      context.push('/children/add'),
+                                )
+                              : chatAsync.when(
+                                  loading: _ChatSkeleton.new,
+                                  error: (error, stackTrace) => Center(
+                                    child: SingleChildScrollView(
+                                      padding: const EdgeInsets.all(
+                                        AppSpacing.xl,
+                                      ),
+                                      child: ErrorCard(
+                                        // Jangan samarkan semua galat sebagai
+                                        // offline: kuota/sesi/layanan punya
+                                        // kalimat sendiri yang lebih jujur.
+                                        message: AppStrings.tanyaError(
+                                          error is ChatException
+                                              ? error.code
+                                              : 'offline',
+                                        ),
+                                        onRetry: () => ref.invalidate(
+                                          chatMessagesProvider,
+                                        ),
+                                      ),
                                     ),
                                   ),
+                                  data: (state) => _ChatBody(
+                                    state: state,
+                                    onSend: _send,
+                                    scrollController: _scrollController,
+                                  ),
                                 ),
-                                data: (state) => _ChatBody(
-                                  state: state,
-                                  onSend: _send,
-                                  scrollController: _scrollController,
-                                ),
-                              ),
-                      ),
-                      if (child != null && _showJumpToLatest)
-                        Positioned(
-                          right: AppSpacing.screenPadding,
-                          bottom: AppSpacing.md,
-                          child: _JumpToLatest(onPressed: _scrollToBottom),
                         ),
-                    ],
+                        if (child != null && _showJumpToLatest)
+                          Positioned(
+                            right: AppSpacing.screenPadding,
+                            bottom: AppSpacing.md,
+                            child: _JumpToLatest(onPressed: _scrollToBottom),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                if (child != null &&
-                    (chatAsync.value?.historySyncFailed ?? false))
-                  ChatSyncNotice(
-                    onRetry: () =>
-                        ref.read(chatMessagesProvider.notifier).retrySync(),
-                  ),
-                const ChatDisclaimer(),
-                if (child != null)
-                  ChatComposer(
-                    controller: _controller,
-                    focusNode: _focusNode,
-                    canSend: _canSend && !sending,
-                    onSend: () => _send(),
-                    childLabel: childLabel,
-                    quotaText: quotaText,
-                  ),
-              ],
+                  if (child != null &&
+                      (chatAsync.value?.historySyncFailed ?? false))
+                    ChatSyncNotice(
+                      onRetry: () =>
+                          ref.read(chatMessagesProvider.notifier).retrySync(),
+                    ),
+                  const ChatDisclaimer(),
+                  if (child != null)
+                    ChatComposer(
+                      controller: _controller,
+                      focusNode: _focusNode,
+                      canSend: _canSend && !sending,
+                      onSend: () => _send(),
+                      childLabel: childLabel,
+                      quotaText: quotaText,
+                    ),
+                ],
+              ),
             ),
           ),
         ),

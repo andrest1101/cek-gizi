@@ -289,10 +289,56 @@ void main() {
       find.text(AppStrings.recipesChecklistProgress(1, 2)),
       findsOneWidget,
     );
+    // Progres juga tampil sebagai bar tipis (bukan warna saja).
+    final progress = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(progress.value, closeTo(0.5, 0.001));
 
     await tester.tap(find.text(AppStrings.recipesChecklistReset));
     await tester.pumpAndSettle();
     expect(checkbox().properties.checked, isFalse);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  testWidgets('detail v5: tanpa AppBar, kembali 48dp, jumlah bahan & langkah', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      recipeRepo: FakeRecipeRepository(seed()),
+      foodRepo: FakeFoodLogRepository(),
+    );
+    await tester.tap(find.text('Nasi Tim Sapi'));
+    await tester.pumpAndSettle();
+
+    // Header kembali mengambang menggantikan AppBar "Detail resep".
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.text(AppStrings.recipesDetailTitle), findsOneWidget);
+    final back = find.byKey(const Key('recipe-detail-back'));
+    expect(back, findsOneWidget);
+    expect(tester.getSize(back).height, greaterThanOrEqualTo(48));
+    expect(tester.getSize(back).width, greaterThanOrEqualTo(48));
+
+    // Judul resep + strip fakta + jumlah item di tiap seksi.
+    expect(find.text('Nasi Tim Sapi'), findsOneWidget);
+    expect(find.text(AppStrings.recipesMinutes(30)), findsOneWidget);
+    expect(find.text(AppStrings.recipesIngredientsCount(2)), findsOneWidget);
+    expect(find.text(AppStrings.recipesStepsCount(2)), findsOneWidget);
+    expect(find.byKey(const Key('recipe-safety-card')), findsOneWidget);
+
+    // Satu foto resep menjadi titik transisi Hero dari katalog.
+    final hero = tester
+        .widgetList<Hero>(find.byType(Hero))
+        .firstWhere(
+          (widget) => widget.tag == RecipeImage.heroTagFor('nasi-tim-sapi'),
+          orElse: () => throw StateError('Hero foto resep tidak ditemukan'),
+        );
+    expect(hero.tag, RecipeImage.heroTagFor('nasi-tim-sapi'));
+
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.recipesSubtitle), findsOneWidget);
   });
 
   testWidgets('catat sebagai makan menyimpan log recipe dan bisa diurungkan', (

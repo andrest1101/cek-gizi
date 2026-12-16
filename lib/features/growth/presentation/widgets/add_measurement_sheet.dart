@@ -117,7 +117,11 @@ class _MeasurementSheetState extends ConsumerState<_MeasurementSheet> {
   Future<void> _save() async {
     if (_busy || !_formKey.currentState!.validate()) return;
     final child = ref.read(selectedChildProvider).value;
-    if (child == null) return;
+    if (child == null) {
+      // Jangan diam saja: tanpa profil anak tidak ada tempat menyimpan.
+      setState(() => _error = AppStrings.growthNoChildBody);
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -154,10 +158,7 @@ class _MeasurementSheetState extends ConsumerState<_MeasurementSheet> {
     } on DuplicateMeasurementException {
       setState(() => _error = AppStrings.validationDuplicateDate);
     } catch (error) {
-      setState(
-        () => _error =
-            'Gagal menyimpan. Periksa koneksi internet kamu, lalu coba lagi.',
-      );
+      setState(() => _error = AppStrings.childSaveError);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

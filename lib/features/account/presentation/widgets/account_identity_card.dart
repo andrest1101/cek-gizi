@@ -110,6 +110,8 @@ class AccountIdentityCard extends ConsumerWidget {
           _MeasurementSection(
             latest: latest,
             loading: measurementsAsync.isLoading,
+            error: measurementsAsync.hasError,
+            onRetry: () => ref.invalidate(measurementsProvider(child.id)),
             now: now,
           ),
         ],
@@ -275,16 +277,63 @@ class _MeasurementSection extends StatelessWidget {
   const _MeasurementSection({
     required this.latest,
     required this.loading,
+    required this.error,
+    required this.onRetry,
     required this.now,
   });
 
   final GrowthMeasurement? latest;
   final bool loading;
+  final bool error;
+  final VoidCallback onRetry;
   final DateTime now;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
+    if (error) {
+      // Jangan tampilkan galat sebagai "belum ada pengukuran": pengguna bisa
+      // mengira datanya hilang lalu mengukur ulang (duplikat).
+      return Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Row(
+          children: [
+            _MeasurementIcon(icon: Icons.cloud_off_rounded),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppStrings.accountMeasurementError,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: colors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    AppStrings.accountMeasurementErrorBody,
+                    style: AppTextStyles.label.copyWith(
+                      color: colors.textSecondary,
+                      fontWeight: FontWeight.w400,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            TextButton(
+              onPressed: onRetry,
+              style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+              child: const Text(AppStrings.retry),
+            ),
+          ],
+        ),
+      );
+    }
     if (loading) {
       return Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),

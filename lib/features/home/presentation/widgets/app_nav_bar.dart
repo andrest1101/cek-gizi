@@ -6,6 +6,7 @@ import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_text_styles.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
+import 'package:cekgizi/shared/widgets/content_frame.dart';
 
 /// Satu destinasi navigasi utama.
 ///
@@ -86,17 +87,23 @@ class AppNavBar extends StatelessWidget {
             AppSpacing.sm,
             AppSpacing.sm,
           ),
-          child: Row(
-            children: [
-              for (var index = 0; index < AppDestination.values.length; index++)
-                Expanded(
-                  child: _NavItem(
-                    destination: AppDestination.values[index],
-                    selected: index == currentIndex,
-                    onTap: () => onSelected(index),
+          child: ContentFrame(
+            child: Row(
+              children: [
+                for (
+                  var index = 0;
+                  index < AppDestination.values.length;
+                  index++
+                )
+                  Expanded(
+                    child: _NavItem(
+                      destination: AppDestination.values[index],
+                      selected: index == currentIndex,
+                      onTap: () => onSelected(index),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -125,6 +132,10 @@ class _NavItem extends StatelessWidget {
       button: true,
       selected: selected,
       label: destination.label,
+      // excludeSemantics membuang aksi ketuk milik InkWell, jadi aksi yang
+      // sama harus didaftarkan di node Semantics ini agar TalkBack bisa
+      // mengaktifkannya.
+      onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,

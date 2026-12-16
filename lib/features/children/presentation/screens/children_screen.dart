@@ -12,6 +12,7 @@ import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/children/presentation/widgets/child_photo_avatar.dart';
 import 'package:cekgizi/shared/illustrations/seedling_illustration.dart';
+import 'package:cekgizi/shared/widgets/content_frame.dart';
 import 'package:cekgizi/shared/widgets/empty_state.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
@@ -65,8 +66,9 @@ class ChildrenScreen extends ConsumerWidget {
               );
             }
             final selectedId = ref.watch(selectedChildIdProvider);
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(
+            return ContentFrame(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
                 AppSpacing.screenPadding,
                 AppSpacing.sm,
                 AppSpacing.screenPadding,
@@ -91,6 +93,7 @@ class ChildrenScreen extends ConsumerWidget {
                     ),
                   ),
               ],
+              ),
             );
           },
         ),
@@ -260,8 +263,19 @@ class _ChildCard extends ConsumerWidget {
         ],
       ),
     );
-    if (confirmed == true) {
+    if (confirmed != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
       await ref.read(childrenListProvider.notifier).deleteChild(child.id);
+      messenger.showSnackBar(
+        SnackBar(content: Text(AppStrings.childDeleted)),
+      );
+    } catch (_) {
+      // Jangan biarkan galat jaringan menjadi uncaught: pengguna harus tahu
+      // data anak TIDAK terhapus dan bisa mencoba lagi.
+      messenger.showSnackBar(
+        SnackBar(content: Text(AppStrings.childDeleteError)),
+      );
     }
   }
 }

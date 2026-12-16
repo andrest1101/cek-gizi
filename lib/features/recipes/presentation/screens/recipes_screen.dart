@@ -17,7 +17,8 @@ import 'package:cekgizi/features/recipes/presentation/widgets/recipe_card.dart';
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_featured_card.dart';
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_filter_bar.dart';
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_notices.dart';
-import 'package:cekgizi/shared/widgets/child_identity_pill.dart';
+import 'package:cekgizi/shared/widgets/botanical_backdrop.dart';
+import 'package:cekgizi/shared/widgets/content_frame.dart';
 import 'package:cekgizi/shared/widgets/editorial_header.dart';
 import 'package:cekgizi/shared/widgets/empty_state.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
@@ -68,53 +69,50 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
     return Scaffold(
       floatingActionButton: const TanyaBubble(),
       body: SafeArea(
-        child: ListView(
-          key: const Key('recipes-list'),
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenPadding,
-            AppSpacing.md,
-            AppSpacing.screenPadding,
-            AppSpacing.xxxl + AppSpacing.lg,
+        child: PageBackdrop(
+          child: ContentFrame(
+            child: ListView(
+              key: const Key('recipes-list'),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenPadding,
+                AppSpacing.md,
+                AppSpacing.screenPadding,
+                AppSpacing.xxxl + AppSpacing.lg,
+              ),
+              children: [
+                EditorialHeader(
+                  eyebrow: AppStrings.recipesEyebrow,
+                  title: AppStrings.recipesTitle,
+                  subtitle: AppStrings.recipesSubtitle,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                if (child == null) ...[
+                  RecipeNoChildNotice(
+                    onAddChild: () => context.push('/children/add'),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (showAsiNotice) ...[
+                  const RecipeAsiNotice(),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (unreviewed) ...[
+                  const RecipeReviewNotice(),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+                RecipeFilterBar(
+                  searchController: _searchController,
+                  resultCount: filteredAsync.value?.length,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                ..._buildResults(
+                  filteredAsync,
+                  now: now,
+                  showFeatured: RecipeCatalog.normalize(filter.query).isEmpty,
+                ),
+              ],
+            ),
           ),
-          children: [
-            EditorialHeader(
-              eyebrow: AppStrings.recipesEyebrow,
-              title: AppStrings.recipesTitle,
-              subtitle: AppStrings.recipesSubtitle,
-            ),
-            if (child != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: ChildIdentityPill(child: child),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.lg),
-            if (child == null) ...[
-              RecipeNoChildNotice(
-                onAddChild: () => context.push('/children/add'),
-              ),
-              const SizedBox(height: AppSpacing.md),
-            ],
-            if (showAsiNotice) ...[
-              const RecipeAsiNotice(),
-              const SizedBox(height: AppSpacing.md),
-            ],
-            if (unreviewed) ...[
-              const RecipeReviewNotice(),
-              const SizedBox(height: AppSpacing.lg),
-            ],
-            RecipeFilterBar(
-              searchController: _searchController,
-              resultCount: filteredAsync.value?.length,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            ..._buildResults(
-              filteredAsync,
-              now: now,
-              showFeatured: RecipeCatalog.normalize(filter.query).isEmpty,
-            ),
-          ],
         ),
       ),
     );

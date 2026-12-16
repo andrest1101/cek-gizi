@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:cekgizi/core/theme/app_colors.dart';
 import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
+import 'package:cekgizi/core/theme/app_surfaces.dart';
 import 'package:cekgizi/core/theme/app_text_styles.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -86,6 +87,106 @@ void main() {
       expect(textTheme.bodyLarge?.fontSize, 16);
       expect(textTheme.bodySmall?.fontSize, 14);
       expect(textTheme.labelLarge?.fontSize, 13);
+    });
+  });
+
+  group('Token contrast matrix (WCAG AA)', () {
+    // Pasangan yang benar-benar dipakai UI. Teks minimal 4,5:1; ikon/komponen
+    // minimal 3:1 (WCAG 1.4.11). Token hiasan (outline, heroEdge) tidak diuji.
+    List<(String, Color, Color, double)> textPairs(AppColors c, String mode) => [
+      ('$mode textPrimary/background', c.textPrimary, c.background, 4.5),
+      ('$mode textPrimary/surface', c.textPrimary, c.surface, 4.5),
+      (
+        '$mode textPrimary/surfaceVariant',
+        c.textPrimary,
+        c.surfaceVariant,
+        4.5,
+      ),
+      (
+        '$mode textPrimary/primaryContainer',
+        c.textPrimary,
+        c.primaryContainer,
+        4.5,
+      ),
+      ('$mode textSecondary/background', c.textSecondary, c.background, 4.5),
+      ('$mode textSecondary/surface', c.textSecondary, c.surface, 4.5),
+      (
+        '$mode textSecondary/surfaceVariant',
+        c.textSecondary,
+        c.surfaceVariant,
+        4.5,
+      ),
+      ('$mode onPrimary/primary', c.onPrimary, c.primary, 4.5),
+      (
+        '$mode primary/primaryContainer',
+        c.primary,
+        c.primaryContainer,
+        4.5,
+      ),
+      (
+        '$mode onAccentContainer/accentContainer',
+        c.onAccentContainer,
+        c.accentContainer,
+        4.5,
+      ),
+      ('$mode statusGood/background', c.statusGood, c.background, 4.5),
+      ('$mode statusGood/surface', c.statusGood, c.surface, 4.5),
+      (
+        '$mode statusWatchText/background',
+        c.statusWatchText,
+        c.background,
+        4.5,
+      ),
+      ('$mode statusWatchText/surface', c.statusWatchText, c.surface, 4.5),
+      ('$mode statusAlert/background', c.statusAlert, c.background, 4.5),
+      ('$mode statusAlert/surface', c.statusAlert, c.surface, 4.5),
+      (
+        '$mode onHeroSurface/heroSurface',
+        c.onHeroSurface,
+        c.heroSurface,
+        4.5,
+      ),
+      (
+        '$mode onHeroSurfaceMuted/heroSurface',
+        c.onHeroSurfaceMuted,
+        c.heroSurface,
+        4.5,
+      ),
+      (
+        '$mode onHeroAccent/heroSurface',
+        c.onHeroAccent,
+        c.heroSurface,
+        4.5,
+      ),
+      // Ikon aksi utama di atas latar (non-teks).
+      ('$mode primary/background', c.primary, c.background, 3),
+      ('$mode primary/surface', c.primary, c.surface, 3),
+    ];
+
+    for (final (mode, colors) in [
+      ('light', AppColors.light),
+      ('dark', AppColors.dark),
+    ]) {
+      test('$mode: semua pasangan teks/ikon memenuhi ambang', () {
+        for (final (name, fg, bg, minimum) in textPairs(colors, mode)) {
+          expect(
+            _contrast(fg, bg),
+            greaterThanOrEqualTo(minimum),
+            reason: '$name gagal kontras minimal $minimum:1',
+          );
+        }
+      });
+    }
+
+    test('splash tetap terbaca (konstan light & dark)', () {
+      expect(
+        _contrast(AppSurfaces.onSplashSurface, AppSurfaces.splashSurface),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrast(AppSurfaces.onSplashSurfaceMuted, AppSurfaces.splashSurface),
+        greaterThanOrEqualTo(4.5),
+      );
     });
   });
 

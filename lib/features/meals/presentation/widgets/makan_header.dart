@@ -6,16 +6,17 @@ import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/time/clock.dart';
 import 'package:cekgizi/core/utils/date_format.dart';
 import 'package:cekgizi/features/meals/presentation/providers/makan_section.dart';
-import 'package:cekgizi/shared/widgets/child_identity_pill.dart';
 import 'package:cekgizi/shared/widgets/editorial_header.dart';
 import 'package:cekgizi/shared/widgets/segment_control.dart';
 
-/// Kepala Makan: tanggal, judul, ganti anak, dan dua bagian
-/// (Hari ini / Riwayat).
+/// Kepala Makan: tanggal, judul, dan dua bagian (Hari ini / Riwayat).
 ///
 /// Sengaja ikut menggulir di dalam daftar (bukan disematkan di atas layar)
 /// supaya tidak menutupi konten saat pengguna menggulir. Sama seperti
 /// Beranda, bagian atas layar bebas "bergerak" bersama konten.
+///
+/// Ganti anak hanya tersedia di Beranda (v4.1) agar tiap tab punya satu
+/// tugas jelas; tab ini selalu memakai anak yang sedang aktif.
 class MakanHeader extends ConsumerWidget {
   const MakanHeader({super.key});
 
@@ -31,11 +32,6 @@ class MakanHeader extends ConsumerWidget {
           eyebrow: IdDateFormat.eyebrow(now),
           title: AppStrings.makanTitle,
           subtitle: AppStrings.makanSubtitle,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: ChildIdentityPill(),
         ),
         const SizedBox(height: AppSpacing.lg),
         SegmentControl<MakanSection>(

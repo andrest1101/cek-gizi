@@ -5,13 +5,18 @@ import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/shared/widgets/sheet_drag_handle.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
+import 'package:cekgizi/core/theme/app_surfaces.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/core/time/clock.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
+import 'package:cekgizi/features/meals/domain/entities/food_item.dart';
 import 'package:cekgizi/features/meals/domain/entities/food_log.dart';
 import 'package:cekgizi/features/meals/domain/services/dietary_diversity.dart';
+import 'package:cekgizi/features/meals/domain/services/food_catalog.dart';
 import 'package:cekgizi/features/meals/presentation/meal_presentation.dart';
+import 'package:cekgizi/features/meals/presentation/providers/food_catalog_providers.dart';
 import 'package:cekgizi/features/meals/presentation/providers/meals_providers.dart';
+import 'package:cekgizi/features/meals/presentation/widgets/food_group_logo.dart';
 import 'package:cekgizi/shared/widgets/segment_control.dart';
 
 /// Buka sheet "Catat manual" dari dalam pemindai (PRD §6.4).
@@ -44,10 +49,13 @@ class ManualFoodSheet extends ConsumerStatefulWidget {
 
 class _ManualFoodSheetState extends ConsumerState<ManualFoodSheet> {
   final _nameController = TextEditingController();
+  final _searchController = TextEditingController();
   final Set<String> _groups = {};
   MealType _mealType = MealType.snack;
   bool _saving = false;
   String? _error;
+  String _searchQuery = '';
+  String? _appliedFoodName;
 
   @override
   void initState() {
@@ -58,7 +66,23 @@ class _ManualFoodSheetState extends ConsumerState<ManualFoodSheet> {
   @override
   void dispose() {
     _nameController.dispose();
+    _searchController.dispose();
     super.dispose();
+  }
+
+  /// Isi nama & kelompok dari daftar pangan. Pengguna tetap bisa mengubah
+  /// semuanya sebelum menyimpan.
+  void _applyFood(FoodItem food) {
+    setState(() {
+      _nameController.text = food.name;
+      _groups
+        ..clear()
+        ..addAll(food.groups);
+      _searchController.clear();
+      _searchQuery = '';
+      _appliedFoodName = food.name;
+      _error = null;
+    });
   }
 
   bool get _canSave =>
@@ -103,6 +127,77 @@ class _ManualFoodSheetState extends ConsumerState<ManualFoodSheet> {
         _error = AppStrings.manualFoodError;
       });
     }
+  }
+
+  /// Hasil pencarian pangan lokal. Query kosong tidak menampilkan apa pun.
+  Widget _foodSuggestions(BuildContext context, WidgetRef ref) {
+    if (_searchQuery.trim().isEmpty) return const SizedBox.shrink();
+    final colors = AppTheme.colorsOf(context);
+    final textTheme = Theme.of(context).textTheme;
+
+    return ref
+        .watch(foodCatalogProvider)
+        .when(
+          loading: () => Text(
+            AppStrings.manualFoodSearchLoading,
+            style: textTheme.bodySmall?.copyWith(color: colors.textSecondary),
+          ),
+          error: (error, stackTrace) => Row(
+            children: [
+              Expanded(
+                child: Text(
+                  AppStrings.manualFoodSearchError,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.statusAlert,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => ref.invalidate(foodCatalogProvider),
+                child: const Text(AppStrings.retry),
+              ),
+            ],
+          ),
+          data: (foods) {
+            final results = FoodCatalog.search(foods, _searchQuery);
+            if (results.isEmpty) {
+              return Text(
+                AppStrings.manualFoodSearchEmpty,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.textSecondary,
+                ),
+              );
+            }
+            final unreviewed = results.any((food) => !food.isReviewed);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  decoration: AppSurfaces.sunken(context),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      for (final food in results)
+                        _FoodSuggestionTile(
+                          food: food,
+                          onTap: () => _applyFood(food),
+                        ),
+                    ],
+                  ),
+                ),
+                if (unreviewed) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    AppStrings.manualFoodCatalogUnreviewed,
+                    style: textTheme.labelMedium?.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
+        );
   }
 
   @override
@@ -183,6 +278,42 @@ class _ManualFoodSheetState extends ConsumerState<ManualFoodSheet> {
                 Semantics(
                   header: true,
                   child: Text(
+                    AppStrings.manualFoodSearchLabel,
+                    style: textTheme.labelLarge?.copyWith(
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                TextField(
+                  key: const Key('manual-food-search'),
+                  controller: _searchController,
+                  textInputAction: TextInputAction.search,
+                  maxLength: 40,
+                  decoration: InputDecoration(
+                    hintText: AppStrings.manualFoodSearchHint,
+                    counterText: '',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _searchQuery.trim().isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: AppStrings.manualFoodSearchClear,
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                            icon: const Icon(Icons.close_rounded),
+                          ),
+                  ),
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _foodSuggestions(context, ref),
+                const SizedBox(height: AppSpacing.lg),
+                Semantics(
+                  header: true,
+                  child: Text(
                     AppStrings.manualFoodNameLabel,
                     style: textTheme.labelLarge?.copyWith(
                       color: colors.textPrimary,
@@ -201,8 +332,28 @@ class _ManualFoodSheetState extends ConsumerState<ManualFoodSheet> {
                     hintText: AppStrings.manualFoodNameHint,
                     counterText: '',
                   ),
-                  onChanged: (_) => setState(() => _error = null),
+                  onChanged: (_) => setState(() {
+                    _error = null;
+                    // Nama yang diedit manual bukan lagi hasil daftar.
+                    _appliedFoodName = null;
+                  }),
                 ),
+                if (_appliedFoodName != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    AppStrings.manualFoodFromCatalog(_appliedFoodName!),
+                    style: textTheme.labelMedium?.copyWith(
+                      color: colors.primary,
+                    ),
+                  ),
+                  if (_groups.isEmpty)
+                    Text(
+                      AppStrings.manualFoodNoGroupsHint,
+                      style: textTheme.labelMedium?.copyWith(
+                        color: colors.statusWatchText,
+                      ),
+                    ),
+                ],
                 const SizedBox(height: AppSpacing.md),
                 Row(
                   children: [
@@ -303,6 +454,91 @@ class _ManualFoodSheetState extends ConsumerState<ManualFoodSheet> {
                         : const Icon(Icons.check_rounded),
                     label: const Text(AppStrings.manualFoodSave),
                   ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu hasil pencarian pangan: logo kelompok, nama, dan kelompoknya.
+class _FoodSuggestionTile extends StatelessWidget {
+  const _FoodSuggestionTile({required this.food, required this.onTap});
+
+  final FoodItem food;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.colorsOf(context);
+    final textTheme = Theme.of(context).textTheme;
+    final groupsLabel = food.groups.map(AppStrings.groupLabel).join(', ');
+
+    return Semantics(
+      button: true,
+      label: AppStrings.manualFoodSuggestionSemantics(food.name, groupsLabel),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: ValueKey('manual-food-suggestion-${food.id}'),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: food.groups.isEmpty
+                      ? Icon(
+                          Icons.restaurant_rounded,
+                          size: 18,
+                          color: colors.primary,
+                        )
+                      : FoodGroupLogo(code: food.groups.first, size: 30),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        food.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.titleMedium?.copyWith(
+                          color: colors.textPrimary,
+                          fontSize: 15,
+                        ),
+                      ),
+                      Text(
+                        groupsLabel.isEmpty
+                            ? AppStrings.manualFoodNoGroupsShort
+                            : groupsLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.textSecondary,
                 ),
               ],
             ),

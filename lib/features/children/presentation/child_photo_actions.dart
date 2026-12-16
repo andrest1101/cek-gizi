@@ -18,12 +18,9 @@ Future<void> adjustSavedChildPhoto(
 }) async {
   final path = ref.read(childPhotoPathProvider(child.id)).value;
   if (path == null) return;
-  final Uint8List source;
-  try {
-    source = await File(path).readAsBytes();
-  } catch (_) {
-    return;
-  }
+  // Gagal baca dibiarkan naik ke pemanggil agar pengguna melihat pesan,
+  // bukan diam seolah tombol tidak berfungsi.
+  final Uint8List source = await File(path).readAsBytes();
   if (!context.mounted) return;
   final cropped = await context.push<Uint8List>(
     '/children/photo-crop',

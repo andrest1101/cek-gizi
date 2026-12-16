@@ -118,6 +118,7 @@ class _DayCell extends StatelessWidget {
         hasLogs: day.hasLogs,
         reached: day.targetReached,
       ),
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
@@ -354,6 +355,7 @@ class _HomeWeekChip extends StatelessWidget {
         hasLogs: day.hasLogs,
         reached: day.targetReached,
       ),
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,

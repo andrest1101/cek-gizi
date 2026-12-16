@@ -12,10 +12,10 @@ import 'package:cekgizi/features/growth/presentation/widgets/status_copy.dart';
 
 /// Ringkasan tiga z-score pengukuran terakhir, sekaligus pemilih indeks grafik.
 ///
-/// Tiga ubin sama tinggi di dalam satu pil tersegmen: label → angka z
-/// (dominan) → status ikon+teks. Ubin terpilih memakai `primary` solid agar
-/// jelas seperti kontrol segmen; ubin lain transparan di atas `sunken`.
-/// Status tetap dibedakan lewat ikon + teks, bukan warna saja.
+/// Satu pil tersegmen kompak: label → angka z → status ikon+teks. Ubin
+/// terpilih memakai `primary` solid agar jelas seperti kontrol segmen; ubin
+/// lain transparan di atas `sunken`. Status tetap dibedakan lewat ikon +
+/// teks, bukan warna saja.
 class ZScoreSummaryStrip extends StatelessWidget {
   const ZScoreSummaryStrip({
     super.key,
@@ -31,7 +31,7 @@ class ZScoreSummaryStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: AppSurfaces.sunken(context, radius: AppRadius.pill),
+      decoration: AppSurfaces.sunken(context, radius: AppRadius.card),
       padding: const EdgeInsets.all(4),
       // ListView memberi constraint tinggi tak-terbatas; `stretch` di dalam
       // Row butuh tinggi terukur → `IntrinsicHeight` menghitung tinggi
@@ -73,22 +73,22 @@ class _ZTile extends StatelessWidget {
   final VoidCallback onTap;
 
   (String, String?, double) get _data => switch (index) {
-        AnthropometryIndex.haz => (
-          AppStrings.growthTabLengthHeightShort,
-          measurement.statusHaz,
-          measurement.haz,
-        ),
-        AnthropometryIndex.waz => (
-          AppStrings.growthTabWeightShort,
-          measurement.statusWaz,
-          measurement.waz,
-        ),
-        AnthropometryIndex.whz => (
-          AppStrings.growthTabWeightHeightShort,
-          measurement.statusWhz,
-          measurement.whz,
-        ),
-      };
+    AnthropometryIndex.haz => (
+      AppStrings.growthTabLengthHeightShort,
+      measurement.statusHaz,
+      measurement.haz,
+    ),
+    AnthropometryIndex.waz => (
+      AppStrings.growthTabWeightShort,
+      measurement.statusWaz,
+      measurement.waz,
+    ),
+    AnthropometryIndex.whz => (
+      AppStrings.growthTabWeightHeightShort,
+      measurement.statusWhz,
+      measurement.whz,
+    ),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +108,7 @@ class _ZTile extends StatelessWidget {
       button: true,
       selected: selected,
       label: '$label. z ${GrowthStatusCopy.formatZ(z)}. $status',
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
@@ -116,11 +117,13 @@ class _ZTile extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.pill),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 84),
+            // Tetap di atas 48dp agar target sentuh aman, tetapi jauh lebih
+            // ringkas dari versi 84dp supaya kartu tidak mendominasi layar.
+            constraints: const BoxConstraints(minHeight: 64),
             child: Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.xs,
-                vertical: AppSpacing.sm,
+                vertical: AppSpacing.xs + 2,
               ),
               decoration: BoxDecoration(
                 color: selected ? colors.primary : Colors.transparent,
@@ -135,25 +138,27 @@ class _ZTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.label.copyWith(
                       color: foreground,
-                      fontSize: 11,
-                      letterSpacing: 0.4,
+                      fontSize: 10,
+                      letterSpacing: 0.3,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: 2),
                   Text(
                     GrowthStatusCopy.formatZ(z),
                     style: AppTextStyles.heroNumber.copyWith(
                       color: selected ? colors.onPrimary : colors.textPrimary,
+                      fontSize: 20,
+                      height: 1.15,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: 2),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(icon, size: 14, color: iconColor),
-                      const SizedBox(width: AppSpacing.xs - 2),
+                      Icon(icon, size: 12, color: iconColor),
+                      const SizedBox(width: 3),
                       Flexible(
                         child: Text(
                           status,
@@ -163,7 +168,7 @@ class _ZTile extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.label.copyWith(
                             color: iconColor,
-                            fontSize: 10.5,
+                            fontSize: 9.5,
                             height: 1.15,
                             fontWeight: FontWeight.w600,
                           ),

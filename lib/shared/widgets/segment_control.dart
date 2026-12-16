@@ -87,6 +87,7 @@ class _Segment<T> extends StatelessWidget {
       button: true,
       selected: isSelected,
       label: option.semanticLabel,
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
