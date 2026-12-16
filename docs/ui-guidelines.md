@@ -420,7 +420,7 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
 - Angka & tanggal memakai format Indonesia (`IdDateFormat`, koma desimal).
 - Nama aplikasi selalu dari `AppConfig.appName`.
 
-## 11. Resep photo-led (v3.3)
+## 11. Resep photo-led (v3.3, detail v4.2)
 
 - **Aset**: `assets/recipes/images/<id-resep>.jpg` (1280px, q82 progressive,
   EXIF/GPS dibuang, total 1,87 MB untuk 24 foto). Nama berkas = `id` di
@@ -438,15 +438,30 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
     dihilangkan karena chip filter di atas sudah menjelaskan.
   - Chip kelompok (maks. 3) memakai `AppSurfaces.sunken`; sisanya "+N".
     Pil usia memakai `primaryContainer`, protein hewani `accentContainer`.
-- **Detail**:
-  - Foto square penuh lebar konten sebagai hero; kartu judul (`AppSurfaces.card`)
-    menumpuk 20 dp di bawahnya. **Teks tidak pernah ditaruh di atas foto** —
-    kontras aman di light & dark tanpa scrim/gradien.
-  - Meta (waktu, usia, protein) ditempatkan di bawah kartu judul, bukan di
-    dalamnya, supaya foto tidak tertutup terlalu banyak pada text scale 1,3.
-  - Checklist bahan: baris ≥ 56 dp, kotak centang 24 dp berisi ikon `check`,
-    teks dicoret saat selesai, progres "$done dari $total bahan disiapkan"
-    dan tombol "Atur ulang". Status hanya lokal, tidak disimpan/dikirim.
+- **Detail (v4.2, editorial hangat)**:
+  - Layar penuh tanpa `AppBar`. Foto hero full-bleed (tinggi 0,86 × lebar,
+    dijepit 220–360 dp) dengan sudut bawah `AppRadius.card` + tombol kembali
+    bulat 48 dp mengambang (`recipe-detail-back`) berikon + tooltip
+    "Kembali". **Teks tidak pernah ditaruh di atas foto** — kontras aman di
+    light & dark tanpa scrim/gradien.
+  - Di bawah foto, **judul editorial di atas latar** (bukan kartu putih yang
+    menumpuk foto): eyebrow aksen + "Detail resep", judul `screenTitle`
+    (maks. 4 baris), lalu satu strip fakta `AppSurfaces.sunken` berisi waktu,
+    pil usia, dan pil protein hewani dalam `Wrap`.
+  - Judul seksi berikon tonal 32 dp + jumlah item di kanan ("12 bahan",
+    "3 langkah"). **Bahan**: hint, progres "$done dari $total bahan
+    disiapkan" sebagai bar tipis + "Atur ulang" (muncul setelah ada centang),
+    lalu satu kartu berisi baris ≥ 60 dp; kotak centang 24 dp berikon
+    `check`, nama dicoret saat selesai, takaran di pil `sunken` rata kanan.
+    Status hanya lokal, tidak disimpan/dikirim.
+  - **Langkah memasak**: timeline bernomor (lingkaran tonal 28 dp + konektor
+    hairline `outline`). **Catatan keamanan**: satu kartu dua baris (tekstur
+    `primaryContainer`, alergen `accentContainer` saat ada peringatan, selain
+    itu netral), selalu ikon + teks. Setelah itu status tinjauan lalu
+    disclaimer.
+  - Foto memakai `Hero` bertag `RecipeImage.heroTagFor(id)` dari kartu
+    katalog → detail; `_goBack` memakai `pop()` dan jatuh ke `/recipes` bila
+    tidak ada halaman sebelumnya.
 - **Aksesibilitas**: foto bertanda `excludeFromSemantics`; kartu & checklist
   memiliki `Semantics` (button/checkbox + label lengkap). Semua penanda
   memakai ikon + teks, bukan warna saja.

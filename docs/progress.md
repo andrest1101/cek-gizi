@@ -2452,3 +2452,37 @@ gagal simpan, dan foto profil yang gagal tanpa pesan.
   dihitung). `git diff --check` bersih (hanya peringatan LF/CRLF).
 - Tanpa dependency baru; domain/data/migrasi tidak disentuh.
 - Commit belum dijalankan (manual oleh pemilik).
+
+## v4.2 - Detail resep editorial (2026-12-16)
+
+### UI
+- `recipe_detail_screen.dart` ditulis ulang: tanpa AppBar, foto hero
+  full-bleed (rasio 0,86 lebar, clamp 220-360dp) bersudut bawah `card` +
+  tombol kembali bulat 48dp mengambang, judul editorial di atas latar
+  (eyebrow + `screenTitle`), strip fakta `sunken` (waktu, usia, protein).
+- Judul seksi berikon tonal + jumlah item ("12 bahan", "3 langkah").
+- `IngredientChecklist`: progres jadi bar tipis + teks + "Atur ulang",
+  baris >= 60dp, kotak centang 24dp, takaran di pil `sunken`.
+- Langkah memasak jadi timeline bernomor; catatan keamanan satu kartu dua
+  baris (tekstur + alergen, ikon + teks).
+- `RecipeImage` dapat `heroTag` opsional + `heroTagFor(id)`; kartu
+  katalog & kartu unggulan mengirim tag yang sama sehingga foto bertransisi
+  ke detail. Tombol kembali memakai `pop()` dengan fallback `/recipes`.
+- `AppStrings`: `recipesBackTooltip`, `recipesIngredientsCount`,
+  `recipesStepsCount`.
+
+### Tes
+- `recipes_flow_test.dart`: cek bar progres (nilai 0,5) dan hilang setelah
+  "Atur ulang"; tes baru "detail v4.2: tanpa AppBar, kembali 48dp, jumlah
+  bahan & langkah" (menekan tombol kembali dan memastikan katalog tampil).
+
+### Verifikasi (2026-12-16)
+- `flutter analyze` -> No issues found!
+- `flutter test` -> 516/516 passed.
+- `flutter build apk --debug` -> OK (app-debug.apk 243.832.311 byte).
+- `flutter build apk --release` -> OK (app-release.apk 67.123.179 byte, 64,0 MB).
+- DoD 10.1: gradien 0; `Colors.*` di features/shared hanya
+  `Colors.transparent`; tidak ada kunci Gemini literal. `git diff --check`
+  bersih (hanya peringatan LF/CRLF).
+- Tanpa dependency baru; domain/data/migrasi tidak disentuh.
+- Commit belum dijalankan (manual oleh pemilik).
