@@ -18,6 +18,7 @@ import 'package:cekgizi/features/growth/presentation/widgets/growth_latest_card.
 import 'package:cekgizi/features/meals/presentation/providers/meals_providers.dart';
 import 'package:cekgizi/features/recipes/presentation/providers/recipe_providers.dart';
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_featured_card.dart';
+import 'package:cekgizi/shared/widgets/botanical_backdrop.dart';
 
 import '../fakes.dart';
 
@@ -27,9 +28,7 @@ import '../fakes.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Tumbuh: banner menampilkan tanggal ukur & tren', (
-    tester,
-  ) async {
+  testWidgets('Tumbuh: banner menampilkan tanggal ukur & tren', (tester) async {
     final child = fakeChild();
     final latest = fakeMeasurement(id: 'm1', childId: child.id);
     await tester.pumpWidget(
@@ -67,10 +66,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.light(),
         home: Scaffold(
-          body: GrowthLatestCard(
-            latest: latest,
-            onAdd: () => tapped = true,
-          ),
+          body: GrowthLatestCard(latest: latest, onAdd: () => tapped = true),
         ),
       ),
     );
@@ -131,9 +127,7 @@ void main() {
           permenkesTablesProvider.overrideWith(
             (ref) => Future.value(const FakeAnthropometryTables()),
           ),
-          foodLogRepositoryProvider.overrideWithValue(
-            FakeFoodLogRepository(),
-          ),
+          foodLogRepositoryProvider.overrideWithValue(FakeFoodLogRepository()),
           nutritionRulesProvider.overrideWith(
             (ref) => Future.value(fakeNutritionRules()),
           ),
@@ -159,14 +153,32 @@ void main() {
       )
       .first;
 
-  testWidgets('Akun: Data kamu di puncak, grup Pengaturan di bawah', (
+  testWidgets('Akun: profil anak di puncak, data perangkat di bawah', (
     tester,
   ) async {
     await pumpApp(tester);
     await tester.tap(find.text(AppStrings.navAccount));
     await tester.pumpAndSettle();
 
-    // Tanpa gulir: kartu data perangkat sudah terlihat di puncak.
+    // Bagian profil anak berada di atas data perangkat (v4.1).
+    expect(find.text(AppStrings.accountChildSection), findsOneWidget);
+    expect(find.text(AppStrings.accountChildManage), findsOneWidget);
+
+    final childTop = tester
+        .getTopLeft(find.text(AppStrings.accountChildSection))
+        .dy;
+    final deviceTop = tester
+        .getTopLeft(find.byKey(const Key('device-data-section')))
+        .dy;
+    expect(childTop, lessThan(deviceTop));
+
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.deviceDataSection),
+      240,
+      scrollable: accountScrollable(),
+      maxScrolls: 40,
+    );
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('device-data-section')), findsOneWidget);
     expect(find.text(AppStrings.deviceDataSection), findsOneWidget);
 
@@ -181,7 +193,7 @@ void main() {
     expect(find.byType(SegmentedButton<ThemeMode>), findsOneWidget);
   });
 
-  testWidgets('Resep: header editorial + pil identitas + kartu unggulan', (
+  testWidgets('Resep: header editorial + kartu unggulan, tanpa pil anak', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -189,7 +201,42 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.recipesSubtitle), findsOneWidget);
-    expect(find.byKey(const Key('child-identity-pill')), findsOneWidget);
+    // Ganti anak hanya di Beranda (v4.1).
+    expect(find.byKey(const Key('child-identity-pill')), findsNothing);
+    expect(find.byType(PageBackdrop), findsOneWidget);
     expect(find.byType(RecipeFeaturedCard), findsOneWidget);
+  });
+
+  testWidgets('Pil identitas anak hanya di Beranda, tab lain berlatar lembut', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    const pill = Key('child-identity-pill');
+    expect(find.byKey(pill), findsOneWidget);
+
+    for (final (label, screen) in [
+      (AppStrings.navMakan, 'makan'),
+      (AppStrings.navRecipe, 'resep'),
+      (AppStrings.navGrowth, 'tumbuh'),
+      (AppStrings.navAccount, 'akun'),
+    ]) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(pill),
+        findsNothing,
+        reason: 'pil anak tidak boleh muncul di $screen',
+      );
+      expect(
+        find.byType(PageBackdrop),
+        findsWidgets,
+        reason: 'latar dekoratif hilang di $screen',
+      );
+    }
+
+    await tester.tap(find.text(AppStrings.navHome));
+    await tester.pumpAndSettle();
+    expect(find.byKey(pill), findsOneWidget);
   });
 }
