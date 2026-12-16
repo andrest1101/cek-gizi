@@ -28,8 +28,7 @@ abstract final class AppStrings {
 
   // â”€â”€ Onboarding â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   static const onboardingSkip = 'Lewati';
-  static const onboardingError =
-      'Gagal menyimpan pilihanmu. Coba lagi.';
+  static const onboardingError = 'Gagal menyimpan pilihanmu. Coba lagi.';
   static const onboardingNext = 'Selanjutnya';
   static const onboardingStart = 'Mulai';
   static const onboardingTitle1 = 'Foto piring, lihat isinya';
@@ -290,8 +289,7 @@ abstract final class AppStrings {
   static const growthNoMeasurementsCta = 'Tambah ukuran pertama';
   static const growthEyebrow = 'TUMBUH';
   static const growthHeaderTitle = 'Tumbuh Kembang';
-  static String growthBannerTitle(String name) =>
-      'Pantau tumbuh kembang $name';
+  static String growthBannerTitle(String name) => 'Pantau tumbuh kembang $name';
   static const growthBannerBody =
       'Catat ukuran rutin agar arah tumbuh anak terlihat.';
   static const growthBannerDateLabel = 'Ukur terakhir';
@@ -1325,9 +1323,12 @@ abstract final class AppStrings {
   static String recipesThumbSemantics(String groups) =>
       'Kelompok pangan resep: $groups.';
   static const recipesDetailTitle = 'Detail resep';
+  static const recipesBackTooltip = 'Kembali';
   static const recipesIngredientsTitle = 'Bahan';
   static const recipesStepsTitle = 'Langkah memasak';
   static const recipesSafetyTitle = 'Catatan keamanan';
+  static String recipesIngredientsCount(int count) => '$count bahan';
+  static String recipesStepsCount(int count) => '$count langkah';
   static const recipesTextureLabel = 'Tekstur sesuai usia';
   static const recipesAllergenLabel = 'Alergen & keamanan';
   static const recipesNoAllergenNote =

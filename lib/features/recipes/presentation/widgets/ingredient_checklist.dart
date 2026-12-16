@@ -11,6 +11,9 @@ import 'package:cekgizi/features/recipes/domain/entities/recipe.dart';
 /// Checklist bahan saat memasak - status murni lokal di layar ini, tidak
 /// disimpan dan tidak dikirim ke mana pun. Centang memakai ikon + teks, bukan
 /// warna saja (PRD §7.7).
+///
+/// v4.2: progres tampil sebagai bar tipis + teks, jumlah bahan ada di takaran
+/// tonal supaya kolom nama tetap lapang di 360dp @1,3.
 class IngredientChecklist extends StatefulWidget {
   const IngredientChecklist({super.key, required this.ingredients});
 
@@ -32,6 +35,7 @@ class _IngredientChecklistState extends State<IngredientChecklist> {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
+    final total = widget.ingredients.length;
     final done = _checked.length;
 
     return Column(
@@ -43,63 +47,52 @@ class _IngredientChecklistState extends State<IngredientChecklist> {
         ),
         if (done > 0) ...[
           const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.check_circle_rounded,
-                    size: 16,
+              Icon(Icons.check_circle_rounded, size: 16, color: colors.primary),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  AppStrings.recipesChecklistProgress(done, total),
+                  style: AppTextStyles.label.copyWith(
                     color: colors.primary,
+                    fontWeight: FontWeight.w600,
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    AppStrings.recipesChecklistProgress(
-                      done,
-                      widget.ingredients.length,
-                    ),
-                    style: AppTextStyles.label.copyWith(color: colors.primary),
-                  ),
-                ],
-              ),
-              SizedBox(
-                height: 48,
-                child: TextButton(
-                  onPressed: () => setState(_checked.clear),
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                    ),
-                  ),
-                  child: const Text(AppStrings.recipesChecklistReset),
                 ),
               ),
+              TextButton(
+                onPressed: () => setState(_checked.clear),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
+                ),
+                child: const Text(AppStrings.recipesChecklistReset),
+              ),
             ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          ExcludeSemantics(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              child: LinearProgressIndicator(
+                value: done / total,
+                minHeight: 4,
+                backgroundColor: colors.surfaceVariant,
+                color: colors.primary,
+              ),
+            ),
           ),
         ],
         const SizedBox(height: AppSpacing.sm),
         Container(
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(color: colors.outline, width: 1),
-          ),
+          decoration: AppSurfaces.card(context),
           child: Column(
             children: [
-              for (var i = 0; i < widget.ingredients.length; i++) ...[
-                if (i > 0)
-                  Divider(
-                    height: 1,
-                    color: colors.outline,
-                    indent: AppSpacing.lg,
-                    endIndent: AppSpacing.lg,
-                  ),
+              for (var i = 0; i < total; i++) ...[
+                if (i > 0) Divider(height: 1, color: colors.outline),
                 _IngredientRow(
                   ingredient: widget.ingredients[i],
                   checked: _checked.contains(i),
@@ -141,13 +134,12 @@ class _IngredientRow extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 56),
+            constraints: const BoxConstraints(minHeight: 60),
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,
               vertical: AppSpacing.md,
             ),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
                   width: 24,
@@ -172,20 +164,37 @@ class _IngredientRow extends StatelessWidget {
                 Expanded(
                   child: Text(
                     ingredient.name,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: colors.textPrimary,
+                    style: AppTextStyles.body.copyWith(
+                      color: checked
+                          ? colors.textSecondary
+                          : colors.textPrimary,
                       decoration: checked ? TextDecoration.lineThrough : null,
                     ),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Flexible(
-                  child: Text(
-                    ingredient.amount,
-                    textAlign: TextAlign.end,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: colors.textSecondary,
-                      fontWeight: FontWeight.w600,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
+                    ),
+                    decoration: AppSurfaces.sunken(
+                      context,
+                      radius: AppRadius.pill,
+                    ),
+                    child: Text(
+                      ingredient.amount,
+                      textAlign: TextAlign.end,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.label.copyWith(
+                        color: checked
+                            ? colors.textSecondary
+                            : colors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                        height: 1.2,
+                      ),
                     ),
                   ),
                 ),

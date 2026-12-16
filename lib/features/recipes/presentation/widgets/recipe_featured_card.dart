@@ -69,6 +69,7 @@ class RecipeFeaturedCard extends StatelessWidget {
                   recipeId: recipe.id,
                   groups: recipe.groups,
                   decodeWidth: decodeWidth,
+                  heroTag: RecipeImage.heroTagFor(recipe.id),
                 ),
               ),
               Padding(

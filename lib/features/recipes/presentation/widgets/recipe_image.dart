@@ -19,12 +19,16 @@ class RecipeImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.decodeWidth,
     this.borderRadius = BorderRadius.zero,
+    this.heroTag,
   });
 
   static const String directory = 'assets/recipes/images';
 
   /// Path aset untuk [recipeId] - satu sumber kebenaran konvensi nama.
   static String assetFor(String recipeId) => '$directory/$recipeId.jpg';
+
+  /// Tag `Hero` bersama untuk katalog → detail (satu foto per resep).
+  static Object heroTagFor(String recipeId) => 'recipe-photo-$recipeId';
 
   final String recipeId;
   final List<String> groups;
@@ -36,10 +40,15 @@ class RecipeImage extends StatelessWidget {
 
   final BorderRadius borderRadius;
 
+  /// Tag `Hero` opsional saat foto menjadi transisi ke detail resep.
+  /// Satu tag hanya boleh muncul sekali per layar (kartu unggulan tidak
+  /// digandakan di daftar), sehingga aman dipakai katalog → detail.
+  final Object? heroTag;
+
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
-    return ClipRRect(
+    final image = ClipRRect(
       borderRadius: borderRadius,
       child: Image.asset(
         assetFor(recipeId),
@@ -59,6 +68,8 @@ class RecipeImage extends StatelessWidget {
             _RecipeImageFallback(groups: groups),
       ),
     );
+    if (heroTag == null) return image;
+    return Hero(tag: heroTag!, child: image);
   }
 }
 
