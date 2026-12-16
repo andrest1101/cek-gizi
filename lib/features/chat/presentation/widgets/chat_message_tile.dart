@@ -50,6 +50,9 @@ class ChatMessageTile extends StatelessWidget {
           Semantics(
             container: true,
             label: AppStrings.tanyaUserMessageSemantics,
+            // Long-press adalah satu-satunya jalan ke menu salin; pembaca
+            // layar harus mendapat aksi yang sama.
+            onLongPress: () => _showActions(context),
             child: GestureDetector(
               onLongPress: () => _showActions(context),
               child: ConstrainedBox(
@@ -92,6 +95,7 @@ class ChatMessageTile extends StatelessWidget {
         Semantics(
           container: true,
           label: AppStrings.tanyaAnswerSemantics(),
+          onLongPress: () => _showActions(context),
           child: GestureDetector(
             onLongPress: () => _showActions(context),
             child: Container(
