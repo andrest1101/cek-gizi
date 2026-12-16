@@ -28,6 +28,8 @@ abstract final class AppStrings {
 
   // â”€â”€ Onboarding â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   static const onboardingSkip = 'Lewati';
+  static const onboardingError =
+      'Gagal menyimpan pilihanmu. Coba lagi.';
   static const onboardingNext = 'Selanjutnya';
   static const onboardingStart = 'Mulai';
   static const onboardingTitle1 = 'Foto piring, lihat isinya';
@@ -183,6 +185,9 @@ abstract final class AppStrings {
       'Tindakan ini tidak bisa dibatalkan.';
   static const childDeleteConfirm = 'Hapus';
   static const childDeleteCancel = 'Batal';
+  static const childDeleteError =
+      'Gagal menghapus data anak. Periksa koneksi lalu coba lagi.';
+  static const childDeleted = 'Data anak dihapus.';
   static const childListTitle = 'Anak saya';
   static const childMaxReached = 'Maksimal 5 anak per akun.';
   static const childEmptyTitle = 'Belum ada anak terdaftar';
@@ -263,6 +268,9 @@ abstract final class AppStrings {
   static const growthOptionsTooltip = 'Opsi pengukuran';
   static const growthDeleteTitle = 'Hapus pengukuran?';
   static const growthDeleteBody = 'Pengukuran ini akan dihapus permanen.';
+  static const growthDeleteError =
+      'Gagal menghapus pengukuran. Periksa koneksi lalu coba lagi.';
+  static const growthDeleted = 'Pengukuran dihapus.';
   static const growthViewChart = 'Lihat di grafik';
   static const growthMeasureWeight = 'Berat (kg)';
   static const growthMeasureHeightLength = 'Panjang/tinggi (cm)';
@@ -667,6 +675,24 @@ abstract final class AppStrings {
       'Gagal menyimpan catatan. Periksa koneksi internet kamu, lalu coba lagi.';
   static const manualFoodEmptyName = 'Tulis nama makanannya dulu.';
   static const manualFoodEmptyGroups = 'Pilih minimal satu kelompok.';
+  static const manualFoodSearchLabel = 'Cari dari daftar pangan';
+  static const manualFoodSearchHint = 'Mis. tempe, nasi, bayam';
+  static const manualFoodSearchLoading = 'Memuat daftar pangan…';
+  static const manualFoodSearchError = 'Daftar pangan tidak bisa dimuat.';
+  static const manualFoodSearchEmpty =
+      'Tidak ditemukan. Tulis nama sendiri di bawah lalu pilih kelompoknya.';
+  static const manualFoodSearchClear = 'Hapus pencarian';
+  static const manualFoodNoGroupsHint =
+      'Kelompok pangan belum ditentukan untuk item ini. Pilih manual.';
+  static const manualFoodNoGroupsShort = 'Kelompok belum ditentukan';
+  static const manualFoodCatalogUnreviewed =
+      'Daftar pangan belum ditinjau ahli gizi.';
+  static String manualFoodFromCatalog(String name) =>
+      'Terisi dari daftar: $name. Kamu bisa mengubahnya.';
+  static String manualFoodSuggestionSemantics(String name, String groups) =>
+      groups.isEmpty
+      ? '$name. Kelompok belum ditentukan.'
+      : '$name. Kelompok: $groups.';
 
   // â”€â”€ Scan makanan (PRD Â§6.4) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   static const photoScanFab = 'Foto makanan';
@@ -733,6 +759,8 @@ abstract final class AppStrings {
   static const scanManualButton = 'Catat manual';
   static const scanRetry = 'Coba lagi';
   static const scanPhotoAgain = 'Foto lagi';
+  static const scanNoChild =
+      'Tambahkan profil anak dulu sebelum mencatat makanan.';
   static const scanGroupLabel = 'Kelompok';
   static const scanMealTypeLabel = 'Jenis makan';
   static const portionLabel = 'Porsi';
@@ -956,6 +984,11 @@ abstract final class AppStrings {
       'Catat berat dan tinggi untuk melihat status gizi.';
   static const accountAddMeasurement = 'Tambah';
   static const accountMeasurementLoading = 'Memuat ukuran…';
+  static const piringReviewStatusError =
+      'Status tinjauan aturan belum bisa dimuat. Buka lagi nanti.';
+  static const accountMeasurementError = 'Ukuran terakhir gagal dimuat';
+  static const accountMeasurementErrorBody =
+      'Data anak lainnya tetap aman. Muat ulang untuk mencoba lagi.';
   static const accountMeasurementToday = 'Hari ini';
   static const accountMeasurementYesterday = 'Kemarin';
   static String accountMeasurementDaysAgo(int days) => '$days hari lalu';

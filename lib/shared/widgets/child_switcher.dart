@@ -32,6 +32,7 @@ class ChildSwitcherCard extends ConsumerWidget {
       container: true,
       button: true,
       label: '${child.nickname}, $age. Ketuk untuk ganti anak',
+      onTap: () => showChildSwitcherSheet(context),
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
@@ -113,6 +114,7 @@ class ChildSwitcherButton extends ConsumerWidget {
       container: true,
       button: true,
       label: '${AppStrings.childSwitcherTooltip}: ${child.nickname}',
+      onTap: () => showChildSwitcherSheet(context),
       excludeSemantics: true,
       child: Tooltip(
         message: AppStrings.childSwitcherTooltip,
@@ -255,6 +257,10 @@ class _ChildSheetRow extends ConsumerWidget {
       button: true,
       selected: isSelected,
       label: '${child.nickname}, $age',
+      onTap: () {
+        ref.read(selectedChildIdProvider.notifier).select(child.id);
+        Navigator.of(context).pop();
+      },
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,

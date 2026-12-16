@@ -95,6 +95,67 @@ class BotanicalBackdrop extends StatelessWidget {
   }
 }
 
+/// Latar dekoratif tipis untuk tab selain Beranda (Makan, Resep, Tumbuh,
+/// Akun) agar tiap layar tidak terasa kosong tanpa mengganggu keterbacaan.
+///
+/// Hanya dua bidang warna datar + satu rumpun daun dengan alpha sangat
+/// rendah (≤ 0,10). Tidak ada gradien, bayangan, atau interaksi; seluruh
+/// ornamen dikecualikan dari semantik.
+class PageBackdrop extends StatelessWidget {
+  const PageBackdrop({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.colorsOf(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final soft = colors.primary.withValues(alpha: isDark ? 0.08 : 0.05);
+    final warm = colors.accent.withValues(alpha: isDark ? 0.07 : 0.05);
+    final leaf = colors.primary.withValues(alpha: isDark ? 0.10 : 0.07);
+    return Stack(
+      children: [
+        Positioned(
+          top: -96,
+          right: -84,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: soft, shape: BoxShape.circle),
+                child: const SizedBox.square(dimension: 240),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: -70,
+          left: -64,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: warm, shape: BoxShape.circle),
+                child: const SizedBox.square(dimension: 180),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: 24,
+          right: -16,
+          width: 132,
+          height: 150,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: CustomPaint(painter: _BotanicalPainter(color: leaf)),
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
 class _BotanicalPainter extends CustomPainter {
   const _BotanicalPainter({required this.color, this.flipped = false});
 

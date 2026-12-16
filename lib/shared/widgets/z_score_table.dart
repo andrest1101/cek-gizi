@@ -77,6 +77,8 @@ class _Row extends StatelessWidget {
       label:
           '${row.label}. $category. '
           '${AppStrings.statusDetailZScore}: ${GrowthStatusCopy.formatZ(row.z)}',
+      // Label sudah memuat seluruh isi baris; jangan dibacakan dua kali.
+      excludeSemantics: true,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
