@@ -67,11 +67,11 @@ class _IngredientChecklistState extends State<IngredientChecklist> {
                 ],
               ),
               SizedBox(
-                height: 40,
+                height: 48,
                 child: TextButton(
                   onPressed: () => setState(_checked.clear),
                   style: TextButton.styleFrom(
-                    minimumSize: const Size(0, 40),
+                    minimumSize: const Size(0, 48),
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.sm,
                     ),
@@ -134,6 +134,7 @@ class _IngredientRow extends StatelessWidget {
         ingredient.name,
         ingredient.amount,
       ),
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: AppSurfaces.cardColor(context),

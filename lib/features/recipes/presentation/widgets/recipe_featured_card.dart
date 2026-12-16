@@ -49,6 +49,7 @@ class RecipeFeaturedCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: semanticsLabel,
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: AppSurfaces.cardColor(context),

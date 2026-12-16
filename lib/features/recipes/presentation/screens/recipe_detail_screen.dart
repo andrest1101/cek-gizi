@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cekgizi/core/constants/app_strings.dart';
+import 'package:cekgizi/core/theme/app_layout.dart';
 import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_surfaces.dart';
@@ -17,6 +18,7 @@ import 'package:cekgizi/features/recipes/presentation/widgets/recipe_image.dart'
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_log_sheet.dart';
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_meta.dart';
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_notices.dart';
+import 'package:cekgizi/shared/widgets/content_frame.dart';
 import 'package:cekgizi/shared/widgets/empty_state.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
@@ -69,9 +71,10 @@ class _DetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
-    return CustomScrollView(
-      key: const Key('recipe-detail-list'),
-      slivers: [
+    return ContentFrame(
+      child: CustomScrollView(
+        key: const Key('recipe-detail-list'),
+        slivers: [
         SliverToBoxAdapter(child: _PhotoHero(recipe: recipe)),
         // Foto + kartu judul saling menumpuk 20dp; beri ruang sebelum isi.
         const SliverToBoxAdapter(
@@ -179,6 +182,7 @@ class _DetailBody extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }
@@ -196,15 +200,25 @@ class _PhotoHero extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          AspectRatio(
-            aspectRatio: 1,
-            child: RecipeImage(
-              recipeId: recipe.id,
-              groups: recipe.groups,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(AppRadius.card),
-              ),
-            ),
+          // Tinggi foto dibatasi agar landscape/tablet tidak menampilkan
+          // foto hampir satu layar penuh.
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final side = constraints.maxWidth < 320
+                  ? constraints.maxWidth
+                  : 320.0;
+              return SizedBox(
+                height: side,
+                width: double.infinity,
+                child: RecipeImage(
+                  recipeId: recipe.id,
+                  groups: recipe.groups,
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(AppRadius.card),
+                  ),
+                ),
+              );
+            },
           ),
           Positioned(
             left: AppSpacing.sm,
@@ -406,11 +420,13 @@ class _LogBar extends StatelessWidget {
             AppSpacing.screenPadding,
             AppSpacing.md,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!canLog) ...[
+          child: ContentFrame(
+            maxWidth: AppLayout.formMaxWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!canLog) ...[
                 Text(
                   AppStrings.recipesLogNoChild,
                   style: AppTextStyles.label.copyWith(
@@ -433,6 +449,7 @@ class _LogBar extends StatelessWidget {
                 label: const Text(AppStrings.recipesLogCta),
               ),
             ],
+            ),
           ),
         ),
       ),
