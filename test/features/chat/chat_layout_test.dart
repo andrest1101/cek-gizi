@@ -71,7 +71,7 @@ void main() {
   }
 
   Future<void> openTanya(WidgetTester tester) async {
-    await tester.tap(find.text(AppStrings.tanyaBubbleLabel));
+    await tester.tap(find.byTooltip(AppStrings.tanyaBubbleSemantics));
     await tester.pumpAndSettle();
   }
 

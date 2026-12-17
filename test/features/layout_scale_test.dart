@@ -118,13 +118,13 @@ void main() {
       );
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.text(AppStrings.tanyaBubbleLabel));
+      await tester.tap(find.byTooltip(AppStrings.tanyaBubbleSemantics));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
       await tester.enterText(find.byType(TextField), 'Ide MPASI hari ini?');
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.send_rounded));
+      await tester.tap(find.byTooltip(AppStrings.tanyaSendSemantics));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('Contoh jawaban dari Tanya Gizi.'), findsOneWidget);

@@ -116,14 +116,14 @@ void main() {
   ) async {
     await _pumpApp(tester);
 
-    await tester.tap(find.text(AppStrings.tanyaBubbleLabel));
+    await tester.tap(find.byTooltip(AppStrings.tanyaBubbleSemantics));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.tanyaTitle), findsOneWidget);
+    expect(find.text(AppStrings.tanyaHeaderSubtitle), findsOneWidget);
 
     // Tombol tutup mengembalikan ke shell (bilah navigasi terlihat lagi).
     await tester.tap(find.byTooltip(AppStrings.tanyaClose));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.tanyaTitle), findsNothing);
+    expect(find.text(AppStrings.tanyaHeaderSubtitle), findsNothing);
     expect(find.byType(AppNavBar), findsOneWidget);
     expect(find.text(AppStrings.piringTitle.toUpperCase()), findsOneWidget);
   });
