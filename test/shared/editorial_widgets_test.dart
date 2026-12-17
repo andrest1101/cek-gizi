@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cekgizi/core/theme/app_theme.dart';
@@ -67,11 +68,56 @@ void main() {
     );
     expect(find.text('ASI'), findsOneWidget);
     expect(find.text('Makanan pokok'), findsOneWidget);
-    expect(find.text('Belum tercatat'), findsWidgets);
-    expect(find.text('Tercatat'), findsWidgets);
-    expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(2));
-    expect(find.byIcon(Icons.circle_outlined), findsNWidgets(6));
+    // Teks status hanya muncul sekali di kunci legenda, bukan di tiap ubin.
+    expect(find.text('Belum tercatat'), findsOneWidget);
+    expect(find.text('Tercatat'), findsOneWidget);
+    // 2 ubin tercatat + 1 ikon kunci; 6 ubin belum + 1 ikon kunci.
+    expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(3));
+    expect(find.byIcon(Icons.circle_outlined), findsNWidgets(7));
     expect(find.byType(FoodGroupLogo), findsNWidgets(8));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('GroupLegend tetap ringkas di 360dp @1,3', (tester) async {
+    // Muat font aplikasi agar pengukuran tinggi memakai metrik nyata,
+    // bukan font uji Ahem yang lebih lebar.
+    final loader = FontLoader('PlusJakartaSans')
+      ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans-Regular.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans-Medium.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans-SemiBold.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans-Bold.ttf'));
+    await loader.load();
+
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await pump(
+      tester,
+      const Padding(
+        padding: EdgeInsets.all(40),
+        child: GroupLegend(
+          codes: [
+            'breast_milk',
+            'grains_tubers',
+            'legumes_nuts',
+            'dairy',
+            'flesh',
+            'eggs',
+            'vit_a_fruit_veg',
+            'other_fruit_veg',
+          ],
+          met: {'breast_milk', 'eggs'},
+          columns: 2,
+        ),
+      ),
+    );
+
+    final size = tester.getSize(find.byType(GroupLegend));
+    // Sebelumnya (status teks di tiap ubin) legenda memakan ±440dp.
+    expect(size.height, lessThan(300));
     expect(tester.takeException(), isNull);
   });
 

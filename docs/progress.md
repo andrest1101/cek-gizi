@@ -2629,3 +2629,31 @@ gagal simpan, dan foto profil yang gagal tanpa pesan.
   `Colors.transparent`; tidak ada kunci Gemini literal.
 - Tanpa dependency baru; domain/data/migrasi tidak disentuh.
 - Commit belum dijalankan (manual oleh pemilik).
+## v4.8 - Legenda Piring Hari Ini lebih ringkas (2026-12-17)
+
+### Perubahan
+- `GroupLegend` dirombak menjadi legenda kompak: satu baris kunci status
+  (`ceklis Tercatat` / `lingkaran Belum tercatat`) di atas grid, lalu tiap
+  kelompok hanya menampilkan logo + nama + ikon status di ubin.
+- Pembedaan status tidak bergantung warna saja: ubin tercatat berlatar lebih
+  terang (hero) atau `primaryContainer` berborder `primary` (non-hero), nama
+  tebal; ubin belum tercatat lebih redup dengan ikon lingkaran. `Semantics`
+  per ubin tetap menyebut status lengkap.
+- Ukuran ubin dipadatkan (logo 20, ikon 16, padding 6, font 12) sehingga
+  tinggi legenda di 360dp @1,3 sekitar 251dp dengan font Plus Jakarta Sans,
+  bukan ±440dp seperti versi teks status per ubin.
+- Berlaku otomatis di hero Beranda dan `MakanTodayView`.
+- Tes `editorial_widgets_test.dart`: ekspektasi status ikon/teks kunci
+  diperbarui + tes baru tinggi legenda < 300dp dengan font aplikasi dimuat.
+- `docs/ui-guidelines.md`: deskripsi legenda Beranda dan Makan disesuaikan.
+
+### Verifikasi (2026-12-17)
+- `flutter analyze` -> No issues found!
+- `flutter test` -> 533/533 passed.
+- `flutter build apk --debug` -> OK (app-debug.apk 243.861.240 byte).
+- `flutter build apk --release` -> OK (app-release.apk 70.758.290 byte, 67,5 MB).
+- DoD 10.1: gradien 0; `Colors.*` di features/shared hanya
+  `Colors.transparent`; tidak ada kunci Gemini literal. `git diff --check` bersih
+  (hanya peringatan LF/CRLF).
+- Tanpa dependency baru; domain/data/migrasi tidak disentuh.
+- Commit belum dijalankan (manual oleh pemilik).

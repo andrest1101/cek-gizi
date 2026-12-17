@@ -202,17 +202,20 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   identitas dan membuat nama anak terlihat tertutup/pudar. Karena itu
   `_accentTop = 0` dan tidak ada `_AccentDot`. Tidak ada strip atau tips
   cadangan di Beranda; pengelolaan data tetap di Akun. Hero memakai ring dua
-  tone, legenda 8 kelompok pangan (dua kolom) dengan tiap kelompok berikon
-  ceklis + teks `Tercatat`/`Belum tercatat`, status protein hewani sebagai
-  `StatusStrip`, dan CTA ≥52dp. Strip 7 hari → kartu pertumbuhan beserta tautan
+  tone, legenda 8 kelompok pangan (dua kolom) versi ringkas: satu kunci
+  ikon + teks `Tercatat`/`Belum tercatat`, tiap ubin hanya logo + nama + ikon
+  status (ubin tercatat berlatar lebih terang, nama tebal; belum tercatat
+  redup berikon lingkaran), sehingga kartu tidak memanjang ke bawah; status
+  protein hewani sebagai `StatusStrip`, dan CTA ≥52dp. Strip 7 hari → kartu pertumbuhan beserta tautan
   “Lihat perkembangan” → tips. Dekorasi tidak interaktif dan dikecualikan
   dari semantik.
 - **Makan** (v4.1): header editorial + segmen Hari ini/Riwayat tetap ikut
   menggulir; **tanpa** pil identitas anak (ganti anak hanya di Beranda, lihat
   §8a). Panel ringkasan menampilkan ring
-  ringkas, legenda 8/7 kelompok (tiap ubin: logo kelompok, nama, ikon ceklis
-  atau lingkaran kosong + teks status; jarak lega dan tidak terpotong di
-  360dp @1,3) dan status protein dengan ikon + teks.
+  ringkas, legenda 8/7 kelompok versi kompak (satu kunci status di atas grid;
+  tiap ubin: logo, nama, ikon ceklis/lingkaran dengan permukaan berbeda, tanpa
+  mengulang teks status; aman di 360dp @1,3) dan status protein dengan ikon +
+  teks.
   `CapturePanel` mempertahankan privasi dan alur, tetapi CTA “Foto makanan”
   menjadi dominan dengan jalur manual sekunder. Sheet **Catat manual** punya
   kolom pencarian daftar pangan lokal (`foods_id.json`): memilih hasil mengisi
