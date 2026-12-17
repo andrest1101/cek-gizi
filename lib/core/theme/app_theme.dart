@@ -20,6 +20,10 @@ abstract final class AppTheme {
   static AppColors colorsOf(BuildContext context) =>
       Theme.of(context).extension<AppColors>()!;
 
+  /// Token warna untuk [brightness] tertentu (mis. cuplikan tema di Akun).
+  static AppColors paletteOf(Brightness brightness) =>
+      brightness == Brightness.dark ? AppColors.dark : AppColors.light;
+
   static ThemeData _build(Brightness brightness, AppColors colors) {
     final scheme =
         ColorScheme.fromSeed(

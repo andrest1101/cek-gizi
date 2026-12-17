@@ -51,12 +51,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> openAppearance(WidgetTester tester) async {
-    await tester.tap(find.text(AppStrings.navAccount));
-    await tester.pumpAndSettle();
+  Future<void> revealOption(WidgetTester tester, String key) async {
     await tester.scrollUntilVisible(
-      find.byType(SegmentedButton<ThemeMode>),
-      260,
+      find.byKey(Key(key)),
+      120,
       scrollable: find
           .descendant(
             of: find.byKey(const Key('account-list')),
@@ -66,6 +64,12 @@ void main() {
       maxScrolls: 40,
     );
     await tester.pumpAndSettle();
+  }
+
+  Future<void> openAppearance(WidgetTester tester) async {
+    await tester.tap(find.text(AppStrings.navAccount));
+    await tester.pumpAndSettle();
+    await revealOption(tester, 'theme-option-light');
   }
 
   ThemeMode currentTheme(WidgetTester tester) =>
@@ -96,7 +100,11 @@ void main() {
     await openAppearance(tester);
 
     expect(find.text(AppStrings.accountThemeLight), findsOneWidget);
-    await tester.tap(find.text(AppStrings.accountThemeDark));
+    expect(find.text(AppStrings.accountThemeLightDesc), findsOneWidget);
+    expect(find.text(AppStrings.accountThemeDarkDesc), findsOneWidget);
+    expect(find.text(AppStrings.accountThemeSystemDesc), findsOneWidget);
+    await revealOption(tester, 'theme-option-dark');
+    await tester.tap(find.byKey(const Key('theme-option-dark')));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
@@ -116,11 +124,13 @@ void main() {
     expect(currentTheme(tester), ThemeMode.dark);
     await openAppearance(tester);
 
-    await tester.tap(find.text(AppStrings.accountThemeSystem));
+    await revealOption(tester, 'theme-option-system');
+    await tester.tap(find.byKey(const Key('theme-option-system')));
     await tester.pumpAndSettle();
     expect(currentTheme(tester), ThemeMode.system);
 
-    await tester.tap(find.text(AppStrings.accountThemeLight));
+    await revealOption(tester, 'theme-option-light');
+    await tester.tap(find.byKey(const Key('theme-option-light')));
     await tester.pumpAndSettle();
     expect(currentTheme(tester), ThemeMode.light);
     expect((await LocalPrefs.load()).themeMode, LocalPrefs.themeModeLight);
@@ -161,7 +171,10 @@ void main() {
       await openAppearance(tester);
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(SegmentedButton<ThemeMode>), findsOneWidget);
+      expect(find.byKey(const Key('theme-option-light')), findsOneWidget);
+      expect(find.byKey(const Key('theme-option-dark')), findsOneWidget);
+      expect(find.byKey(const Key('theme-option-system')), findsOneWidget);
+      expect(find.byType(SegmentedButton<ThemeMode>), findsNothing);
       expect(find.text(AppStrings.accountThemeLight), findsOneWidget);
       expect(find.text(AppStrings.accountThemeSystem), findsOneWidget);
     });

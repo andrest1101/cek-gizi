@@ -190,7 +190,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.accountSettingsTitle), findsOneWidget);
-    expect(find.byType(SegmentedButton<ThemeMode>), findsOneWidget);
+    expect(find.byKey(const Key('theme-option-system')), findsOneWidget);
+    expect(find.byType(SegmentedButton<ThemeMode>), findsNothing);
   });
 
   testWidgets('Resep: header editorial + kartu unggulan, tanpa pil anak', (
