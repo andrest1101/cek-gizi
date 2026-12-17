@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cekgizi/core/theme/app_theme.dart';
@@ -70,6 +69,8 @@ void main() {
     expect(find.text('Makanan pokok'), findsOneWidget);
     expect(find.text('Belum tercatat'), findsWidgets);
     expect(find.text('Tercatat'), findsWidgets);
+    expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(2));
+    expect(find.byIcon(Icons.circle_outlined), findsNWidgets(6));
     expect(find.byType(FoodGroupLogo), findsNWidgets(8));
     expect(tester.takeException(), isNull);
   });
@@ -87,25 +88,31 @@ void main() {
     expect(find.text('Belum ada protein hewani hari ini.'), findsOneWidget);
   });
 
-  testWidgets('HeroPortrait loads the bundled cutout photo', (tester) async {
-    final child = ChildProfile(
-      id: 'child-1',
-      nickname: 'Nara',
-      birthDate: DateTime(2025, 1, 1),
-      sex: Sex.female,
-      avatarKey: 'sprout',
-    );
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
+  testWidgets('HeroPortrait memilih aset statis sesuai jenis kelamin', (
+    tester,
+  ) async {
+    Future<String?> assetOf(Sex sex) async {
+      final child = ChildProfile(
+        id: 'child-1',
+        nickname: 'Nara',
+        birthDate: DateTime(2025, 1, 1),
+        sex: sex,
+        avatarKey: 'sprout',
+      );
+      await tester.pumpWidget(
+        MaterialApp(
           theme: AppTheme.light(),
           home: Scaffold(body: HeroPortrait(child: child)),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(HeroPortrait), findsOneWidget);
-    expect(find.byType(Image), findsOneWidget);
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(HeroPortrait), findsOneWidget);
+      final image = tester.widget<Image>(find.byType(Image));
+      return (image.image as AssetImage).assetName;
+    }
+
+    expect(await assetOf(Sex.female), HeroPortrait.girlAsset);
+    expect(await assetOf(Sex.male), HeroPortrait.boyAsset);
     expect(tester.takeException(), isNull);
   });
 }

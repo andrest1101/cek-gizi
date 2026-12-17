@@ -7,6 +7,7 @@ import 'package:cekgizi/app.dart';
 import 'package:cekgizi/core/storage/local_prefs.dart';
 import 'package:cekgizi/features/chat/presentation/providers/chat_providers.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
+import 'package:cekgizi/features/growth/domain/entities/sex.dart';
 import 'package:cekgizi/features/growth/presentation/providers/growth_providers.dart';
 import 'package:cekgizi/features/meals/presentation/providers/meals_providers.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/piring_hero_card.dart';
@@ -23,7 +24,11 @@ void main() {
 
   const screenWidth = 360.0;
 
-  Future<void> pumpHome(WidgetTester tester, Brightness brightness) async {
+  Future<void> pumpHome(
+    WidgetTester tester,
+    Brightness brightness, {
+    Sex sex = Sex.male,
+  }) async {
     tester.view.physicalSize = const Size(screenWidth, 800);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
@@ -38,7 +43,7 @@ void main() {
       'auth_gate_dismissed': true,
     });
     final prefs = await LocalPrefs.load();
-    final child = fakeChild(nickname: 'Veronika Al Fitri');
+    final child = fakeChild(nickname: 'Veronika Al Fitri', sex: sex);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -68,15 +73,28 @@ void main() {
   }
 
   for (final brightness in [Brightness.light, Brightness.dark]) {
-    testWidgets(
-      'Hero Beranda: portrait naik, menempel tepi kanan, kartu di depan '
-      '(${brightness.name})',
-      (tester) async {
-        await pumpHome(tester, brightness);
-        expect(tester.takeException(), isNull);
+    for (final sex in Sex.values) {
+      testWidgets(
+        'Hero Beranda: portrait naik, menempel tepi kanan, kartu di depan '
+        '(${brightness.name}, ${sex.name})',
+        (tester) async {
+          await pumpHome(tester, brightness, sex: sex);
+          expect(tester.takeException(), isNull);
 
         final portrait = tester.getRect(
           find.byKey(const Key('home-hero-portrait')),
+        );
+
+        // Hero memakai aset statis gender, bukan foto unggahan pengguna.
+        final heroImage = tester.widget<Image>(
+          find.descendant(
+            of: find.byKey(const Key('home-hero-portrait')),
+            matching: find.byType(Image),
+          ),
+        );
+        expect(
+          (heroImage.image as AssetImage).assetName,
+          HeroPortrait.assetFor(sex),
         );
         final pill = tester.getRect(
           find.byKey(const Key('child-identity-pill')),
@@ -134,7 +152,8 @@ void main() {
           ),
           findsNothing,
         );
-      },
-    );
+        },
+      );
+    }
   }
 }

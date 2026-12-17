@@ -1,48 +1,45 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
-import 'package:cekgizi/features/children/presentation/providers/child_photo_providers.dart';
+import 'package:cekgizi/features/growth/domain/entities/sex.dart';
 
-/// Foto bayi cutout lokal sebagai aksen hero; profil foto lokal tetap privat.
-class HeroPortrait extends ConsumerWidget {
+/// Foto anak cutout statis sebagai aksen hero Beranda.
+///
+/// Aset dipilih dari jenis kelamin anak (bukan foto unggahan pengguna) agar
+/// komposisi hero selalu konsisten. Foto profil lokal tetap dipakai di pill
+/// identitas, daftar anak, dan Akun.
+class HeroPortrait extends StatelessWidget {
   const HeroPortrait({super.key, required this.child});
 
   final ChildProfile child;
 
+  static const String boyAsset = 'assets/images/foto_anak_laki_laki.png';
+  static const String girlAsset = 'assets/images/foto_anak_perempuan.png';
+
+  static String assetFor(Sex sex) => switch (sex) {
+    Sex.male => boyAsset,
+    Sex.female => girlAsset,
+  };
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final path = ref.watch(childPhotoPathProvider(child.id)).value;
+  Widget build(BuildContext context) {
+    final isFemale = child.sex == Sex.female;
     // Dekoratif murni: jangan dibacakan pembaca layar.
     return ExcludeSemantics(
-      child: Container(
+      child: SizedBox(
         width: 224,
         height: 236,
-        decoration: const BoxDecoration(),
-        child: path == null
-            ? Image.asset(
-                'assets/images/hero_child.webp',
-                fit: BoxFit.contain,
-                alignment: Alignment.bottomCenter,
-                excludeFromSemantics: true,
-                errorBuilder: (context, error, stackTrace) => const SizedBox(),
-              )
-            : Image.file(
-                File(path),
-                fit: BoxFit.contain,
-                alignment: Alignment.bottomCenter,
-                errorBuilder: (context, error, stackTrace) => Image.asset(
-                  'assets/images/hero_child.webp',
-                  fit: BoxFit.contain,
-                  alignment: Alignment.bottomCenter,
-                  excludeFromSemantics: true,
-                  errorBuilder: (context, assetError, assetStack) =>
-                      const SizedBox(),
-                ),
-              ),
+        child: Image.asset(
+          assetFor(child.sex),
+          fit: BoxFit.contain,
+          // Margin transparan kedua PNG berbeda: PNG perempuan menempel di
+          // tepi bawah, PNG laki-laki punya margin bawah. Alignment ini
+          // menyamakan tinggi kepala dan garis bawah tubuh keduanya.
+          alignment: isFemale ? Alignment.topCenter : Alignment.bottomCenter,
+          excludeFromSemantics: true,
+          errorBuilder: (context, error, stackTrace) => const SizedBox(),
+        ),
       ),
     );
   }

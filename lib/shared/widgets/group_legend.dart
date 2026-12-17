@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
 import 'package:cekgizi/core/constants/app_strings.dart';
+import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
+import 'package:cekgizi/core/theme/app_surfaces.dart';
 import 'package:cekgizi/core/theme/app_text_styles.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/food_group_logo.dart';
 
-/// Legenda kelompok pangan dengan status tekstual; warna bukan sinyal tunggal.
+/// Legenda kelompok pangan dengan status ikon + teks; warna bukan sinyal
+/// tunggal. Setiap kelompok tampil sebagai ubin agar status "Tercatat" /
+/// "Belum tercatat" mudah dipindai dan tidak terpotong di 360dp @1,3.
 class GroupLegend extends StatelessWidget {
   const GroupLegend({
     super.key,
@@ -23,7 +27,6 @@ class GroupLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppTheme.colorsOf(context);
     final safeColumns = columns.clamp(1, 2);
     final items = [
       for (final code in codes)
@@ -32,17 +35,17 @@ class GroupLegend extends StatelessWidget {
     return Semantics(
       container: true,
       label: AppStrings.piringLegendSemantics,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (safeColumns == 1)
-            for (final item in items)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: item,
-              )
-          else
-            LayoutBuilder(
+      child: safeColumns == 1
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < items.length; i++) ...[
+                  if (i > 0) const SizedBox(height: AppSpacing.sm),
+                  items[i],
+                ],
+              ],
+            )
+          : LayoutBuilder(
               builder: (context, constraints) {
                 final width = (constraints.maxWidth - AppSpacing.sm) / 2;
                 return Wrap(
@@ -55,59 +58,8 @@ class GroupLegend extends StatelessWidget {
                 );
               },
             ),
-          Wrap(
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _LegendKey(
-                icon: Icons.check_circle_rounded,
-                label: AppStrings.piringLegendMet,
-                color: onHero
-                    ? colors.onHeroSurfaceMuted
-                    : colors.textSecondary,
-                iconColor: colors.accent,
-              ),
-              _LegendKey(
-                icon: Icons.circle_outlined,
-                label: AppStrings.piringLegendMissing,
-                color: onHero
-                    ? colors.onHeroSurfaceMuted
-                    : colors.textSecondary,
-                iconColor: onHero
-                    ? colors.onHeroSurfaceMuted
-                    : colors.textSecondary,
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
-}
-
-class _LegendKey extends StatelessWidget {
-  const _LegendKey({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.iconColor,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-  final Color iconColor;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, size: 14, color: iconColor),
-      const SizedBox(width: AppSpacing.xs),
-      Text(label, style: AppTextStyles.label.copyWith(color: color)),
-    ],
-  );
 }
 
 class _LegendItem extends StatelessWidget {
@@ -126,45 +78,83 @@ class _LegendItem extends StatelessWidget {
     final colors = AppTheme.colorsOf(context);
     final textColor = onHero ? colors.onHeroSurface : colors.textPrimary;
     final statusColor = onHero
-        ? colors.onHeroSurfaceMuted
-        : colors.textSecondary;
+        ? (logged ? colors.onHeroSurface : colors.onHeroSurfaceMuted)
+        : (logged ? colors.textPrimary : colors.textSecondary);
+    final iconColor = onHero
+        ? (logged ? colors.onHeroAccent : colors.onHeroSurfaceMuted)
+        : (logged ? colors.statusGood : colors.textSecondary);
+    final status = logged
+        ? AppStrings.piringLegendMet
+        : AppStrings.piringLegendMissing;
+
     return Semantics(
-      label:
-          '${AppStrings.groupLabel(code)}. '
-          '${logged ? AppStrings.piringLegendMet : AppStrings.piringLegendMissing}',
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FoodGroupLogo(code: code, size: 22),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppStrings.groupShortLabel(code),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.label.copyWith(
-                    color: textColor,
-                    fontWeight: FontWeight.w600,
-                  ),
+      label: '${AppStrings.groupLabel(code)}. $status',
+      excludeSemantics: true,
+      child: Container(
+        decoration: onHero
+            ? BoxDecoration(
+                color: colors.onHeroSurface.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(AppRadius.control),
+                border: Border.all(
+                  color: colors.onHeroSurface.withValues(alpha: 0.12),
                 ),
-                Text(
-                  logged
-                      ? AppStrings.piringLegendMet
-                      : AppStrings.piringLegendMissing,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.label.copyWith(
-                    color: statusColor,
-                    fontSize: 10,
+              )
+            : AppSurfaces.sunken(context, radius: AppRadius.control),
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FoodGroupLogo(code: code, size: 24),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppStrings.groupShortLabel(code),
+                    softWrap: true,
+                    style: AppTextStyles.label.copyWith(
+                      color: textColor,
+                      fontWeight: FontWeight.w600,
+                      height: 1.25,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.xs + 2),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Icon(
+                          logged
+                              ? Icons.check_circle_rounded
+                              : Icons.circle_outlined,
+                          size: 14,
+                          color: iconColor,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: Text(
+                          status,
+                          softWrap: true,
+                          style: AppTextStyles.label.copyWith(
+                            color: statusColor,
+                            fontSize: 11.5,
+                            fontWeight: logged
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            height: 1.25,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

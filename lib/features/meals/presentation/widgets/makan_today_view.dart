@@ -235,7 +235,7 @@ class _TodayPanel extends StatelessWidget {
             met: piring.countedGroups,
             columns: 2,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.lg),
           Divider(height: 1, thickness: 1, color: colors.outline),
           const SizedBox(height: AppSpacing.md),
           StatusStrip(

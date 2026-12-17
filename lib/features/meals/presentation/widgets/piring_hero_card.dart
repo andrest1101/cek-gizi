@@ -133,7 +133,13 @@ class _PiringContent extends ConsumerWidget {
                   onHero: true,
                   columns: 2,
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.md),
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: colors.onHeroSurface.withValues(alpha: 0.16),
+                ),
+                const SizedBox(height: AppSpacing.md),
                 StatusStrip(
                   icon: animalPresent
                       ? Icons.check_circle_rounded
