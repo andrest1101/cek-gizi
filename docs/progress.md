@@ -2591,3 +2591,41 @@ gagal simpan, dan foto profil yang gagal tanpa pesan.
 - `flutter build apk --debug` -> OK (app-debug.apk 243.844.403 byte).
 - `flutter build apk --release` -> OK (app-release.apk 68.177.084 byte, 65,0 MB).
 - Commit belum dijalankan (manual oleh pemilik).
+## v4.7 - Peningkatan UI/UX Beranda, Piring, Tema, Tumbuh, Akun (2026-12-17)
+
+### Perubahan
+- Beranda: `HeroPortrait` kini memakai aset statis sesuai jenis kelamin
+  (`foto_anak_laki_laki.png` / `foto_anak_perempuan.png`, PNG asli) dan lepas
+  dari foto profil anak; foto profil lokal tetap di pill identitas, daftar
+  anak, dan Akun. `hero_child.webp` tidak lagi dibundel di pubspec.
+- Piring Hari Ini: `GroupLegend` dirombak menjadi ubin berikon ceklis /
+  lingkaran kosong + teks `Tercatat`/`Belum tercatat` (tanpa maxLines 1,
+  font 11,5, jarak lega), dipakai di hero Beranda dan Makan; pemisah ditambah
+  sebelum `StatusStrip`.
+- Tema gelap: token `AppColors.dark` dibuat lebih dalam dan pekat
+  (`primary #3FA87B`, `heroSurface #16402F`, `surface #151F19`,
+  `statusAlert #F08A80`, dst.) sambil tetap lolos matriks kontras WCAG AA;
+  pita grafik dan aksen hero disetel ulang. Bagian Tampilan di Akun kini tiga
+  kartu pilihan berpreview warna datar (Terang/Gelap/Sistem) dengan ikon,
+  deskripsi, ceklis, target >= 48dp, dan Semantics button/selected.
+- Tumbuh: `GrowthConclusion` (pure Dart) + `GrowthConclusionCard` setelah
+  banner - deterministik dari `GrowthStatusSummary`, `GrowthSummary`, status
+  HAZ/WAZ/WHZ, dan selisih berat (bukan AI, bukan diagnosis) dengan empat
+  keadaan: belum cukup data, tumbuh baik, perlu perhatian, perlu diperiksa.
+  Grafik mendapat legenda eksplisit (pita hijau/kuning, ambang -2/+2 SD,
+  median, titik anak) dan bacaan singkat indeks aktif; semantics baris
+  riwayat kini eksplisit buka/tutup detail pengukuran.
+- Tes: `growth_conclusion_test.dart` baru, perluasan
+  `growth_chart_interaction_test.dart`, update tes tema/Tampilan/hero/legenda.
+- Dokumentasi: `docs/ui-guidelines.md` diperbarui (tabel warna dark, pola
+  Beranda, Piring, Tumbuh, Akun, Tema).
+
+### Verifikasi (2026-12-17)
+- `flutter analyze` -> No issues found!
+- `flutter test` -> 532/532 passed.
+- `flutter build apk --debug` -> OK (app-debug.apk 243.862.222 byte).
+- `flutter build apk --release` -> OK (app-release.apk 70.758.294 byte, 67,5 MB).
+- DoD 10.1: gradien 0; `Colors.*` di features/shared hanya
+  `Colors.transparent`; tidak ada kunci Gemini literal.
+- Tanpa dependency baru; domain/data/migrasi tidak disentuh.
+- Commit belum dijalankan (manual oleh pemilik).
