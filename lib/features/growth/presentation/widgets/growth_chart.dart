@@ -81,28 +81,31 @@ class _ChartBodyState extends State<_ChartBody> {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final secondary = colors.textSecondary;
     final measurements = widget.measurements;
     final index = widget.index;
     final series = widget.series;
 
     final hasOuterUpper = series.outerUpper.isNotEmpty;
+    final watchBandAlpha = isDark ? 0.22 : 0.16;
+    final goodBandAlpha = isDark ? 0.24 : 0.18;
     final bandData = <BetweenBarsData>[
       BetweenBarsData(
         fromIndex: 0,
         toIndex: 1,
-        color: colors.statusWatch.withValues(alpha: 0.16),
+        color: colors.statusWatch.withValues(alpha: watchBandAlpha),
       ),
       BetweenBarsData(
         fromIndex: 1,
         toIndex: 2,
-        color: colors.statusGood.withValues(alpha: 0.18),
+        color: colors.statusGood.withValues(alpha: goodBandAlpha),
       ),
       if (hasOuterUpper)
         BetweenBarsData(
           fromIndex: 2,
           toIndex: 3,
-          color: colors.statusWatch.withValues(alpha: 0.16),
+          color: colors.statusWatch.withValues(alpha: watchBandAlpha),
         ),
     ];
 
@@ -214,7 +217,9 @@ class _ChartBodyState extends State<_ChartBody> {
                     show: true,
                     drawVerticalLine: false,
                     getDrawingHorizontalLine: (value) => FlLine(
-                      color: colors.outline.withValues(alpha: 0.7),
+                      color: isDark
+                          ? colors.textSecondary.withValues(alpha: 0.22)
+                          : colors.outline.withValues(alpha: 0.7),
                       strokeWidth: 1,
                     ),
                   ),

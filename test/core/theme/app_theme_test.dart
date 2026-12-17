@@ -37,12 +37,14 @@ void main() {
       expect(theme.brightness, Brightness.light);
     });
 
-    test('dark theme uses PRD tokens', () {
+    test('dark theme uses deep, readable tokens', () {
       final theme = AppTheme.dark();
       final colors = theme.extension<AppColors>()!;
       expect(colors.background, const Color(0xFF101713));
-      expect(colors.primary, const Color(0xFF7FD1A8));
-      expect(colors.statusAlert, const Color(0xFFFF8E80));
+      expect(colors.primary, const Color(0xFF3FA87B));
+      expect(colors.primaryContainer, const Color(0xFF0F2E22));
+      expect(colors.heroSurface, const Color(0xFF16402F));
+      expect(colors.statusAlert, const Color(0xFFF08A80));
       expect(theme.brightness, Brightness.dark);
     });
 

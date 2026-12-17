@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 
 import 'package:cekgizi/core/constants/app_strings.dart';
+import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
+import 'package:cekgizi/core/theme/app_surfaces.dart';
 import 'package:cekgizi/core/theme/app_text_styles.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/food_group_logo.dart';
 
-/// Legenda kelompok pangan dengan status tekstual; warna bukan sinyal tunggal.
+/// Legenda kelompok pangan yang ringkas: satu kunci status di atas grid dan
+/// tiap kelompok berupa ubin [logo + nama + ikon status].
+///
+/// Status tidak pernah warna saja: bentuk ikon (ceklis vs lingkaran kosong),
+/// ketebalan nama, dan permukaan ubin berbeda; teks kunci + `Semantics` per
+/// ubin menjelaskan artinya tanpa mengulang "Belum tercatat" delapan kali.
 class GroupLegend extends StatelessWidget {
   const GroupLegend({
     super.key,
@@ -23,7 +30,6 @@ class GroupLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppTheme.colorsOf(context);
     final safeColumns = columns.clamp(1, 2);
     final items = [
       for (final code in codes)
@@ -33,14 +39,21 @@ class GroupLegend extends StatelessWidget {
       container: true,
       label: AppStrings.piringLegendSemantics,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          _LegendKey(onHero: onHero),
+          const SizedBox(height: AppSpacing.sm),
           if (safeColumns == 1)
-            for (final item in items)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: item,
-              )
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < items.length; i++) ...[
+                  if (i > 0) const SizedBox(height: AppSpacing.sm),
+                  items[i],
+                ],
+              ],
+            )
           else
             LayoutBuilder(
               builder: (context, constraints) {
@@ -55,59 +68,65 @@ class GroupLegend extends StatelessWidget {
                 );
               },
             ),
-          Wrap(
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _LegendKey(
-                icon: Icons.check_circle_rounded,
-                label: AppStrings.piringLegendMet,
-                color: onHero
-                    ? colors.onHeroSurfaceMuted
-                    : colors.textSecondary,
-                iconColor: colors.accent,
-              ),
-              _LegendKey(
-                icon: Icons.circle_outlined,
-                label: AppStrings.piringLegendMissing,
-                color: onHero
-                    ? colors.onHeroSurfaceMuted
-                    : colors.textSecondary,
-                iconColor: onHero
-                    ? colors.onHeroSurfaceMuted
-                    : colors.textSecondary,
-              ),
-            ],
-          ),
         ],
       ),
     );
   }
 }
 
+/// Kunci makna ikon, ditulis sekali agar teks tidak mengulang di tiap ubin.
 class _LegendKey extends StatelessWidget {
-  const _LegendKey({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.iconColor,
-  });
+  const _LegendKey({required this.onHero});
 
-  final IconData icon;
-  final String label;
-  final Color color;
-  final Color iconColor;
+  final bool onHero;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, size: 14, color: iconColor),
-      const SizedBox(width: AppSpacing.xs),
-      Text(label, style: AppTextStyles.label.copyWith(color: color)),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final colors = AppTheme.colorsOf(context);
+    final labelColor = onHero
+        ? colors.onHeroSurfaceMuted
+        : colors.textSecondary;
+    final metColor = onHero ? colors.onHeroAccent : colors.primary;
+
+    Widget entry(IconData icon, Color color, String label) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            label,
+            style: AppTextStyles.label.copyWith(
+              color: labelColor,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w500,
+              height: 1.25,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return ExcludeSemantics(
+      child: Wrap(
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          entry(
+            Icons.check_circle_rounded,
+            metColor,
+            AppStrings.piringLegendMet,
+          ),
+          entry(
+            Icons.circle_outlined,
+            labelColor,
+            AppStrings.piringLegendMissing,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _LegendItem extends StatelessWidget {
@@ -124,47 +143,68 @@ class _LegendItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
-    final textColor = onHero ? colors.onHeroSurface : colors.textPrimary;
-    final statusColor = onHero
-        ? colors.onHeroSurfaceMuted
-        : colors.textSecondary;
+    final textColor = onHero
+        ? (logged ? colors.onHeroSurface : colors.onHeroSurfaceMuted)
+        : (logged ? colors.textPrimary : colors.textSecondary);
+    final iconColor = onHero
+        ? (logged ? colors.onHeroAccent : colors.onHeroSurfaceMuted)
+        : (logged ? colors.primary : colors.textSecondary);
+    final status = logged
+        ? AppStrings.piringLegendMet
+        : AppStrings.piringLegendMissing;
+
+    final BoxDecoration decoration;
+    if (onHero) {
+      decoration = BoxDecoration(
+        color: logged ? colors.onHeroSurface.withValues(alpha: 0.10) : null,
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        border: Border.all(
+          color: colors.onHeroSurface.withValues(alpha: logged ? 0.30 : 0.14),
+        ),
+      );
+    } else if (logged) {
+      decoration = BoxDecoration(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        border: Border.all(color: colors.primary, width: 1.2),
+      );
+    } else {
+      decoration = AppSurfaces.sunken(context, radius: AppRadius.control);
+    }
+
     return Semantics(
-      label:
-          '${AppStrings.groupLabel(code)}. '
-          '${logged ? AppStrings.piringLegendMet : AppStrings.piringLegendMissing}',
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FoodGroupLogo(code: code, size: 22),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppStrings.groupShortLabel(code),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.label.copyWith(
-                    color: textColor,
-                    fontWeight: FontWeight.w600,
-                  ),
+      label: '${AppStrings.groupLabel(code)}. $status',
+      excludeSemantics: true,
+      child: Container(
+        decoration: decoration,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs + 2,
+          vertical: AppSpacing.xs + 2,
+        ),
+        child: Row(
+          children: [
+            FoodGroupLogo(code: code, size: 20),
+            const SizedBox(width: AppSpacing.xs + 2),
+            Expanded(
+              child: Text(
+                AppStrings.groupShortLabel(code),
+                softWrap: true,
+                style: AppTextStyles.label.copyWith(
+                  color: textColor,
+                  fontSize: 12,
+                  fontWeight: logged ? FontWeight.w700 : FontWeight.w500,
+                  height: 1.25,
                 ),
-                Text(
-                  logged
-                      ? AppStrings.piringLegendMet
-                      : AppStrings.piringLegendMissing,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.label.copyWith(
-                    color: statusColor,
-                    fontSize: 10,
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: AppSpacing.xs),
+            Icon(
+              logged ? Icons.check_circle_rounded : Icons.circle_outlined,
+              size: 16,
+              color: iconColor,
+            ),
+          ],
+        ),
       ),
     );
   }

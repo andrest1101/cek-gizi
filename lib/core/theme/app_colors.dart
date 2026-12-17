@@ -7,13 +7,16 @@ import 'package:flutter/material.dart';
 ///
 /// `statusWatch` = warna isi status "perlu perhatian" (ikon/pita),
 /// `statusWatchText` = warna teks status tersebut (kontras ≥ 4,5:1).
-/// Di dark theme keduanya sama.
+/// Di tema gelap keduanya dibedakan agar isi tetap hangat dan teks terbaca.
 ///
 /// **Permukaan hero (v2.1).** Satu layar punya satu permukaan solid dominan
 /// ([heroSurface]) dengan teks di atasnya ([onHeroSurface],
 /// [onHeroSurfaceMuted], [onHeroAccent]). Di light theme hero memakai hijau
-/// tua `primary`; di dark theme hijau dinaikkan satu tone + hairline
-/// [heroEdge] agar tidak melebur dengan latar `#101713`.
+/// tua `primary`; di dark theme hijau tua pekat + hairline [heroEdge] agar
+/// tidak melebur dengan latar `#101713`.
+///
+/// **Tema gelap (v4.7).** Token hijau/oranye dibuat lebih dalam dan pekat
+/// agar tidak pucat/menyilaukan, sambil tetap memenuhi kontras WCAG AA.
 @immutable
 final class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
@@ -44,48 +47,48 @@ final class AppColors extends ThemeExtension<AppColors> {
   /// Latar layar (krem hangat `#FBF7F0` / `#101713`).
   final Color background;
 
-  /// Kartu, sheet, nav (`#FFFFFF` / `#17211B`).
+  /// Kartu, sheet, nav (`#FFFFFF` / `#151F19`).
   final Color surface;
 
-  /// Blok halus, busur belum menyala (`#F1EBDD` / `#1F2C25`).
+  /// Blok halus, busur belum menyala (`#F1EBDD` / `#1B2720`).
   final Color surfaceVariant;
 
-  /// Hairline 1px (`#E6DDCB` / `#2C3B33`).
+  /// Hairline 1px (`#E6DDCB` / `#2A3A31`).
   final Color outline;
 
   final Color textPrimary;
   final Color textSecondary;
 
-  /// Aksi utama, busur menyala (`#1F6F54` / `#7FD1A8`).
+  /// Aksi utama, busur menyala (`#1F6F54` / `#3FA87B`).
   final Color primary;
   final Color onPrimary;
 
   /// Permukaan tonal lembut - indikator tab aktif, lingkaran ikon.
   final Color primaryContainer;
 
-  /// Busur protein hewani, sorotan hangat (`#E9893B` / `#F2A55F`).
+  /// Busur protein hewani, sorotan hangat (`#E9893B` / `#E9893B`).
   final Color accent;
 
   /// Latar tonal hangat untuk pita/chip "perlu perhatian"
-  /// (`#FBE8D6` / `#3E2A19`). Pasangan teksnya [onAccentContainer].
+  /// (`#FBE8D6` / `#3A2415`). Pasangan teksnya [onAccentContainer].
   final Color accentContainer;
 
   /// Teks/ikon di atas [accentContainer] (kontras ≥ 4,5:1 di kedua mode).
   final Color onAccentContainer;
 
-  /// Status normal (`#2E7D32` / `#7BD88F`).
+  /// Status normal (`#2E7D32` / `#58C97D`).
   final Color statusGood;
 
-  /// Status perlu perhatian - isi (`#F2B84B` / `#F2C14E`).
+  /// Status perlu perhatian - isi (`#F2B84B` / `#D9A33F`).
   final Color statusWatch;
 
-  /// Status perlu perhatian - teks (`#8A5A12` / `#F2C14E`).
+  /// Status perlu perhatian - teks (`#8A5A12` / `#E0B25A`).
   final Color statusWatchText;
 
-  /// Status perlu diperiksa segera (`#C0392B` / `#FF8E80`).
+  /// Status perlu diperiksa segera (`#C0392B` / `#F08A80`).
   final Color statusAlert;
 
-  /// Permukaan hero dominan (`#1F6F54` / `#1E4A38`).
+  /// Permukaan hero dominan (`#1F6F54` / `#16402F`).
   final Color heroSurface;
 
   /// Teks/ikon utama di atas [heroSurface] (kontras ≥ 4,5:1 di kedua mode).
@@ -131,26 +134,26 @@ final class AppColors extends ThemeExtension<AppColors> {
 
   static const dark = AppColors(
     background: Color(0xFF101713),
-    surface: Color(0xFF17211B),
-    surfaceVariant: Color(0xFF1F2C25),
-    outline: Color(0xFF2C3B33),
-    textPrimary: Color(0xFFE9F0EB),
-    textSecondary: Color(0xFFA3B1A8),
-    primary: Color(0xFF7FD1A8),
-    onPrimary: Color(0xFF06251A),
-    primaryContainer: Color(0xFF1B4A38),
-    accent: Color(0xFFF2A55F),
-    accentContainer: Color(0xFF3E2A19),
-    onAccentContainer: Color(0xFFF7C79B),
-    statusGood: Color(0xFF7BD88F),
-    statusWatch: Color(0xFFF2C14E),
-    statusWatchText: Color(0xFFF2C14E),
-    statusAlert: Color(0xFFFF8E80),
-    heroSurface: Color(0xFF1E4A38),
-    onHeroSurface: Color(0xFFEAF6EF),
-    onHeroSurfaceMuted: Color(0xFFB9D6C6),
-    onHeroAccent: Color(0xFFF7B77C),
-    heroTrack: Color(0xFF2C6A50),
+    surface: Color(0xFF151F19),
+    surfaceVariant: Color(0xFF1B2720),
+    outline: Color(0xFF2A3A31),
+    textPrimary: Color(0xFFE8F1EB),
+    textSecondary: Color(0xFFA8B8AE),
+    primary: Color(0xFF3FA87B),
+    onPrimary: Color(0xFF04150E),
+    primaryContainer: Color(0xFF0F2E22),
+    accent: Color(0xFFE9893B),
+    accentContainer: Color(0xFF3A2415),
+    onAccentContainer: Color(0xFFF6C69C),
+    statusGood: Color(0xFF58C97D),
+    statusWatch: Color(0xFFD9A33F),
+    statusWatchText: Color(0xFFE0B25A),
+    statusAlert: Color(0xFFF08A80),
+    heroSurface: Color(0xFF16402F),
+    onHeroSurface: Color(0xFFECF7F1),
+    onHeroSurfaceMuted: Color(0xFFB7D6C5),
+    onHeroAccent: Color(0xFFF2B27A),
+    heroTrack: Color(0xFF245B43),
     heroEdge: Color(0xFF2F6A52),
   );
 

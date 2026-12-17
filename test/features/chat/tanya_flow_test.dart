@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,6 +10,7 @@ import 'package:cekgizi/core/storage/local_prefs.dart';
 import 'package:cekgizi/features/chat/domain/entities/assistant_reply.dart';
 import 'package:cekgizi/features/chat/domain/entities/chat_message.dart';
 import 'package:cekgizi/features/chat/presentation/providers/chat_providers.dart';
+import 'package:cekgizi/features/chat/presentation/screens/tanya_screen.dart';
 import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/growth/presentation/providers/growth_providers.dart';
@@ -51,7 +53,7 @@ Future<void> _pumpApp(
 }
 
 Future<void> _openTanya(WidgetTester tester) async {
-  await tester.tap(find.text(AppStrings.tanyaBubbleLabel));
+  await tester.tap(find.byTooltip(AppStrings.tanyaBubbleSemantics));
   await tester.pumpAndSettle();
 }
 
@@ -243,6 +245,138 @@ void main() {
     expect(chatRepo.stored, isEmpty);
     expect(find.text(AppStrings.tanyaEmptyTitle), findsOneWidget);
     expect(find.text(AppStrings.tanyaDeleteDone), findsOneWidget);
+  });
+
+  testWidgets('Tanya: sheet Tentang menjelaskan fungsi, data, kuota, darurat', (
+    tester,
+  ) async {
+    final child = fakeChild();
+    final chatRepo = FakeChatRepository();
+    await _pumpApp(tester, child: child, chatRepo: chatRepo);
+    await _openTanya(tester);
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.tanyaAboutTitle), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.tanyaAboutTitle));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tanya-about-sheet')), findsOneWidget);
+    expect(find.text(AppStrings.tanyaAboutEducationTitle), findsOneWidget);
+    expect(find.text(AppStrings.tanyaAboutPrivacyTitle), findsOneWidget);
+    expect(find.text(AppStrings.tanyaAboutQuotaTitle), findsOneWidget);
+    expect(find.text(AppStrings.tanyaAboutEmergencyTitle), findsOneWidget);
+
+    await tester.ensureVisible(find.text(AppStrings.tanyaAboutClose));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.tanyaAboutClose));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tanya-about-sheet')), findsNothing);
+  });
+
+  testWidgets('Tanya: kolom tulis bisa dikosongkan lewat tombol hapus', (
+    tester,
+  ) async {
+    final child = fakeChild();
+    final chatRepo = FakeChatRepository();
+    await _pumpApp(tester, child: child, chatRepo: chatRepo);
+    await _openTanya(tester);
+
+    await tester.enterText(find.byType(TextField), 'Halo, mau tanya');
+    await tester.pump();
+    expect(find.byTooltip(AppStrings.tanyaInputClear), findsOneWidget);
+
+    await tester.tap(find.byTooltip(AppStrings.tanyaInputClear));
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text,
+      isEmpty,
+    );
+    expect(find.byTooltip(AppStrings.tanyaInputClear), findsNothing);
+  });
+
+  testWidgets('Tanya: jawaban asisten punya aksi salin langsung', (
+    tester,
+  ) async {
+    // Clipboard memakai kanal platform; beri jawaban agar Future selesai.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async => null,
+        );
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final child = fakeChild();
+    final chatRepo = FakeChatRepository(
+      seed: [
+        fakeChatMessage(
+          id: 'a1',
+          role: ChatRole.assistant,
+          content: 'Jawaban lama untuk disalin.',
+          createdAt: DateTime(2026, 11, 16, 19, 1),
+        ),
+      ],
+    );
+    await _pumpApp(tester, child: child, chatRepo: chatRepo);
+    await _openTanya(tester);
+
+    final copy = find.text(AppStrings.tanyaCopy);
+    expect(copy, findsOneWidget);
+    await tester.ensureVisible(copy);
+    await tester.pumpAndSettle();
+    await tester.tap(copy);
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.tanyaCopyDone), findsOneWidget);
+  });
+
+  testWidgets('Tanya: tombol pesan terbaru berlabel saat ada pesan baru', (
+    tester,
+  ) async {
+    final child = fakeChild();
+    final chatRepo = FakeChatRepository(
+      seed: [
+        for (var index = 0; index < 10; index++)
+          fakeChatMessage(
+            id: 'seed$index',
+            role: index.isEven ? ChatRole.user : ChatRole.assistant,
+            content:
+                'Pesan contoh nomor $index yang cukup panjang supaya '
+                'percakapan memenuhi layar.',
+            createdAt: DateTime(2026, 11, 16, 18, index),
+          ),
+      ],
+    );
+    await _pumpApp(tester, child: child, chatRepo: chatRepo);
+    await _openTanya(tester);
+    await tester.pumpAndSettle();
+
+    // Saat berada di dasar, tombol ke pesan terbaru tidak tampil.
+    expect(find.byTooltip(AppStrings.tanyaScrollToLatest), findsNothing);
+
+    // Gulir ke atas (daftar terbalik, jadi geser ke bawah).
+    await tester.drag(find.byType(ListView).first, const Offset(0, 400));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip(AppStrings.tanyaScrollToLatest), findsOneWidget);
+    expect(find.text(AppStrings.tanyaNewMessagesCount(1)), findsNothing);
+
+    // Pesan baru masuk tanpa menekan kirim di layar (mis. jawaban menyusul).
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TanyaScreen)),
+    );
+    container
+        .read(chatMessagesProvider.notifier)
+        .sendQuestion('Pertanyaan baru');
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.tanyaNewMessagesCount(1)), findsOneWidget);
+
+    // Menekan pil kembali ke dasar dan menandai semua pesan terbaca.
+    await tester.tap(find.text(AppStrings.tanyaNewMessagesCount(1)));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.tanyaNewMessagesCount(1)), findsNothing);
+    expect(find.byTooltip(AppStrings.tanyaScrollToLatest), findsNothing);
   });
 
   testWidgets('Tanya: riwayat gagal tersimpan menampilkan peringatan', (

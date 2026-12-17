@@ -2486,3 +2486,174 @@ gagal simpan, dan foto profil yang gagal tanpa pesan.
   bersih (hanya peringatan LF/CRLF).
 - Tanpa dependency baru; domain/data/migrasi tidak disentuh.
 - Commit belum dijalankan (manual oleh pemilik).
+## v4.3 - Tanya Gizi: header, keadaan awal, dan kotak tulis (2026-12-16)
+
+### UI
+- `chat_header.dart`: permukaan `surface` + hairline bawah; tombol tutup tonal
+  48dp; mark AI dalam kotak tonal 44dp (radius `control + 4`); judul + "Asisten
+  edukasi gizi"; menu titik-tiga baru berisi *Tentang Tanya Gizi* dan *Hapus
+  riwayat chat* (nonaktif saat riwayat kosong). Ikon hapus terpisah dihapus.
+- `tanya_about_sheet.dart` (baru): sheet "Tentang Tanya Gizi" - jawaban
+  edukasi, data yang dikirim, kuota harian, jalur darurat (nada `statusAlert`),
+  catatan privasi, tombol *Mengerti*. Isinya hanya merangkum aturan PRD.
+- `chat_empty_state.dart`: kartu sambutan (ilustrasi 76dp, eyebrow
+  "ASISTEN EDUKASI", judul, body) + empat kartu saran vertikal (ikon tonal
+  40dp, label, hint topik, chevron); catatan privasi `sunken`; label seksi
+  dibungkus `Flexible` agar aman di 360dp @1,3.
+- `chat_message_tile.dart`: lembar asisten dapat garis aksen `primary` 3dp di
+  kiri dan tombol *Salin teks* langsung di kaki lembar (48dp); long-press tetap
+  membuka sheet aksi yang sama.
+- `chat_composer.dart`: kartu `AppSurfaces.card` mengambang, kolom tulis di pil
+  `surfaceVariant`, tombol hapus teks 48dp yang muncul saat kolom terisi, dan
+  tombol kirim bulat 48dp. Pil kuota berganti ke `accentContainer` + ikon
+  peringatan saat sisa kuota <= 3 (status tidak hanya warna).
+- `typing_indicator.dart`: mark AI kecil + tiga titik + label "Sedang menyusun
+  jawaban..."; titik statis saat `disableAnimations`.
+- `chat_day_divider.dart`: garis hairline - label - garis hairline, bukan pil.
+- `tanya_screen.dart`: tombol ke pesan terbaru melebar menjadi pil "Pesan
+  baru" bila ada pesan masuk saat pengguna membaca ke atas, lalu kembali jadi
+  ikon setelah pengguna di dasar; skeleton disesuaikan dengan tata letak baru.
+- `AppStrings`: `tanyaEmptyEyebrow`, hint tiap saran (`tanyaChip*Hint`),
+  `tanyaTypingLabel`, `tanyaInputClear`, `tanyaNewMessages`, dan blok
+  `tanyaAbout*`.
+
+### Tes
+- `tanya_flow_test.dart`: tes baru untuk sheet Tentang (buka lewat menu, empat
+  judul, tutup) dan tombol hapus teks; tes aksi salin memakai mock kanal
+  clipboard.
+- `chat_message_tile_test.dart`: memastikan *Salin teks* tampil di lembar.
+- `chat_header_test.dart`: menyesuaikan parameter `onAbout`.
+- `layout_scale_test.dart`: tombol kirim dicari lewat tooltip (ikon berubah
+  menjadi `arrow_upward_rounded`).
+- `tanya_flow_test.dart`: tes baru tombol pesan terbaru - tersembunyi di dasar,
+  tampil saat digulir ke atas, melebar menjadi pil "Pesan baru" saat jawaban
+  menyusul, lalu kembali ke dasar setelah pil ditekan.
+
+### Verifikasi (2026-12-16)
+- `flutter analyze` -> No issues found!
+- `flutter test` -> 520/520 passed.
+- `flutter build apk --debug` -> OK (app-debug.apk 243.843.982 byte).
+- `flutter build apk --release` -> OK (app-release.apk 67.139.850 byte, 64,0 MB).
+- DoD 10.1: gradien 0; `Colors.*` di features/shared hanya `Colors.transparent`;
+  tidak ada kunci Gemini literal. `git diff --check` bersih (hanya peringatan
+  LF/CRLF).
+- Tanpa dependency baru; domain/data/migrasi tidak disentuh.
+- Commit belum dijalankan (manual oleh pemilik).
+## v4.4 - Maskot AI sebagai identitas Tanya Gizi (2026-12-16)
+
+### UI
+- `TanyaAiMark` kini memakai `assets/images/Maskot_logo_Ai_Cek-Gizi.png`
+  (maskot AI resmi dari pemilik) dengan tint `BlendMode.srcIn`; warna tint
+  opsional agar bisa dipakai di atas permukaan `primary` maupun `surface`.
+- `ChatHeader`: judul "Tanya Gizi" dan logo di header dihapus; identitas
+  cukup teks "Asisten edukasi gizi".
+- `ChatEmptyState`: kartu sambutan memakai logo AI (48dp), bukan ilustrasi
+  gelembung generik.
+- `TanyaBubble`: pil berlabel diganti FAB bulat berisi logo AI saja
+- Tombol ke pesan terbaru kini menghitung jawaban baru: pil berlabel
+  "N pesan baru" (bukan sekadar "Pesan baru"), lalu kembali menjadi ikon saat
+  pengguna di dasar.
+- `pubspec.yaml`: mendaftarkan aset maskot.
+
+### Tes
+- `chat_header_test.dart`: header hanya berisi teks identitas (tanpa judul,
+  tanpa logo) dan menu Tentang/hapus riwayat tetap tersedia.
+- `navigation_test.dart`: identitas layar Tanya dicek lewat keterangan header.
+- `tanya_flow_test.dart`: pil "1 pesan baru" muncul saat jawaban menyusul dan
+  hilang setelah ditekan.
+
+### Verifikasi (2026-12-16)
+- `flutter analyze` -> No issues found!
+- `flutter test` -> 520/520 passed.
+- `flutter build apk --debug` -> OK (app-debug.apk 243.846.677 byte).
+- `flutter build apk --release` -> OK (app-release.apk 68.177.094 byte, 65,0 MB).
+- DoD 10.1: gradien 0; `Colors.*` di features/shared hanya `Colors.transparent`;
+  tidak ada kunci Gemini literal. `git diff --check` bersih (hanya peringatan
+  LF/CRLF).
+- Tanpa dependency baru; domain/data/migrasi tidak disentuh.
+- Commit belum dijalankan (manual oleh pemilik).
+## v4.6 - FAB maskot berwarna asli (2026-12-16)
+
+### Perbaikan
+- Penyebab: `TanyaAiMark` selalu memakai `BlendMode.srcIn`, sehingga artwork
+  maskot multiwarna berubah menjadi siluet satu warna di atas FAB.
+- `TanyaAiMark` mendapat opsi `preserveColors`; default tint untuk penempatan
+  dekoratif kecil tetap sama. `TanyaBubble` mengaktifkan opsi tersebut dan
+  menampilkan maskot asli ukuran 42dp di FAB bulat (tanpa teks).
+- `chat_header_test.dart`: tes khusus memastikan FAB memakai aset resmi, tidak
+  memberi tint/blend mode pada gambar, dan mempertahankan warna aslinya.
+- `docs/ui-guidelines.md`: mencatat perbedaan pemakaian logo berwarna penuh
+  pada FAB dari mark bertint di ukuran kecil lainnya.
+
+### Verifikasi (2026-12-16)
+- `flutter analyze` -> No issues found!
+- `flutter test` -> 521/521 passed.
+- `flutter build apk --debug` -> OK (app-debug.apk 243.844.403 byte).
+- `flutter build apk --release` -> OK (app-release.apk 68.177.084 byte, 65,0 MB).
+- Commit belum dijalankan (manual oleh pemilik).
+## v4.7 - Peningkatan UI/UX Beranda, Piring, Tema, Tumbuh, Akun (2026-12-17)
+
+### Perubahan
+- Beranda: `HeroPortrait` kini memakai aset statis sesuai jenis kelamin
+  (`foto_anak_laki_laki.png` / `foto_anak_perempuan.png`, PNG asli) dan lepas
+  dari foto profil anak; foto profil lokal tetap di pill identitas, daftar
+  anak, dan Akun. `hero_child.webp` tidak lagi dibundel di pubspec.
+- Piring Hari Ini: `GroupLegend` dirombak menjadi ubin berikon ceklis /
+  lingkaran kosong + teks `Tercatat`/`Belum tercatat` (tanpa maxLines 1,
+  font 11,5, jarak lega), dipakai di hero Beranda dan Makan; pemisah ditambah
+  sebelum `StatusStrip`.
+- Tema gelap: token `AppColors.dark` dibuat lebih dalam dan pekat
+  (`primary #3FA87B`, `heroSurface #16402F`, `surface #151F19`,
+  `statusAlert #F08A80`, dst.) sambil tetap lolos matriks kontras WCAG AA;
+  pita grafik dan aksen hero disetel ulang. Bagian Tampilan di Akun kini tiga
+  kartu pilihan berpreview warna datar (Terang/Gelap/Sistem) dengan ikon,
+  deskripsi, ceklis, target >= 48dp, dan Semantics button/selected.
+- Tumbuh: `GrowthConclusion` (pure Dart) + `GrowthConclusionCard` setelah
+  banner - deterministik dari `GrowthStatusSummary`, `GrowthSummary`, status
+  HAZ/WAZ/WHZ, dan selisih berat (bukan AI, bukan diagnosis) dengan empat
+  keadaan: belum cukup data, tumbuh baik, perlu perhatian, perlu diperiksa.
+  Grafik mendapat legenda eksplisit (pita hijau/kuning, ambang -2/+2 SD,
+  median, titik anak) dan bacaan singkat indeks aktif; semantics baris
+  riwayat kini eksplisit buka/tutup detail pengukuran.
+- Tes: `growth_conclusion_test.dart` baru, perluasan
+  `growth_chart_interaction_test.dart`, update tes tema/Tampilan/hero/legenda.
+- Dokumentasi: `docs/ui-guidelines.md` diperbarui (tabel warna dark, pola
+  Beranda, Piring, Tumbuh, Akun, Tema).
+
+### Verifikasi (2026-12-17)
+- `flutter analyze` -> No issues found!
+- `flutter test` -> 532/532 passed.
+- `flutter build apk --debug` -> OK (app-debug.apk 243.862.222 byte).
+- `flutter build apk --release` -> OK (app-release.apk 70.758.294 byte, 67,5 MB).
+- DoD 10.1: gradien 0; `Colors.*` di features/shared hanya
+  `Colors.transparent`; tidak ada kunci Gemini literal.
+- Tanpa dependency baru; domain/data/migrasi tidak disentuh.
+- Commit belum dijalankan (manual oleh pemilik).
+## v4.8 - Legenda Piring Hari Ini lebih ringkas (2026-12-17)
+
+### Perubahan
+- `GroupLegend` dirombak menjadi legenda kompak: satu baris kunci status
+  (`ceklis Tercatat` / `lingkaran Belum tercatat`) di atas grid, lalu tiap
+  kelompok hanya menampilkan logo + nama + ikon status di ubin.
+- Pembedaan status tidak bergantung warna saja: ubin tercatat berlatar lebih
+  terang (hero) atau `primaryContainer` berborder `primary` (non-hero), nama
+  tebal; ubin belum tercatat lebih redup dengan ikon lingkaran. `Semantics`
+  per ubin tetap menyebut status lengkap.
+- Ukuran ubin dipadatkan (logo 20, ikon 16, padding 6, font 12) sehingga
+  tinggi legenda di 360dp @1,3 sekitar 251dp dengan font Plus Jakarta Sans,
+  bukan ±440dp seperti versi teks status per ubin.
+- Berlaku otomatis di hero Beranda dan `MakanTodayView`.
+- Tes `editorial_widgets_test.dart`: ekspektasi status ikon/teks kunci
+  diperbarui + tes baru tinggi legenda < 300dp dengan font aplikasi dimuat.
+- `docs/ui-guidelines.md`: deskripsi legenda Beranda dan Makan disesuaikan.
+
+### Verifikasi (2026-12-17)
+- `flutter analyze` -> No issues found!
+- `flutter test` -> 533/533 passed.
+- `flutter build apk --debug` -> OK (app-debug.apk 243.861.240 byte).
+- `flutter build apk --release` -> OK (app-release.apk 70.758.290 byte, 67,5 MB).
+- DoD 10.1: gradien 0; `Colors.*` di features/shared hanya
+  `Colors.transparent`; tidak ada kunci Gemini literal. `git diff --check` bersih
+  (hanya peringatan LF/CRLF).
+- Tanpa dependency baru; domain/data/migrasi tidak disentuh.
+- Commit belum dijalankan (manual oleh pemilik).

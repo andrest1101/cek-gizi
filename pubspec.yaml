@@ -113,8 +113,10 @@ flutter:
     - assets/logo_kelompok_norm/
     # Dua avatar default (ilustrasi milik pemilik) untuk anak tanpa foto.
     - assets/avatars/
-    # Foto dekoratif fallback untuk hero Beranda; referensi desain berada di docs/design.
-    - assets/images/hero_child.webp
+    # Foto cutout statis hero Beranda per jenis kelamin (sumber PNG asli).
+    - assets/images/foto_anak_laki_laki.png
+    - assets/images/foto_anak_perempuan.png
+    - assets/images/Maskot_logo_Ai_Cek-Gizi.png
 
   fonts:
     - family: PlusJakartaSans

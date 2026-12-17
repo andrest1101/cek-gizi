@@ -14,10 +14,12 @@ import 'package:cekgizi/features/chat/presentation/widgets/chat_markdown.dart';
 
 /// Satu pesan pada percakapan Tanya Gizi.
 ///
-/// Jawaban asisten berupa **lembar `surface` ber-border hairline**, tanpa
-/// avatar dan tanpa nama berulang: identitas cukup di header, sedangkan peran
-/// dibedakan lewat bentuk (lembar penuh di kiri vs pil `primary` di kanan).
-/// Peran tetap diumumkan ke pembaca layar lewat [Semantics].
+/// Jawaban asisten berupa **lembar `surface` ber-border hairline dengan garis
+/// aksen tipis di kiri** - tanpa avatar dan tanpa nama berulang: identitas
+/// cukup di header, sedangkan peran dibedakan lewat bentuk (lembar penuh di
+/// kiri vs pil `primary` di kanan). Aksi "Salin teks" tampil langsung di
+/// lembar (v4.3), bukan hanya lewat long-press. Peran tetap diumumkan ke
+/// pembaca layar lewat [Semantics].
 class ChatMessageTile extends StatelessWidget {
   const ChatMessageTile({
     super.key,
@@ -50,8 +52,8 @@ class ChatMessageTile extends StatelessWidget {
           Semantics(
             container: true,
             label: AppStrings.tanyaUserMessageSemantics,
-            // Long-press adalah satu-satunya jalan ke menu salin; pembaca
-            // layar harus mendapat aksi yang sama.
+            // Long-press adalah jalan pintas ke menu salin; pembaca layar
+            // harus mendapat aksi yang sama.
             onLongPress: () => _showActions(context),
             child: GestureDetector(
               onLongPress: () => _showActions(context),
@@ -100,15 +102,62 @@ class ChatMessageTile extends StatelessWidget {
             onLongPress: () => _showActions(context),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: colors.surface,
                 borderRadius: BorderRadius.circular(AppRadius.card),
                 border: Border.all(color: colors.outline, width: 1),
               ),
-              child: ChatMarkdown(
-                text: message.content,
-                style: AppTextStyles.body.copyWith(color: colors.textPrimary),
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 3,
+                      color: colors.primary.withValues(alpha: 0.55),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg + AppSpacing.xs,
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                      AppSpacing.xs,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ChatMarkdown(
+                          text: message.content,
+                          style: AppTextStyles.body.copyWith(
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        TextButton.icon(
+                          onPressed: () => _copyContent(context),
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(0, 48),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                            ),
+                            foregroundColor: colors.textSecondary,
+                            textStyle: AppTextStyles.label,
+                          ),
+                          icon: Icon(
+                            Icons.copy_rounded,
+                            size: 16,
+                            color: colors.textSecondary,
+                          ),
+                          label: const Text(AppStrings.tanyaCopy),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -137,7 +186,10 @@ class ChatMessageTile extends StatelessWidget {
       },
     );
     if (action != true || !context.mounted) return;
+    await _copyContent(context);
+  }
 
+  Future<void> _copyContent(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: message.content));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)

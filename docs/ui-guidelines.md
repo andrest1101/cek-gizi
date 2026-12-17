@@ -30,9 +30,12 @@ menulis angka/warna baru di widget.
 ### Tema
 
 - **Default aplikasi = terang** (`ThemeMode.light`), bukan mengikuti sistem.
-- Tab Akun → **Tampilan** menyediakan `SegmentedButton` tiga pilihan:
-  Terang / Gelap / Sistem. Nilai tersimpan di `LocalPrefs` dan dibaca
-  `themeModeProvider` → `MaterialApp.themeMode`; tidak bergantung Supabase.
+- Tab Akun → **Tampilan** menyediakan tiga **kartu pilihan** (Terang /
+  Gelap / Sistem) dengan mini-preview warna datar tanpa gradien, ikon, judul,
+  deskripsi, dan indikator ceklis. Target sentuh ≥ 48dp, `Semantics`
+  `button`/`selected`; tumpuk vertikal agar aman di 360dp @1,3. Nilai
+  tersimpan di `LocalPrefs` dan dibaca `themeModeProvider` →
+  `MaterialApp.themeMode`; tidak bergantung Supabase.
 - Nilai tersimpan tak dikenal selalu jatuh ke terang.
 - Kartu Privasi & data menyertakan catatan jujur bahwa akun masih anonim:
   menghapus aplikasi / mengganti perangkat membuat data server tidak bisa
@@ -46,30 +49,30 @@ token. `AppColors.copyWith` dan `lerp` wajib diperbarui bila menambah field.
 | Peran | Token | Light | Dark |
 | --- | --- | --- | --- |
 | Latar layar | `background` | `#FBF7F0` | `#101713` |
-| Kartu/sheet/nav | `surface` | `#FFFFFF` | `#17211B` |
-| Blok halus / track | `surfaceVariant` | `#F1EBDD` | `#1F2C25` |
-| Hairline | `outline` | `#E6DDCB` | `#2C3B33` |
-| Teks utama | `textPrimary` | `#1E2A25` | `#E9F0EB` |
-| Teks sekunder | `textSecondary` | `#5F6B64` | `#A3B1A8` |
-| Aksi utama | `primary` / `onPrimary` | `#1F6F54` / putih | `#7FD1A8` / `#06251A` |
-| Tonal lembut | `primaryContainer` | `#D8EBDD` | `#1B4A38` |
-| Sorotan hangat | `accent` | `#E9893B` | `#F2A55F` |
-| Pita hangat | `accentContainer` / `onAccentContainer` | `#FBE8D6` / `#7A4318` | `#3E2A19` / `#F7C79B` |
-| Status normal | `statusGood` | `#2E7D32` | `#7BD88F` |
-| Perlu perhatian (isi/teks) | `statusWatch` / `statusWatchText` | `#F2B84B` / `#8A5A12` | `#F2C14E` |
-| Perlu diperiksa | `statusAlert` | `#C0392B` | `#FF8E80` |
-| Permukaan hero | `heroSurface` | `#1F6F54` | `#1E4A38` |
-| Teks di hero | `onHeroSurface` | putih | `#EAF6EF` |
-| Teks sekunder hero | `onHeroSurfaceMuted` | `#D8E9DF` | `#B9D6C6` |
-| Sorotan di hero | `onHeroAccent` | `#FFE0C2` | `#F7B77C` |
-| Track ring hero | `heroTrack` | `#3C8069` | `#2C6A50` |
+| Kartu/sheet/nav | `surface` | `#FFFFFF` | `#151F19` |
+| Blok halus / track | `surfaceVariant` | `#F1EBDD` | `#1B2720` |
+| Hairline | `outline` | `#E6DDCB` | `#2A3A31` |
+| Teks utama | `textPrimary` | `#1E2A25` | `#E8F1EB` |
+| Teks sekunder | `textSecondary` | `#5F6B64` | `#A8B8AE` |
+| Aksi utama | `primary` / `onPrimary` | `#1F6F54` / putih | `#3FA87B` / `#04150E` |
+| Tonal lembut | `primaryContainer` | `#D8EBDD` | `#0F2E22` |
+| Sorotan hangat | `accent` | `#E9893B` | `#E9893B` |
+| Pita hangat | `accentContainer` / `onAccentContainer` | `#FBE8D6` / `#7A4318` | `#3A2415` / `#F6C69C` |
+| Status normal | `statusGood` | `#2E7D32` | `#58C97D` |
+| Perlu perhatian (isi/teks) | `statusWatch` / `statusWatchText` | `#F2B84B` / `#8A5A12` | `#D9A33F` / `#E0B25A` |
+| Perlu diperiksa | `statusAlert` | `#C0392B` | `#F08A80` |
+| Permukaan hero | `heroSurface` | `#1F6F54` | `#16402F` |
+| Teks di hero | `onHeroSurface` | putih | `#ECF7F1` |
+| Teks sekunder hero | `onHeroSurfaceMuted` | `#D8E9DF` | `#B7D6C5` |
+| Sorotan di hero | `onHeroAccent` | `#FFE0C2` | `#F2B27A` |
+| Track ring hero | `heroTrack` | `#3C8069` | `#245B43` |
 | Garis tepi hero | `heroEdge` | transparan | `#2F6A52` |
 
 Aturan:
 
 - **Satu hero per layar.** Permukaan solid berwarna dominan; sisanya
-  `surface`/`surfaceVariant`. Di light hero = `primary`; di dark hijau
-  dinaikkan satu tone + hairline agar terbaca di atas `#101713`.
+  `surface`/`surfaceVariant`. Di light hero = `primary`; di dark hijau tua
+  pekat + hairline agar tidak melebur dengan `#101713` dan tidak menyilaukan.
 - Semua teks di atas hero wajib `onHeroSurface*` (kontras ≥ 4,5:1, diuji
   di `test/core/theme/app_theme_test.dart`).
 - Status selalu **ikon + teks + warna**; warna tidak pernah sendirian.
@@ -129,11 +132,11 @@ Kedalaman berasal dari perbedaan tone 1 langkah + hairline, bukan shadow.
   (`AppDestination`, urutannya harus sama dengan `StatefulShellBranch`).
 - `AppNavBar` kustom: permukaan `surface`, tanpa garis atas, pil tonal
   (`primaryContainer`) di destinasi aktif, ikon 19dp, label selalu tampil.
-- Tanya Gizi **bukan tab**. Pintunya `TanyaBubble` — pil berlabel
-  "Tanya gizi" **di kanan bawah tiap tab** (`floatingActionButton` di Scaffold
-  tiap tab, bukan di shell) — sehingga semua modal bottom sheet otomatis
-  menutupinya. Tanya adalah route
-  penuh dengan tombol tutup eksplisit.
+- Tanya Gizi **bukan tab**. Pintunya `TanyaBubble` - **FAB bulat berisi
+  logo AI saja** (tanpa teks) **di kanan bawah tiap tab** (`floatingActionButton`
+  di Scaffold tiap tab, bukan di shell) - sehingga semua modal bottom sheet
+  otomatis menutupinya. Tooltip/Semantics "Buka Tanya Gizi" menjaga
+  keterbacaan. Tanya adalah route penuh dengan tombol tutup eksplisit.
 - Kamera **bukan FAB global**. Pintunya `CapturePanel` di tab Makan (usia
   ≥ 6 bulan), membuka `/scan`.
 
@@ -187,23 +190,32 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
 - **Beranda** (Editorial Hangat v4.1): `EditorialHeader` + `ChildIdentityPill`
   (foto profil lokal bila tersedia; tidak pernah diunggah; lebar pill dibatasi
   60% layar agar tidak menabrak cutout) dengan `BotanicalBackdrop` datar
-  berlapis (ranting daun di dua sisi + doodle hati). Foto cutout bayi
-  menempel tepi kanan layar, kepalanya sejajar bagian atas pill, dan tubuh
-  bagian bawahnya masuk ke belakang `PiringHeroCard` yang menutup di depannya;
-  blob mint besar + oval tipis di belakang foto menjaga area tengah tetap
-  berisi. **Tanpa titik aksen kecil**: hero digambar setelah header, sehingga
-  ornamen yang naik melewati tepi atas hero akan menimpa pill identitas dan
-  membuat nama anak terlihat tertutup/pudar. Karena itu `_accentTop = 0` dan
-  tidak ada `_AccentDot`. Tidak ada strip atau tips cadangan di Beranda;
-  pengelolaan data tetap di Akun. Hero memakai ring dua tone, legenda
-  8 kelompok pangan (dua kolom), status protein hewani sebagai `StatusStrip`,
-  dan CTA ≥52dp. Strip 7 hari → kartu pertumbuhan beserta tautan “Lihat
-  perkembangan” → tips. Dekorasi tidak interaktif dan dikecualikan
+  berlapis (ranting daun di dua sisi + doodle hati). Cutout hero memakai
+  aset statis per jenis kelamin (`foto_anak_laki_laki.png` /
+  `foto_anak_perempuan.png`, PNG asli tanpa kompresi ulang), lepas total dari
+  foto profil anak; foto profil lokal tetap dipakai di pill identitas, daftar
+  anak, dan Akun. Cutout menempel tepi kanan layar, kepalanya sejajar bagian
+  atas pill, dan tubuh bagian bawahnya masuk ke belakang `PiringHeroCard` yang
+  menutup di depannya; blob mint besar + oval tipis di belakang cutout menjaga
+  area tengah tetap berisi. **Tanpa titik aksen kecil**: hero digambar setelah
+  header, sehingga ornamen yang naik melewati tepi atas hero akan menimpa pill
+  identitas dan membuat nama anak terlihat tertutup/pudar. Karena itu
+  `_accentTop = 0` dan tidak ada `_AccentDot`. Tidak ada strip atau tips
+  cadangan di Beranda; pengelolaan data tetap di Akun. Hero memakai ring dua
+  tone, legenda 8 kelompok pangan (dua kolom) versi ringkas: satu kunci
+  ikon + teks `Tercatat`/`Belum tercatat`, tiap ubin hanya logo + nama + ikon
+  status (ubin tercatat berlatar lebih terang, nama tebal; belum tercatat
+  redup berikon lingkaran), sehingga kartu tidak memanjang ke bawah; status
+  protein hewani sebagai `StatusStrip`, dan CTA ≥52dp. Strip 7 hari → kartu pertumbuhan beserta tautan
+  “Lihat perkembangan” → tips. Dekorasi tidak interaktif dan dikecualikan
   dari semantik.
 - **Makan** (v4.1): header editorial + segmen Hari ini/Riwayat tetap ikut
   menggulir; **tanpa** pil identitas anak (ganti anak hanya di Beranda, lihat
   §8a). Panel ringkasan menampilkan ring
-  ringkas, legenda 8/7 kelompok dan status protein dengan ikon + teks.
+  ringkas, legenda 8/7 kelompok versi kompak (satu kunci status di atas grid;
+  tiap ubin: logo, nama, ikon ceklis/lingkaran dengan permukaan berbeda, tanpa
+  mengulang teks status; aman di 360dp @1,3) dan status protein dengan ikon +
+  teks.
   `CapturePanel` mempertahankan privasi dan alur, tetapi CTA “Foto makanan”
   menjadi dominan dengan jalur manual sekunder. Sheet **Catat manual** punya
   kolom pencarian daftar pangan lokal (`foods_id.json`): memilih hasil mengisi
@@ -259,7 +271,10 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   subtitle Permenkes) → banner `primaryContainer`
   berilustrasi skematik (tanpa angka) berisi ajakan memantau, **tanggal
   ukur terakhir**, dan arah tren (ikon + teks; semantik satu kalimat) →
-  kartu **Pengukuran terakhir** (dua `MetricTile` berat/tinggi + CTA
+  kartu **Kesimpulan tumbuh** deterministik dari data & aturan Permenkes
+  (`GrowthConclusion`: belum cukup data / tumbuh baik / perlu perhatian /
+  perlu diperiksa; bukan AI, bukan diagnosis; ikon + teks + 2–3 fakta ringkas)
+  → kartu **Pengukuran terakhir** (dua `MetricTile` berat/tinggi + CTA
   “Tambah ukuran” **56dp**) → `ZScoreSummaryStrip` sebagai **pil
   tersegmen kompak**: ubin minimal **64dp** (bukan 84dp), label 10px, angka z
   20px, ikon status 12px, padding 4/6dp; ubin terpilih `primary` solid +
@@ -267,11 +282,15 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   pita SD **full-bleed
   terhadap frame konten** dengan judul sumbu + satuan
   (X: usia/panjang-tinggi, Y: tinggi/berat) + pil nilai terakhir untuk
-  indeks aktif, **tap titik** → kartu detail
+  indeks aktif, legenda eksplisit (pita hijau = rentang normal, pita kuning =
+  perlu perhatian, garis putus-putus = ambang -2/+2 SD, garis penuh = median,
+  titik = ukuran anak), **bacaan singkat indeks aktif** di bawah grafik
+  (ikon + kategori resmi + ringkasan status), **tap titik** → kartu detail
   (tanggal, usia, nilai, z-score, kategori + ikon, selisih ke median)
   muncul halus lewat `AnimatedSize` + fade/slide `AppMotion` (reduce-motion
   → durasi 0), hint ketuk → riwayat berbentuk
-  accordion (ringkasan selalu tampil, z-score & aksi dibuka saat diketuk).
+  accordion (ringkasan selalu tampil, z-score & aksi dibuka saat diketuk;
+  semantics tutup/buka detail eksplisit).
   Belum ada pengukuran: satu kartu kosong dengan ilustrasi bibit + CTA
   “Tambah ukuran pertama” (tanpa blok grafik/riwayat kosong).
 - **Akun** (v4.1): `EditorialHeader` → seksi **Profil anak** (`SectionHeading` +
@@ -284,7 +303,8 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   (`DeviceDataSection`: “Data di perangkat ini”, lencana Tanpa akun,
   peringatan hapus-ikut-hilang, ekspor sebagai aksi utama, hapus data) →
   **satu kartu grup Pengaturan** berhairline berisi
-  subseksi **Tampilan** (segmented Terang/Gelap/Sistem) → **Pengingat**
+  subseksi **Tampilan** (tiga kartu pilihan berpreview warna datar: Terang /
+  Gelap / Sistem) → **Pengingat**
   (`SettingsTile` dua pengingat + footnote) → **Privasi & data**
   (`AccountPrivacyCard` embedded: Data profil anak, Foto profil anak,
   Foto makanan, Data pengingat — jujur, tanpa klaim berlebihan, plus baris
@@ -301,49 +321,75 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   (drag/pinch zoom, panduan lingkaran, tombol ≥48dp) sebelum disimpan;
   tombol Ambil foto/Galeri tetap di form. Avatar default memakai aset
   `assets/avatars` sesuai jenis kelamin; error izin/kompresi tampil inline.
-- **Tanya / ruang konsultasi** (v4.1): bukan bubble-bubble setara. Susunan
-  tetap: **header ringkas** (tutup · avatar · "Tanya Gizi" + "Asisten edukasi
-  gizi" · menu ⋮ berisi *Hapus riwayat chat*) → **percakapan editorial** →
-  **disclaimer tetap** → **kotak tulis**. Latar memakai `PageBackdrop` lembut
-  (alpha ≤ 0,10) agar tidak berbeda nada dengan tab lain.
-  - **Avatar di header** = mark AI asli (`tanya_gizi_mono_white_1024.png`,
-    24dp, di-tint ke `colors.primary` via `BlendMode.srcIn` di dalam lingkaran
-    `primaryContainer` 40dp), bukan ikon Material generik. Varian duotone
-    (`tanya_gizi_duotone_1024.png`) disimpan untuk brand besar di tema terang.
-  - Jawaban asisten berupa **lembar `surface` ber-border hairline** (radius
-    `card` 20, padding 16, tanpa shadow), **tanpa avatar dan tanpa nama**:
-    identitas cukup di header, peran dibedakan lewat bentuk — lembar penuh di
-    kiri vs pil `primary` di kanan. Jam `HH.mm` diletakkan **di luar** lembar.
-    Pembaca layar tetap tahu perannya lewat `Semantics`
-    (`tanyaAnswerSemantics` / `tanyaUserMessageSemantics`).
+- **Tanya / ruang konsultasi** (v4.4, identitas maskot + header/empty/
+  composer disegarkan):
+  bukan bubble-bubble setara. Susunan tetap: **header ringkas** → **percakapan
+  editorial** → **disclaimer tetap** → **kotak tulis mengambang**. Latar
+  memakai `PageBackdrop` lembut (alpha ≤ 0,10) agar tidak berbeda nada dengan
+  tab lain.
+  - **Header** = permukaan `surface` dengan hairline bawah: tombol tutup tonal
+    48dp, **teks "Asisten edukasi gizi" saja** (tanpa judul "Tanya Gizi" dan
+    tanpa logo di sampingnya), dan menu ⋮ berisi *Tentang Tanya Gizi* + *Hapus
+    riwayat chat* (nonaktif saat riwayat kosong). Tidak ada aksi hapus terpisah
+    supaya header tetap satu baris.
+  - **Sheet "Tentang Tanya Gizi"** (`showTanyaAboutSheet`) merangkum empat hal
+    yang sudah berlaku di PRD — jawaban edukasi, data yang dikirim, kuota
+    harian, dan jalur darurat (nada `statusAlert` + ikon) — lalu menutup dengan
+    tombol *Mengerti*. Tidak ada klaim kemampuan baru.
+  - **Logo AI** = `assets/images/Maskot_logo_Ai_Cek-Gizi.png` (maskot resmi,
+    aset transparan). Secara default mark di-tint ke `colors.primary` untuk
+    ukuran kecil; FAB `TanyaBubble` memakai artwork maskot berwarna asli
+    (`preserveColors`, artwork 56dp di-zoom 1,2x lalu di-clip ke lingkaran
+    tombol) agar robot memenuhi logo dengan hanya sedikit bidang hijau di tepi,
+    tanpa mengubah warna artwork menjadi siluet. Dipakai juga di kartu sambutan empty state
+    (48dp), indikator mengetik (16dp), dan sheet Tentang (26dp).
+  - Jawaban asisten berupa **lembar `surface` ber-border hairline dengan garis
+    aksen `primary` 3dp di kiri** (radius `card` 20, padding 16, tanpa shadow),
+    **tanpa avatar dan tanpa nama**: identitas cukup di header, peran
+    dibedakan lewat bentuk — lembar penuh di kiri vs pil `primary` di kanan.
+    Jam `HH.mm` diletakkan **di luar** lembar. Pembaca layar tetap tahu
+    perannya lewat `Semantics` (`tanyaAnswerSemantics` /
+    `tanyaUserMessageSemantics`).
+  - Aksi **"Salin teks" terlihat langsung** di kaki lembar asisten (target
+    48dp), bukan hanya lewat long-press; long-press tetap membuka sheet aksi
+    yang sama.
   - Pengelompokan: pesan berurutan dari peran sama dalam ≤ 5 menit berbagi
     jarak rapat dan satu label jam.
-  - Pembatas hari (`Hari ini` / `Kemarin` / `16 Nov 2026`) memakai pil
-    `surfaceVariant`; jam `HH.mm` di bawah pesan terakhir grup
-    (`tanyaTimeSemantics`).
-  - Indikator mengetik = lembar kecil berisi tiga titik (tanpa avatar, tanpa
-    teks), tetap berlabel `tanyaAssistantTyping`.
+  - Pembatas hari (`Hari ini` / `Kemarin` / `16 Nov 2026`) memakai **garis
+    hairline – label – garis hairline**, bukan pil, agar tidak menambah warna
+    di antara lembar jawaban.
+  - Indikator mengetik = lembar `surface` ber-border berisi mark AI kecil,
+    tiga titik yang bergantian menyala, dan label "Sedang menyusun
+    jawaban..."; tetap berlabel `tanyaAssistantTyping` dan titik menjadi statis
+    saat `disableAnimations`.
   - Jawaban dirender `ChatMarkdown`: tebal, miring, bullet, daftar bernomor,
     heading. Tabel jadi baris `·`; tautan/gambar jadi teks; tidak ada HTML,
     gambar, atau tautan yang dieksekusi dari keluaran model.
-  - Keadaan awal: ilustrasi + judul + body + **kartu saran vertikal**
-    (ikon tonal 36dp, label, chevron) — bukan chip sempit; tetap memakai
-    `Key('tanya-empty-list')` agar tes bisa menggulir.
+  - Keadaan awal: **kartu sambutan** (ilustrasi 76dp, eyebrow
+    "ASISTEN EDUKASI", judul, body) → **kartu saran vertikal** (ikon tonal
+    40dp, label + hint topik, chevron) → catatan privasi `sunken`. Tetap
+    memakai `Key('tanya-empty-list')` agar tes bisa menggulir.
   - Pertanyaan lanjutan (`ChatFollowups`) tampil sebagai kartu baris di bawah
     jawaban terakhir, bukan chip.
   - Disclaimer **selalu terlihat** tepat di atas kotak tulis, teks utuh tanpa
     ellipsis; tidak bisa ditutup. Galat kirim tampil ringkas di atas composer
     dengan tombol Coba lagi; peringatan sinkronisasi memakai baris `cloud_off`.
-  - Kotak tulis: pil `surface` + border, `TextField` 1–5 baris, tombol kirim
-    bulat 48dp. Baris konteks di atasnya: "Untuk {nama} · {usia}" dan sisa
-    kuota sebagai **pil tonal `primaryContainer`** berikon jam pasir +
-    teks tabular (informasi tampilan; server tetap penentu, input tidak
-    dikunci saat kuota 0).
+  - Kotak tulis: **kartu `AppSurfaces.card` mengambang** dengan padding 12,
+    `TextField` di dalam pil `surfaceVariant` (1–5 baris), tombol hapus teks
+    48dp yang hanya muncul saat kolom terisi, dan tombol kirim bulat 48dp.
+    Baris konteks di atasnya: "Untuk {nama} · {usia}" dan sisa kuota sebagai
+    **pil tonal** berikon jam pasir + teks tabular; saat sisa kuota ≤ 3 pil
+    berganti ke nada `accentContainer` + ikon peringatan (status tidak pernah
+    hanya warna). Kuota hanya informasi tampilan; server tetap penentu dan
+    input tidak dikunci saat kuota 0.
   - Safety card tetap kartu status (ikon + teks + warna). Setelah "Mengerti"
     kartu menyusut jadi baris "Panduan sudah dibaca", tidak hilang tanpa jejak.
   - Long-press pesan → sheet "Salin teks". Gulir otomatis hanya saat pengguna
-    dekat dasar; tombol "Ke pesan terbaru" muncul saat membaca ke atas.
-    Konten dibatasi 720dp pada tablet.
+    dekat dasar; tombol ke pesan terbaru muncul saat membaca ke atas dan
+    **melebar menjadi pil berlabel "N pesan baru"** (hanya menghitung jawaban
+    asisten yang belum terbaca) bila ada pesan masuk sementara pengguna masih
+    di atas. Pil kembali menjadi ikon setelah pengguna di dasar. Konten
+    dibatasi 720dp pada tablet.
 - **Onboarding** (v2.4): 3 halaman geser. Top bar merek (`AppLogoMark` 40dp
   + nama app + "Lewati" target 48dp) → **stage ilustrasi full-bleed**
   (tinggi 50% area, `surfaceVariant`, sudut bawah `card`, ring + titik

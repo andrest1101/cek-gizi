@@ -13,11 +13,13 @@ import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/growth/domain/entities/anthropometry_index.dart';
 import 'package:cekgizi/features/growth/domain/entities/growth_measurement.dart';
+import 'package:cekgizi/features/growth/presentation/growth_conclusion.dart';
 import 'package:cekgizi/features/growth/presentation/growth_summary.dart';
 import 'package:cekgizi/features/growth/presentation/providers/growth_providers.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/add_measurement_sheet.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/growth_banner.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/growth_chart.dart';
+import 'package:cekgizi/features/growth/presentation/widgets/growth_conclusion_card.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/growth_latest_card.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/status_copy.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/zscore_summary_strip.dart';
@@ -121,6 +123,7 @@ class _GrowthBody extends ConsumerWidget {
                 final sorted = GrowthSummary.sorted(measurements);
                 final latest = sorted.last;
                 final trend = GrowthSummary.trendOf(measurements).trend;
+                final conclusion = GrowthConclusion.from(measurements);
 
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -129,6 +132,10 @@ class _GrowthBody extends ConsumerWidget {
                       GrowthBanner(child: child, latest: latest, trend: trend),
                     ),
                     const SizedBox(height: AppSpacing.lg),
+                    if (conclusion != null) ...[
+                      block(GrowthConclusionCard(conclusion: conclusion)),
+                      const SizedBox(height: AppSpacing.lg),
+                    ],
                     block(
                       GrowthLatestCard(
                         latest: latest,
@@ -326,6 +333,8 @@ class GrowthChartCard extends ConsumerWidget {
                       );
                     },
                   ),
+                  const SizedBox(height: AppSpacing.md),
+                  _ChartReading(latest: latest, index: index),
                   const SizedBox(height: AppSpacing.sm),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -442,6 +451,79 @@ class _LatestValuePill extends StatelessWidget {
   }
 }
 
+/// Bacaan singkat indeks aktif di bawah grafik: status terakhir dalam bahasa
+/// sehari-hari, selalu berpasangan ikon + teks.
+class _ChartReading extends StatelessWidget {
+  const _ChartReading({required this.latest, required this.index});
+
+  final GrowthMeasurement latest;
+  final AnthropometryIndex index;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.colorsOf(context);
+    final status = GrowthStatusCopy.statusOf(latest, index);
+    final copy = GrowthStatusCopy.forIndex(index, status);
+    final category = GrowthStatusCopy.categoryLabel(index, status);
+    final indexLabel = switch (index) {
+      AnthropometryIndex.haz => AppStrings.growthTabLengthHeight,
+      AnthropometryIndex.waz => AppStrings.growthTabWeight,
+      AnthropometryIndex.whz => AppStrings.growthTabWeightHeight,
+    };
+    final (icon, toneColor) = switch (copy.tone) {
+      StatusTone.good => (Icons.check_circle_rounded, colors.statusGood),
+      StatusTone.watch => (Icons.info_rounded, colors.statusWatchText),
+      StatusTone.alert => (Icons.warning_rounded, colors.statusAlert),
+    };
+    final label = '$indexLabel: $category';
+
+    return Semantics(
+      container: true,
+      label: '${AppStrings.growthChartReadingTitle}. $label. ${copy.body}',
+      child: ExcludeSemantics(
+        child: Container(
+          key: const Key('growth-chart-reading'),
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: AppSurfaces.sunken(context),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Icon(icon, size: 20, color: toneColor),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: AppTextStyles.label.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      copy.body,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: colors.textSecondary,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ChartEmpty extends StatelessWidget {
   const _ChartEmpty();
 
@@ -518,6 +600,17 @@ class _ChartLegend extends StatelessWidget {
             height: 12,
             decoration: BoxDecoration(
               color: colors.statusGood.withValues(alpha: 0.28),
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+        ),
+        _LegendItem(
+          label: AppStrings.growthLegendBandWatch,
+          swatch: Container(
+            width: 14,
+            height: 12,
+            decoration: BoxDecoration(
+              color: colors.statusWatch.withValues(alpha: 0.28),
               borderRadius: BorderRadius.circular(3),
             ),
           ),
@@ -680,7 +773,7 @@ class _MeasurementTileState extends ConsumerState<_MeasurementTile> {
             expanded: _expanded,
             label:
                 '$value. $category. '
-                '${_expanded ? AppStrings.actionClose : AppStrings.growthHistoryTitle}',
+                '${_expanded ? AppStrings.growthDetailCloseSemantics : AppStrings.growthDetailOpenSemantics}',
             child: Material(
               color: Colors.transparent,
               child: InkWell(

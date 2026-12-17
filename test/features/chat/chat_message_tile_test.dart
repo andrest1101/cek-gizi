@@ -69,6 +69,9 @@ void main() {
         expect(find.textContaining('**'), findsNothing);
         expect(find.textContaining('- '), findsNothing);
         expect(find.text('22.23'), findsOneWidget);
+        // Aksi salin tersedia langsung di lembar (v4.3), bukan hanya
+        // lewat long-press.
+        expect(find.text(AppStrings.tanyaCopy), findsOneWidget);
 
         // Lembar memakai `surface` (bukan background) sebagai penanda jawaban.
         final card = tester.widget<Container>(
