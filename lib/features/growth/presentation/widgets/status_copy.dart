@@ -1,5 +1,6 @@
 import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/features/growth/domain/entities/anthropometry_index.dart';
+import 'package:cekgizi/features/growth/domain/entities/growth_measurement.dart';
 
 /// Nada status (PRD §7.2: warna status tidak pernah sinyal tunggal -
 /// selalu disertai ikon dan teks).
@@ -178,6 +179,16 @@ abstract final class GrowthStatusCopy {
   /// Nada status untuk tanpa memanggil copy (mis. pill riwayat).
   static StatusTone toneOf(AnthropometryIndex index, String? code) =>
       forIndex(index, code).tone;
+
+  /// Kode status resmi untuk satu indeks pada pengukuran tertentu.
+  static String? statusOf(
+    GrowthMeasurement measurement,
+    AnthropometryIndex index,
+  ) => switch (index) {
+    AnthropometryIndex.haz => measurement.statusHaz,
+    AnthropometryIndex.waz => measurement.statusWaz,
+    AnthropometryIndex.whz => measurement.statusWhz,
+  };
 
   /// Kategori resmi siap tampil; out-of-range → "Di luar rentang wajar".
   static String categoryLabel(AnthropometryIndex index, String? code) {
