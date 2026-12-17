@@ -3,13 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
+import 'package:cekgizi/core/theme/app_text_styles.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
+import 'package:cekgizi/features/chat/presentation/widgets/tanya_ai_mark.dart';
 
-/// Indikator "CekGizi sedang menjawab" - tiga titik bergantian menyala.
+/// Indikator "Tanya Gizi sedang menjawab" - mark kecil, tiga titik bergantian
+/// menyala, dan label singkat.
 ///
-/// Mengikuti bentuk jawaban asisten (lembar `surface` ber-border) tetapi
-/// menyusut selebar isinya, tanpa avatar dan tanpa nama agar identitas tidak
-/// berulang. Hormati `MediaQuery.disableAnimations` (titik statis).
+/// Mengikuti bentuk jawaban asisten (lembar `surface` ber-border) supaya
+/// percakapan tetap satu bahasa visual. Hormati
+/// `MediaQuery.disableAnimations` (titik statis).
 class TypingIndicator extends StatefulWidget {
   const TypingIndicator({super.key});
 
@@ -81,12 +84,27 @@ class _TypingIndicatorState extends State<TypingIndicator>
           ),
           decoration: BoxDecoration(
             color: colors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.control + 4),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: colors.outline, width: 1),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            children: [for (var i = 0; i < 3; i++) dot(i)],
+            children: [
+              const TanyaAiMark(size: 16),
+              const SizedBox(width: AppSpacing.sm),
+              for (var i = 0; i < 3; i++) dot(i),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text(
+                  AppStrings.tanyaTypingLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.label.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

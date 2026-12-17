@@ -792,15 +792,20 @@ abstract final class AppStrings {
   static const tanyaInputHint = 'Tulis pertanyaan...';
   static const tanyaInputSemantics = 'Tulis pertanyaan tentang gizi anak';
   static const tanyaSendSemantics = 'Kirim pertanyaan';
+  static const tanyaEmptyEyebrow = 'ASISTEN EDUKASI';
   static const tanyaEmptyTitle = 'Tanya apa saja tentang gizi anak';
   static const tanyaEmptyBody =
       'Misalnya soal MPASI, anak pilih-pilih makanan, atau porsi makan. '
       'Jawaban bersifat edukasi umum.';
   static const tanyaQuickChipsTitle = 'Mulai dari pertanyaan ini';
   static const tanyaChipMpasi = 'Ide MPASI untuk bayi 1 tahun';
+  static const tanyaChipMpasiHint = 'Contoh menu dan tekstur';
   static const tanyaChipPickyEater = 'Anak susah makan sayur';
+  static const tanyaChipPickyEaterHint = 'Strategi saat anak menolak';
   static const tanyaChipSnack = 'Camilan sehat untuk anak';
+  static const tanyaChipSnackHint = 'Ide camilan di antara waktu makan';
   static const tanyaChipMilk = 'Berapa banyak susu untuk anak';
+  static const tanyaChipMilkHint = 'Panduan porsi dan jadwal';
   static const tanyaDeleteHistory = 'Hapus riwayat chat';
   static const tanyaDeleteConfirmTitle = 'Hapus riwayat chat?';
   static const tanyaDeleteConfirmBody =
@@ -820,6 +825,9 @@ abstract final class AppStrings {
       'Riwayat belum tersimpan. Periksa koneksi internet kamu.';
   static const tanyaSyncRetry = 'Simpan lagi';
   static const tanyaFollowupsTitle = 'Lanjutkan bertanya';
+  static const tanyaTypingLabel = 'Sedang menyusun jawaban...';
+  static const tanyaInputClear = 'Hapus teks';
+  static String tanyaNewMessagesCount(int count) => '$count pesan baru';
   static const tanyaCopy = 'Salin teks';
   static const tanyaCopyDone = 'Teks disalin.';
   static const tanyaToday = 'Hari ini';
@@ -827,6 +835,25 @@ abstract final class AppStrings {
   static const tanyaScrollToLatest = 'Ke pesan terbaru';
   static const tanyaPrivacyNote =
       'Percakapan tersimpan di akun ini dan bisa dihapus kapan saja.';
+  static const tanyaAboutTitle = 'Tentang Tanya Gizi';
+  static const tanyaAboutSubtitle = 'Cara kerja dan batas aman asisten.';
+  static const tanyaAboutEducationTitle = 'Jawaban untuk belajar';
+  static const tanyaAboutEducationBody =
+      'Tanya Gizi membantu kamu belajar soal gizi anak. Jawabannya edukasi '
+      'umum, bukan diagnosis atau resep obat.';
+  static const tanyaAboutPrivacyTitle = 'Data yang dikirim';
+  static const tanyaAboutPrivacyBody =
+      'Hanya usia (bulan) dan jenis kelamin anak yang dikirim ke layanan AI. '
+      'Nama, tanggal lahir, dan foto tidak ikut.';
+  static const tanyaAboutQuotaTitle = 'Kuota harian';
+  static String tanyaAboutQuotaBody() =>
+      'Maksimal ${AppConfig.chatDailyLimit} pertanyaan per hari, dihitung '
+      'per hari WIB. Sisa kuota tampil di kotak tulis.';
+  static const tanyaAboutEmergencyTitle = 'Kalau darurat';
+  static const tanyaAboutEmergencyBody =
+      'Untuk kejang, sesak, tersedak, atau kondisi darurat lain, hubungi 112 '
+      'atau bawa anak ke IGD terdekat.';
+  static const tanyaAboutClose = 'Mengerti';
   static String tanyaComposerContext(String name, String age) =>
       'Untuk $name · $age';
   static String tanyaTimeSemantics(String time) => 'Pukul $time';
@@ -884,7 +911,6 @@ abstract final class AppStrings {
   static const navAccount = 'Akun';
 
   /// Tanya Gizi bukan lagi tab - dibuka dari bubble mengambang.
-  static const tanyaBubbleLabel = 'Tanya gizi';
   static const tanyaBubbleSemantics = 'Buka Tanya Gizi';
 
   // â”€â”€ Beranda â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

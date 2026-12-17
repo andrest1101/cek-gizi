@@ -115,6 +115,7 @@ flutter:
     - assets/avatars/
     # Foto dekoratif fallback untuk hero Beranda; referensi desain berada di docs/design.
     - assets/images/hero_child.webp
+    - assets/images/Maskot_logo_Ai_Cek-Gizi.png
 
   fonts:
     - family: PlusJakartaSans

@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/theme/app_layout.dart';
+import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
+import 'package:cekgizi/core/theme/app_text_styles.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/core/time/chat_dates.dart';
 import 'package:cekgizi/features/chat/domain/entities/assistant_reply.dart';
@@ -18,6 +20,7 @@ import 'package:cekgizi/features/chat/presentation/widgets/chat_header.dart';
 import 'package:cekgizi/features/chat/presentation/widgets/chat_message_tile.dart';
 import 'package:cekgizi/features/chat/presentation/widgets/chat_notice.dart';
 import 'package:cekgizi/features/chat/presentation/widgets/safety_card.dart';
+import 'package:cekgizi/features/chat/presentation/widgets/tanya_about_sheet.dart';
 import 'package:cekgizi/features/chat/presentation/widgets/typing_indicator.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/shared/widgets/botanical_backdrop.dart';
@@ -31,8 +34,10 @@ import 'package:cekgizi/shared/widgets/skeleton.dart';
 /// sinkronisasi riwayat dikelola [ChatNotifier]. Penegakan keamanan (red
 /// flag, kuota) ada di Edge Function `ask-nutrition`.
 ///
-/// Tata letak v3.1: header ringkas → percakapan editorial → disclaimer tetap
-/// → kotak tulis dengan konteks anak dan sisa kuota.
+/// Tata letak v4.3: header ringkas → percakapan editorial (kartu sambutan,
+/// jawaban dengan aksi salin, indikator mengetik berlabel) → disclaimer tetap
+/// → kotak tulis mengambang dengan konteks anak dan sisa kuota. Menu header
+/// membuka "Tentang Tanya Gizi" dan hapus riwayat.
 class TanyaScreen extends ConsumerStatefulWidget {
   const TanyaScreen({super.key});
 
@@ -46,6 +51,7 @@ class _TanyaScreenState extends ConsumerState<TanyaScreen> {
   final _scrollController = ScrollController();
   bool _canSend = false;
   bool _showJumpToLatest = false;
+  int _newMessageCount = 0;
 
   /// Jarak gulir (dari bawah) yang dianggap "pengguna sedang membaca ke atas".
   static const double _jumpThreshold = 240;
@@ -76,9 +82,16 @@ class _TanyaScreenState extends ConsumerState<TanyaScreen> {
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
-    final show = _scrollController.offset > _jumpThreshold;
-    if (show != _showJumpToLatest) {
-      setState(() => _showJumpToLatest = show);
+    final offset = _scrollController.offset;
+    final show = offset > _jumpThreshold;
+    // Tombol tersembunyi = pengguna kembali dekat dasar, jadi tidak ada pesan
+    // baru yang tertinggal di bawah.
+    final clearNew = !show && _newMessageCount > 0;
+    if (show != _showJumpToLatest || clearNew) {
+      setState(() {
+        _showJumpToLatest = show;
+        if (clearNew) _newMessageCount = 0;
+      });
     }
   }
 
@@ -88,8 +101,11 @@ class _TanyaScreenState extends ConsumerState<TanyaScreen> {
     if (preset == null) _controller.clear();
     ref.read(chatMessagesProvider.notifier).sendQuestion(text);
     _focusNode.unfocus();
+    if (_newMessageCount > 0) setState(() => _newMessageCount = 0);
     _scrollToBottom();
   }
+
+  void _showAbout() => showTanyaAboutSheet(context);
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -144,21 +160,40 @@ class _TanyaScreenState extends ConsumerState<TanyaScreen> {
     final chatAsync = ref.watch(chatMessagesProvider);
     final child = ref.watch(selectedChildProvider).value;
     final quotaAsync = ref.watch(remainingChatQuotaProvider);
-    final quotaText = quotaAsync.maybeWhen(
-      data: (value) =>
-          value == null ? null : AppStrings.tanyaQuotaRemaining(value),
+    final quotaRemaining = quotaAsync.maybeWhen(
+      data: (value) => value,
       orElse: () => null,
     );
+    final quotaText = quotaRemaining == null
+        ? null
+        : AppStrings.tanyaQuotaRemaining(quotaRemaining);
 
     // Gulir otomatis hanya bila pengguna sedang dekat dasar percakapan.
     ref.listen(chatMessagesProvider, (previous, next) {
-      final previousCount = previous?.value?.messages.length ?? 0;
-      final nextCount = next.value?.messages.length ?? 0;
-      if (nextCount <= previousCount) return;
+      final previousMessages = previous?.value?.messages ?? const [];
+      final nextMessages = next.value?.messages ?? const [];
+      if (nextMessages.length <= previousMessages.length) return;
       final offset = _scrollController.hasClients
           ? _scrollController.offset
           : 0.0;
-      if (offset < 120) _scrollToBottom();
+      if (offset < 120) {
+        _scrollToBottom();
+        return;
+      }
+      // Hanya jawaban asisten yang dihitung "pesan baru" - pertanyaan yang
+      // baru saja dikirim pengguna sudah diketahuinya.
+      int countOf(List<ChatMessage> messages) => messages
+          .where((message) => message.role == ChatRole.assistant)
+          .length;
+      final added = countOf(nextMessages) - countOf(previousMessages);
+      if (added > 0) {
+        // Tampilkan tombol berlabel "N pesan baru" meski jarak gulir belum
+        // melewati ambang biasa, supaya jawaban masuk tidak luput.
+        setState(() {
+          _newMessageCount += added;
+          _showJumpToLatest = true;
+        });
+      }
     });
 
     final hasMessages = chatAsync.value?.messages.isNotEmpty ?? false;
@@ -184,6 +219,7 @@ class _TanyaScreenState extends ConsumerState<TanyaScreen> {
                     onClose: () => context.pop(),
                     onClearHistory: _confirmClear,
                     canClear: hasMessages,
+                    onAbout: _showAbout,
                   ),
                   Expanded(
                     child: Stack(
@@ -227,7 +263,10 @@ class _TanyaScreenState extends ConsumerState<TanyaScreen> {
                           Positioned(
                             right: AppSpacing.screenPadding,
                             bottom: AppSpacing.md,
-                            child: _JumpToLatest(onPressed: _scrollToBottom),
+                            child: _JumpToLatest(
+                              onPressed: _scrollToBottom,
+                              newMessageCount: _newMessageCount,
+                            ),
                           ),
                       ],
                     ),
@@ -247,6 +286,7 @@ class _TanyaScreenState extends ConsumerState<TanyaScreen> {
                       onSend: () => _send(),
                       childLabel: childLabel,
                       quotaText: quotaText,
+                      quotaLow: quotaRemaining != null && quotaRemaining <= 3,
                     ),
                 ],
               ),
@@ -288,22 +328,27 @@ class _ChatSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenPadding),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenPadding,
+        AppSpacing.xl,
+        AppSpacing.screenPadding,
+        AppSpacing.md,
+      ),
       children: const [
-        Skeleton(width: 90, height: 12, radius: 6),
-        SizedBox(height: AppSpacing.lg),
-        Skeleton(width: 250, height: 16),
+        Skeleton(height: 148, radius: AppRadius.card + 4),
+        SizedBox(height: AppSpacing.xxl),
+        Skeleton(width: 150, height: 12),
         SizedBox(height: AppSpacing.sm),
-        Skeleton(width: 210, height: 16),
+        Skeleton(height: 64, radius: AppRadius.control + 4),
+        SizedBox(height: AppSpacing.sm),
+        Skeleton(height: 64, radius: AppRadius.control + 4),
         SizedBox(height: AppSpacing.xxl),
         Align(
           alignment: Alignment.centerRight,
           child: Skeleton(width: 180, height: 48, radius: 18),
         ),
         SizedBox(height: AppSpacing.xxl),
-        Skeleton(width: 240, height: 16),
-        SizedBox(height: AppSpacing.sm),
-        Skeleton(width: 190, height: 16),
+        Skeleton(height: 120, radius: AppRadius.card),
       ],
     );
   }
@@ -421,28 +466,73 @@ class _ChatBody extends ConsumerWidget {
   }
 }
 
+/// Tombol "ke pesan terbaru". Saat ada pesan baru yang masuk sementara
+/// pengguna membaca ke atas, tombol melebar menjadi pil berlabel jumlah pesan
+/// supaya kehadirannya tidak hanya bergantung pada warna.
 class _JumpToLatest extends StatelessWidget {
-  const _JumpToLatest({required this.onPressed});
+  const _JumpToLatest({required this.onPressed, required this.newMessageCount});
 
   final VoidCallback onPressed;
+  final int newMessageCount;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
-    return Container(
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(
-        color: colors.surface,
-        shape: BoxShape.circle,
-        border: Border.all(color: colors.outline, width: 1),
-      ),
-      child: IconButton(
-        tooltip: AppStrings.tanyaScrollToLatest,
-        onPressed: onPressed,
-        icon: Icon(
-          Icons.keyboard_arrow_down_rounded,
-          color: colors.textSecondary,
+    final hasNewMessages = newMessageCount > 0;
+    final newLabel = AppStrings.tanyaNewMessagesCount(newMessageCount);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      side: BorderSide(color: colors.outline, width: 1),
+    );
+
+    return Semantics(
+      button: true,
+      label: hasNewMessages
+          ? '$newLabel. ${AppStrings.tanyaScrollToLatest}'
+          : AppStrings.tanyaScrollToLatest,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: AppStrings.tanyaScrollToLatest,
+        child: Material(
+          color: colors.surface,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            customBorder: shape,
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              padding: EdgeInsets.symmetric(
+                horizontal: hasNewMessages ? AppSpacing.md : 0,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: hasNewMessages
+                    ? [
+                        Icon(
+                          Icons.arrow_downward_rounded,
+                          size: 18,
+                          color: colors.primary,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(
+                          newLabel,
+                          style: AppTextStyles.label.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ]
+                    : [
+                        Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: colors.textSecondary,
+                        ),
+                      ],
+              ),
+            ),
+          ),
         ),
       ),
     );
