@@ -205,16 +205,21 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   tone, legenda 8 kelompok pangan (dua kolom) versi ringkas: satu kunci
   ikon + teks `Tercatat`/`Belum tercatat`, tiap ubin hanya logo + nama + ikon
   status (ubin tercatat berlatar lebih terang, nama tebal; belum tercatat
-  redup berikon lingkaran), sehingga kartu tidak memanjang ke bawah; status
-  protein hewani sebagai `StatusStrip`, dan CTA ≥52dp. Strip 7 hari → kartu pertumbuhan beserta tautan
+  redup berikon lingkaran). Semua ubin memakai tinggi minimum seragam 52dp
+  dengan konten rata tengah vertikal, jadi ASI yang namanya satu baris tetap
+  setinggi ubin lain; label vitamin A ditulis `Buah/sayur vit A` agar tidak
+  ambigu dengan `Buah/sayur lain`. Kartu tidak mengulang strip protein hewani
+  di Beranda (status itu tetap ada di panel Makan), sehingga tidak memanjang
+  ke bawah; CTA ≥52dp. Strip 7 hari → kartu pertumbuhan beserta tautan
   “Lihat perkembangan” → tips. Dekorasi tidak interaktif dan dikecualikan
   dari semantik.
 - **Makan** (v4.1): header editorial + segmen Hari ini/Riwayat tetap ikut
   menggulir; **tanpa** pil identitas anak (ganti anak hanya di Beranda, lihat
   §8a). Panel ringkasan menampilkan ring
   ringkas, legenda 8/7 kelompok versi kompak (satu kunci status di atas grid;
-  tiap ubin: logo, nama, ikon ceklis/lingkaran dengan permukaan berbeda, tanpa
-  mengulang teks status; aman di 360dp @1,3) dan status protein dengan ikon +
+  tiap ubin: logo, nama, ikon ceklis/lingkaran dengan permukaan berbeda dan
+  tinggi minimum seragam 52dp, tanpa mengulang teks status; label
+  `Buah/sayur vit A`; aman di 360dp @1,3) dan status protein dengan ikon +
   teks.
   `CapturePanel` mempertahankan privasi dan alur, tetapi CTA “Foto makanan”
   menjadi dominan dengan jalur manual sekunder. Sheet **Catat manual** punya

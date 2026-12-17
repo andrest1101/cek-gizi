@@ -419,7 +419,7 @@ abstract final class AppStrings {
   static const groupDairyShort = 'Susu & olahan';
   static const groupFleshShort = 'Lauk hewani';
   static const groupEggsShort = 'Telur';
-  static const groupVitAFruitVegShort = 'Buah/sayur A';
+  static const groupVitAFruitVegShort = 'Buah/sayur vit A';
   static const groupOtherFruitVegShort = 'Buah/sayur lain';
   static const groupGrainsTubers = 'Makanan pokok';
   static const groupGrainsTubersExamples = 'Nasi, bubur, kentang, ubi';

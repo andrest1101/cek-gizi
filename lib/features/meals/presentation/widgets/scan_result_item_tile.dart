@@ -341,11 +341,13 @@ class _GroupPill extends StatelessWidget {
         children: [
           FoodGroupLogo(code: code, size: 20),
           const SizedBox(width: AppSpacing.xs),
-          Text(
-            AppStrings.groupShortLabel(code),
-            style: textTheme.labelMedium?.copyWith(
-              color: colors.textPrimary,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              AppStrings.groupShortLabel(code),
+              style: textTheme.labelMedium?.copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

@@ -407,7 +407,7 @@ void main() {
     expect(asiButton.onPressed, isNotNull);
   });
 
-  testWidgets('hero tetap menampilkan status protein hewani saat tercapai', (
+  testWidgets('hero Beranda tanpa strip protein hewani, status tetap di Makan', (
     tester,
   ) async {
     final child = fakeChild();
@@ -431,8 +431,16 @@ void main() {
       find.text(AppStrings.piringTargetReached),
       scrollable: _berandaScrollable,
     );
-    // Satu status capaian (tidak ganda) + protein hewani tetap terlihat.
+    // Hero tetap satu status capaian, tanpa strip protein yang memanjangkan
+    // kartu ke bawah.
     expect(find.text(AppStrings.piringTargetReached), findsOneWidget);
+    expect(find.text(AppStrings.piringAnimalProteinPresent), findsNothing);
+    expect(find.text(AppStrings.piringAnimalProteinMissing), findsNothing);
+
+    // Status protein tetap tersedia di panel Makan.
+    await tester.tap(find.text(AppStrings.navMakan));
+    await tester.pumpAndSettle();
+    await _scrollTo(tester, find.text(AppStrings.piringAnimalProteinPresent));
     expect(find.text(AppStrings.piringAnimalProteinPresent), findsOneWidget);
   });
 

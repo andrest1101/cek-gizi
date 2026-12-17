@@ -2657,3 +2657,33 @@ gagal simpan, dan foto profil yang gagal tanpa pesan.
   (hanya peringatan LF/CRLF).
 - Tanpa dependency baru; domain/data/migrasi tidak disentuh.
 - Commit belum dijalankan (manual oleh pemilik).
+
+## v4.9 - Kartu Piring Beranda lebih proporsional (2026-12-17)
+
+### Perubahan
+- `GroupLegend`: tiap ubin `Container` memakai `BoxConstraints(minHeight: 52)`
+  + `Alignment.centerLeft` dan key `group-legend-item-<code>`, sehingga ASI
+  (nama satu baris) setinggi ubin lain; seluruh 8 ubin identik di 360dp @1,3.
+- Label pendek vitamin A `Buah/sayur A` -> `Buah/sayur vit A` agar jelas
+  A = vitamin A dan tidak ambigu dengan `Buah/sayur lain`; label penuh
+  `groupLabel` tetap "Buah & sayur vitamin A".
+- `PiringHeroCard`: hapus `StatusStrip` protein hewani beserta `Divider` dan
+  gap terkait sehingga kartu tidak memanjang; status protein tetap di
+  `MakanTodayView` (dan Riwayat).
+- `scan_result_item_tile.dart`: teks pill kelompok dibungkus `Flexible` agar
+  label lebih panjang tidak overflow 0,4px di 360dp @1,3.
+- Tes: `editorial_widgets_test` memastikan tinggi semua ubin sama (>=52dp);
+  `makan_flow_test` memastikan hero Beranda tanpa strip protein dan status
+  tetap ada di Makan.
+- `docs/ui-guidelines.md`: deskripsi legenda, label, dan hero diperbarui.
+
+### Verifikasi (2026-12-17)
+- `flutter analyze` -> No issues found!
+- `flutter test` -> 533/533 passed.
+- `flutter build apk --debug` -> OK (app-debug.apk 243.862.975 byte).
+- `flutter build apk --release` -> OK (app-release.apk 70.758.297 byte, 67,5 MB).
+- DoD 10.1: gradien 0; `Colors.*` di features/shared hanya
+  `Colors.transparent`; tidak ada kunci Gemini literal. `git diff --check`
+  bersih (hanya peringatan LF/CRLF).
+- Tanpa dependency baru; domain/data/migrasi tidak disentuh.
+- Commit belum dijalankan (manual oleh pemilik).

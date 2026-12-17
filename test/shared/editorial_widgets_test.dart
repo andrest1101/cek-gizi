@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/food_group_logo.dart';
 import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
@@ -94,21 +95,22 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
+    const codes = [
+      'breast_milk',
+      'grains_tubers',
+      'legumes_nuts',
+      'dairy',
+      'flesh',
+      'eggs',
+      'vit_a_fruit_veg',
+      'other_fruit_veg',
+    ];
     await pump(
       tester,
       const Padding(
         padding: EdgeInsets.all(40),
         child: GroupLegend(
-          codes: [
-            'breast_milk',
-            'grains_tubers',
-            'legumes_nuts',
-            'dairy',
-            'flesh',
-            'eggs',
-            'vit_a_fruit_veg',
-            'other_fruit_veg',
-          ],
+          codes: codes,
           met: {'breast_milk', 'eggs'},
           columns: 2,
         ),
@@ -118,6 +120,16 @@ void main() {
     final size = tester.getSize(find.byType(GroupLegend));
     // Sebelumnya (status teks di tiap ubin) legenda memakan ±440dp.
     expect(size.height, lessThan(300));
+    // Semua ubin wajib sama tinggi, termasuk ASI yang namanya satu baris.
+    final heights = [
+      for (final code in codes)
+        tester.getRect(find.byKey(ValueKey('group-legend-item-$code'))).height,
+    ];
+    for (final height in heights) {
+      expect(height, closeTo(heights.first, 0.01));
+      expect(height, greaterThanOrEqualTo(52));
+    }
+    expect(find.text(AppStrings.groupVitAFruitVegShort), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
