@@ -198,7 +198,6 @@ class _GroupChecklistRow extends ConsumerWidget {
                   logged: logged,
                   canRemove: canRemove,
                   optional: optional,
-                  isAsi: _isAsi,
                   onLog: () => logFoodGroup(
                     context,
                     ref,
@@ -229,7 +228,6 @@ class _Action extends StatelessWidget {
     required this.logged,
     required this.canRemove,
     required this.optional,
-    required this.isAsi,
     required this.onLog,
     required this.onRemove,
   });
@@ -237,7 +235,6 @@ class _Action extends StatelessWidget {
   final bool logged;
   final bool canRemove;
   final bool optional;
-  final bool isAsi;
   final VoidCallback onLog;
   final VoidCallback onRemove;
 
@@ -290,16 +287,12 @@ class _Action extends StatelessWidget {
       );
     }
 
-    final label = isAsi
-        ? AppStrings.makanAsiActionLog
-        : AppStrings.makanChecklistActionLog;
-
     if (optional) {
       return TextButton.icon(
         onPressed: onLog,
         style: _buttonStyle,
         icon: const Icon(Icons.add_rounded, size: 18),
-        label: Text(label),
+        label: const Text(AppStrings.makanChecklistActionLog),
       );
     }
 
@@ -311,7 +304,7 @@ class _Action extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.padded,
       ),
       icon: const Icon(Icons.add_rounded, size: 18),
-      label: Text(label),
+      label: const Text(AppStrings.makanChecklistActionLog),
     );
   }
 }
