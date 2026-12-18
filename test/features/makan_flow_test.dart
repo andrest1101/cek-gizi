@@ -11,6 +11,7 @@ import 'package:cekgizi/features/children/presentation/providers/children_provid
 import 'package:cekgizi/features/growth/presentation/providers/growth_providers.dart';
 import 'package:cekgizi/features/meals/domain/entities/food_log.dart';
 import 'package:cekgizi/features/meals/presentation/providers/meals_providers.dart';
+import 'package:cekgizi/shared/widgets/group_legend.dart';
 
 import '../fakes.dart';
 
@@ -187,32 +188,38 @@ void main() {
     },
   );
 
-  testWidgets('ASI: tombol Catat/Hapus ASI bekerja eksplisit', (tester) async {
+  testWidgets('ASI: tombol Catat/Hapus bekerja eksplisit', (tester) async {
     final child = fakeChild();
     await _pumpApp(tester, child: child);
 
     await tester.tap(find.text(AppStrings.navMakan));
     await tester.pumpAndSettle();
 
-    // Baris ASI ada di bawah panel; gulir ke sana.
-    await _scrollTo(tester, find.text(AppStrings.makanAsiActionLog));
+    final asiAction = find.byKey(const ValueKey('group-action-breast_milk'));
+    final asiLogLabel = find.descendant(
+      of: asiAction,
+      matching: find.text(AppStrings.makanChecklistActionLog),
+    );
 
-    // Tap "Catat ASI" → tombol berubah menjadi "Tercatat".
-    expect(find.text(AppStrings.makanAsiActionLog), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('group-action-breast_milk')));
+    // Baris ASI ada di bawah panel; gulir ke sana.
+    await _scrollTo(tester, asiAction);
+
+    // Tap "Catat" (sama seperti kelompok lain) → tombol "Tercatat".
+    expect(asiLogLabel, findsOneWidget);
+    await tester.tap(asiAction);
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.makanAsiLogged), findsOneWidget);
     expect(find.text(AppStrings.makanAsiLoggedFeedback), findsOneWidget);
 
-    // Ketuk tombol "Hapus ASI" → catatan ASI dihapus (tanpa scroll).
-    await tester.tap(find.byKey(const ValueKey('group-action-breast_milk')));
+    // Ketuk tombol "Hapus" → catatan ASI dihapus (tanpa scroll).
+    await tester.tap(asiAction);
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.makanAsiActionLog), findsOneWidget);
+    expect(asiLogLabel, findsOneWidget);
     expect(find.text(AppStrings.makanAsiSubtitle), findsOneWidget);
 
     // Catat lagi → entri ASI tampil di diary (scroll ke bawah).
-    await tester.tap(find.byKey(const ValueKey('group-action-breast_milk')));
+    await tester.tap(asiAction);
     await tester.pumpAndSettle();
     await _scrollTo(tester, find.text('ASI'));
     expect(find.text('ASI'), findsOneWidget);
@@ -235,9 +242,16 @@ void main() {
     // Grid kelompok pangan TIDAK tampil; catatan ASI eksklusif tampil.
     expect(find.text(AppStrings.makanGridTitle), findsNothing);
     expect(find.text(AppStrings.asiExclusiveTitle), findsOneWidget);
-    // Tombol catat ASI tetap bisa dipakai.
-    await _scrollTo(tester, find.text(AppStrings.makanAsiActionLog));
-    expect(find.text(AppStrings.makanAsiActionLog), findsOneWidget);
+    // Tombol catat ASI tetap bisa dipakai, dengan label yang sama ("Catat").
+    final asiAction = find.byKey(const ValueKey('group-action-breast_milk'));
+    await _scrollTo(tester, asiAction);
+    expect(
+      find.descendant(
+        of: asiAction,
+        matching: find.text(AppStrings.makanChecklistActionLog),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('tips hari ini tampil saat kelompok belum tercapai', (
@@ -285,9 +299,13 @@ void main() {
 
       await tester.tap(find.text(AppStrings.navMakan));
       await tester.pumpAndSettle();
-      // Panel kamera berada di atas panel ringkasan - gulir dulu.
+      // Legenda ringkasan tidak lagi diduplikasi di Makan; checklist tetap
+      // satu-satunya daftar kelompok.
+      expect(find.byType(GroupLegend), findsNothing);
+      // Panel kamera berada di atas strip status - gulir dulu.
       await _scrollTo(tester, find.text(AppStrings.makanTodayProgress(1, 8)));
       expect(find.text(AppStrings.makanTodayProgress(1, 8)), findsOneWidget);
+      expect(find.text(AppStrings.piringAnimalProteinMissing), findsOneWidget);
 
       await _scrollTo(tester, find.text(AppStrings.groupGrainsTubersShort));
       await tester.tap(find.text(AppStrings.groupGrainsTubersShort));
@@ -339,7 +357,6 @@ void main() {
       // Hari ini tetap kosong; catatan kemarin tidak masuk hitungan.
       await _scrollTo(tester, find.text(AppStrings.makanTodayEmpty));
       expect(find.text(AppStrings.makanTodayEmpty), findsOneWidget);
-      expect(find.text('0/8'), findsOneWidget);
       // Item kemarin belum dibangun di bagian Hari ini.
       expect(find.text('Telur dadar kemarin'), findsNothing);
 
@@ -425,8 +442,8 @@ void main() {
     expect(find.text(AppStrings.makanAsiSecondaryNote), findsOneWidget);
     final asiButton = tester.widget<TextButton>(
       find
-          .ancestor(
-            of: find.text(AppStrings.makanAsiActionLog),
+          .descendant(
+            of: find.byKey(const ValueKey('group-action-breast_milk')),
             matching: find.byWidgetPredicate((widget) => widget is TextButton),
           )
           .first,

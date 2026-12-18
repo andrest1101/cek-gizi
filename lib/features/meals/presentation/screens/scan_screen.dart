@@ -21,7 +21,7 @@ import 'package:cekgizi/features/meals/domain/entities/meal_scan.dart';
 import 'package:cekgizi/features/meals/presentation/providers/scan_providers.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/manual_food_sheet.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/meal_scan_result_sheet.dart';
-import 'package:cekgizi/shared/illustrations/plate_viewfinder_illustration.dart';
+import 'package:cekgizi/features/meals/presentation/widgets/plate_scan_guide.dart';
 
 /// Layar scanner makanan (PRD §6.4): viewfinder berbentuk piring.
 ///
@@ -318,7 +318,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const PlateViewfinderIllustration(size: 116),
+                            const PlateScanGuide(size: 116),
                             const SizedBox(height: AppSpacing.md),
                             CircularProgressIndicator(
                               color: colors.accent,
@@ -439,7 +439,7 @@ class _PlateOverlay extends StatelessWidget {
                 child: SizedBox(
                   width: size,
                   height: size,
-                  child: PlateViewfinderIllustration(size: size, onCamera: true),
+                  child: PlateScanGuide(size: size),
                 ),
               );
             },

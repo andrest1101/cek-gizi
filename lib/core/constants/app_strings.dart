@@ -500,12 +500,9 @@ abstract final class AppStrings {
 
   // ASI.
   static const makanAsiToday = 'ASI hari ini';
-  static const makanAsiSubtitle =
-      'Cukup satu tanda untuk hari ini. Tidak perlu menghitung berapa disusukan.';
+  static const makanAsiSubtitle = 'Cukup satu tanda untuk hari ini.';
   static const makanAsiSecondaryNote =
-      'ASI tetap boleh dicatat, tetapi tidak dihitung pada target usia ini.';
-  static const makanAsiActionLog = 'Catat ASI';
-  static const makanAsiActionRemove = 'Hapus catatan ASI';
+      'Boleh dicatat, tidak dihitung di usia ini.';
   static const makanAsiLogged = 'ASI tercatat hari ini';
   static const makanAsiLoggedFeedback = 'ASI hari ini tercatat.';
   static const makanAsiRemovedFeedback = 'Catatan ASI hari ini dihapus.';

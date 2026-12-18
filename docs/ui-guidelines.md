@@ -167,8 +167,11 @@ Kedalaman berasal dari perbedaan tone 1 langkah + hairline, bukan shadow.
 Ilustrasi bergaya garis (`ChatIllustration`, `EmptyPlateIllustration`,
 `SeedlingIllustration`, `PlateViewfinderIllustration`,
 `OnboardingGrowthIllustration`, `OnboardingGuidanceIllustration`) memakai
-token warna, bukan file gambar raster. `PlateViewfinderIllustration` punya dua
-mode: `onHero` (panel Makan) dan `onCamera` (latar preview terbalik).
+token warna, bukan file gambar raster. `PlateViewfinderIllustration` dipakai
+di onboarding (mode `onHero` tetap tersedia). Overlay kamera pemindai memakai
+`PlateScanGuide`: lingkaran piring bersih, sudut bingkai kamera, dan garis
+pindai halus yang ikut `AppMotion.of` (berhenti di tengah saat kurangi
+animasi), tanpa bentuk makanan clip-art agar menyatu dengan preview kamera.
 `OnboardingGrowthIllustration` **tanpa angka/label** — pita SD + garis tren
 saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
 
@@ -209,18 +212,18 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   dengan konten rata tengah vertikal, jadi ASI yang namanya satu baris tetap
   setinggi ubin lain; label vitamin A ditulis `Buah/sayur vit A` agar tidak
   ambigu dengan `Buah/sayur lain`. Kartu tidak mengulang strip protein hewani
-  di Beranda (status itu tetap ada di panel Makan), sehingga tidak memanjang
+  di Beranda (status itu tetap ada di strip Makan), sehingga tidak memanjang
   ke bawah; CTA ≥52dp. Strip 7 hari → kartu pertumbuhan beserta tautan
   “Lihat perkembangan” → tips. Dekorasi tidak interaktif dan dikecualikan
   dari semantik.
 - **Makan** (v4.1): header editorial + segmen Hari ini/Riwayat tetap ikut
   menggulir; **tanpa** pil identitas anak (ganti anak hanya di Beranda, lihat
-  §8a). Panel ringkasan menampilkan ring
-  ringkas, legenda 8/7 kelompok versi kompak (satu kunci status di atas grid;
-  tiap ubin: logo, nama, ikon ceklis/lingkaran dengan permukaan berbeda dan
-  tinggi minimum seragam 52dp, tanpa mengulang teks status; label
-  `Buah/sayur vit A`; aman di 360dp @1,3) dan status protein dengan ikon +
-  teks.
+  §8a). Ringkasan hari ini sengaja **tidak** menduplikasi hero Beranda: tanpa
+  ring, legenda kelompok, atau catatan target. Yang tampil hanya strip ringkas
+  berisi teks progres (`n dari m kelompok` / belum ada kelompok tercatat),
+  status protein hewani, dan status ASI (usia 6–23 bulan), semuanya dengan
+  ikon + teks dan aman di 360dp @1,3. Checklist kelompok di bawahnya adalah
+  satu-satunya daftar 8/7 kelompok yang bisa dicatat/dihapus.
   `CapturePanel` mempertahankan privasi dan alur, tetapi CTA “Foto makanan”
   menjadi dominan dengan jalur manual sekunder. Sheet **Catat manual** punya
   kolom pencarian daftar pangan lokal (`foods_id.json`): memilih hasil mengisi

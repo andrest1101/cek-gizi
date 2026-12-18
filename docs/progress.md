@@ -2720,3 +2720,23 @@ gagal simpan, dan foto profil yang gagal tanpa pesan.
 - `FoodSafetyMatcher` yang ada langsung mencocokkan pemicu tersebut tanpa perubahan kode produksi; nama item seperti "Ayam geprek sambal", "Sambal", "cabai", "cabe rawit", dan "Ayam goreng" kini memicu aturan pedas/gorengan sesuai usia (<24 bulan).
 - Tes: `test/features/meals/food_safety_matcher_test.dart` (kasus generik + skenario scan nasi/ayam geprek sambal/timun), `test/features/meals/manual_food_sheet_test.dart`, dan `test/features/scan_safety_test.dart` (item "Ayam geprek sambal" memicu pedas + gorengan dan detail keduanya aman di 360dp @1,3).
 - Verifikasi (2026-12-18): `flutter analyze` -> No issues found!; `flutter test` -> 570/570 passed; DoD 10.1: gradien 0, `Colors.*` di features/shared hanya `Colors.transparent`, tidak ada kunci Gemini literal; `git diff --check` bersih. Tanpa dependency baru; `assets/data/foods_id.json` tidak disentuh; commit manual oleh pemilik.
+
+### Rampingkan tab Makan (2026-12-18)
+- Keputusan pemilik: panel ringkasan `_TodayPanel` di tab Makan (ring progres, legenda kelompok, catatan target) dihapus karena menduplikasi hero "Piring Hari Ini" di Beranda.
+- Status protein hewani dan ASI (6-23 bulan) dipindah menjadi strip ringkas (`StatusStrip`, ikon + teks) di atas checklist; teks progres `n dari m kelompok` tetap ada sebagai satu baris. Checklist kelompok tetap satu-satunya daftar yang bisa dicatat/dihapus (PRD §6.4).
+- Tanpa fitur pengganti; tidak ada perubahan data/domain, dependency, atau PRD. `PiringHeroCard` dan `GroupLegend` tetap dipakai di Beranda.
+- Tes: `makan_flow_test.dart` menghapus asersi teks tengah ring `0/8`, menambah penjaga `GroupLegend` tidak tampil di Makan, dan memastikan strip protein tetap tampil; tes layout 360dp @1,3 dan tablet tetap lulus.
+- `docs/ui-guidelines.md`: bagian Makan diperbarui (tanpa panel duplikat).
+- Verifikasi (2026-12-18): `flutter analyze` -> No issues found!; `flutter test` -> 570/570 passed; DoD 10.1: gradien 0, `Colors.*` di features/shared hanya `Colors.transparent`, tidak ada kunci Gemini literal; `git diff --check` bersih. Commit manual oleh pemilik.
+
+### Selaraskan aksi dan teks ASI di checklist (2026-12-18)
+- Tombol aksi baris ASI memakai label yang sama dengan kelompok lain: "Catat" (bukan "Catat ASI"); konstanta aksi khusus ASI yang tidak terpakai dihapus dan `_Action` tidak lagi punya cabang khusus ASI.
+- Teks baris ASI dipersingkat agar tidak terpotong dua baris: "Cukup satu tanda untuk hari ini." dan catatan sekunder usia 24-59 bulan "Boleh dicatat, tidak dihitung di usia ini.".
+- Tes `makan_flow_test.dart` memakai key `group-action-breast_milk` (bukan teks tombol) agar tetap jelas saat semua baris berlabel "Catat".
+- Verifikasi (2026-12-18): `flutter analyze` -> No issues found!; `flutter test` -> 570/570 passed; DoD 10.1: gradien 0, `Colors.*` di features/shared hanya `Colors.transparent`, tidak ada kunci Gemini literal; `git diff --check` bersih. Commit manual oleh pemilik.
+
+### Panduan bidik pemindai yang lebih profesional (2026-12-18)
+- Overlay kamera dan status memuat di `ScanScreen` tidak lagi memakai ilustrasi piring berisi nasi/telur/daun (`PlateViewfinderIllustration`), yang tampak seperti clip-art di atas preview. Diganti `PlateScanGuide` (`lib/features/meals/presentation/widgets/plate_scan_guide.dart`): lingkaran piring dua cincin, empat sudut bingkai kamera, dan garis pindai oranye yang bergerak naik-turun di dalam piring.
+- `PlateScanGuide` murni `CustomPainter` dengan token tema (tanpa gradien/warna literal/aset raster), menghormati `AppMotion.of` (saat kurangi animasi, garis berhenti di tengah). Mode `onCamera` di `PlateViewfinderIllustration` dihapus karena tidak lagi dipakai; ilustrasi tetap dipakai onboarding dan mode `onHero` dipertahankan.
+- Tes baru `test/features/scan_guide_test.dart`: ukuran 96/160/288 dp pada tema terang & gelap tanpa exception, serta `pumpAndSettle` berhasil saat kurangi animasi aktif.
+- Verifikasi (2026-12-18): `flutter analyze` -> No issues found!; `flutter test` -> 573/573 passed; DoD 10.1: gradien 0, `Colors.*` di features/shared hanya `Colors.transparent`, tidak ada kunci Gemini literal; `git diff --check` bersih. Commit manual oleh pemilik.

@@ -4,31 +4,27 @@ import 'package:flutter/material.dart';
 
 import 'package:cekgizi/core/theme/app_theme.dart';
 
-/// Ilustrasi "piring dipindai" untuk panel pemindai (PRD v2.2).
+/// Ilustrasi "piring dipindai" untuk onboarding (PRD v2.2).
 ///
 /// Flat-lay piring dengan isi yang **heterogen & asimetris**: tumpukan nasi
 /// di kiri bawah, satu lauk (bulat telur) di kanan atas, dan dua daun di
 /// tengah. Tidak ada bentuk berulang sejajar, jadi tidak terbaca seperti
-/// wajah. Sudut bingkai kamera putus-putus tetap dipertahankan.
+/// wajah. Sudut bingkai kamera tetap dipertahankan.
 ///
 /// Murni `CustomPainter` dengan token tema (tanpa PNG). Dekoratif: teks di
-/// sebelahnya selalu membawa makna.
+/// sebelahnya selalu membawa makna. Untuk overlay kamera pemindai, gunakan
+/// `PlateScanGuide` yang lebih bersih.
 class PlateViewfinderIllustration extends StatelessWidget {
   const PlateViewfinderIllustration({
     super.key,
     this.size = 112,
     this.onHero = false,
-    this.onCamera = false,
   });
 
   final double size;
 
   /// True bila digambar di atas permukaan hero hijau tua.
   final bool onHero;
-
-  /// True bila digambar di atas preview kamera (latar terbalik: gelap di
-  /// light, terang di dark). Memakai `onPrimary` agar tetap terbaca.
-  final bool onCamera;
 
   @override
   Widget build(BuildContext context) {
@@ -37,12 +33,7 @@ class PlateViewfinderIllustration extends StatelessWidget {
     final Color plate;
     final Color plateInner;
     final Color accent;
-    if (onCamera) {
-      line = colors.onPrimary;
-      plate = colors.onPrimary.withValues(alpha: 0.16);
-      plateInner = colors.textPrimary.withValues(alpha: 0.32);
-      accent = colors.accent;
-    } else if (onHero) {
+    if (onHero) {
       line = colors.onHeroSurfaceMuted;
       plate = colors.onHeroSurface;
       plateInner = colors.heroTrack;

@@ -17,10 +17,8 @@ import 'package:cekgizi/features/meals/presentation/widgets/food_group_checklist
 import 'package:cekgizi/features/meals/presentation/widgets/food_group_logo.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/food_log_list.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/piring_info_sheet.dart';
-import 'package:cekgizi/features/meals/presentation/widgets/piring_ring.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/makan_header.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/piring_tour_card.dart';
-import 'package:cekgizi/shared/widgets/group_legend.dart';
 import 'package:cekgizi/shared/widgets/status_strip.dart';
 import 'package:cekgizi/shared/illustrations/empty_plate_illustration.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
@@ -79,25 +77,6 @@ class MakanTodayView extends ConsumerWidget {
             ),
           ),
         ] else ...[
-          SectionReveal(
-            child: piringAsync.when(
-              loading: () => const _SummarySkeleton(),
-              // Satu kartu galat untuk ringkasan + checklist di bawah.
-              error: (error, stackTrace) => ErrorCard(
-                message: AppStrings.makanLoadError,
-                onRetry: () => ref.invalidate(piringTodayProvider(child.id)),
-              ),
-              data: (piring) => _TodayPanel(
-                piring: piring,
-                asiCounted: asiCounted,
-                onInfo: () => showPiringInfoSheet(
-                  context,
-                  profile: piring?.profile,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
           const PiringTourCard(),
           const SizedBox(height: AppSpacing.xs),
           _ChecklistHeader(
@@ -107,14 +86,26 @@ class MakanTodayView extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          piringAsync.when(
-            loading: () => const _ChecklistSkeleton(),
-            // Galat sudah ditampilkan oleh panel ringkasan di atas.
-            error: (error, stackTrace) => const SizedBox.shrink(),
-            data: (piring) => FoodGroupChecklist(
-              childId: child.id,
-              piring: piring,
-              asiCounted: asiCounted,
+          SectionReveal(
+            child: piringAsync.when(
+              loading: () => const _TodayStatusSkeleton(),
+              // Satu kartu galat untuk strip status + checklist di bawah.
+              error: (error, stackTrace) => ErrorCard(
+                message: AppStrings.makanLoadError,
+                onRetry: () => ref.invalidate(piringTodayProvider(child.id)),
+              ),
+              data: (piring) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _TodayStatus(piring: piring, asiCounted: asiCounted),
+                  const SizedBox(height: AppSpacing.sm),
+                  FoodGroupChecklist(
+                    childId: child.id,
+                    piring: piring,
+                    asiCounted: asiCounted,
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -150,143 +141,80 @@ class MakanTodayView extends ConsumerWidget {
   }
 }
 
-/// Panel ringkasan "hari ini": ring progres berangka + status protein hewani.
-class _TodayPanel extends StatelessWidget {
-  const _TodayPanel({
-    required this.piring,
-    required this.asiCounted,
-    required this.onInfo,
-  });
+/// Strip status ringkas "hari ini": progres kelompok, protein hewani, dan ASI.
+///
+/// Menggantikan panel ringkasan yang menduplikasi hero Beranda: tanpa ring,
+/// legenda, atau catatan target. Checklist di bawahnya tetap satu-satunya
+/// daftar kelompok yang bisa dicatat/dihapus.
+class _TodayStatus extends StatelessWidget {
+  const _TodayStatus({required this.piring, required this.asiCounted});
 
   final PiringDay? piring;
   final bool asiCounted;
-  final VoidCallback onInfo;
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppTheme.colorsOf(context);
     final piring = this.piring;
-
     if (piring == null) return const SizedBox.shrink();
 
-    final met = piring.countedCount;
-    final total = piring.targetCount;
+    final colors = AppTheme.colorsOf(context);
     final animalPresent = piring.animalProteinPresent;
     final hasLogs = piring.logs.isNotEmpty;
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: AppSurfaces.card(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              PiringProgressRing(
-                met: met,
-                total: total,
-                size: 76,
-                strokeWidth: 9,
-                semanticsLabel: AppStrings.piringGroupsMetSemantics(met, total),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      hasLogs
-                          ? AppStrings.makanTodayProgress(met, total)
-                          : AppStrings.makanTodayEmpty,
-                      style: AppTextStyles.titleMedium.copyWith(
-                        color: colors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      piring.profile == null
-                          ? AppStrings.piringNoProfile
-                          : AppStrings.piringTargetNote(
-                              piring.profile!.targetGroups,
-                              breastMilkNotCounted:
-                                  piring.profile!.countWithoutBreastMilk,
-                            ),
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: AppStrings.piringInfoOpenSemantics,
-                onPressed: onInfo,
-                icon: Icon(
-                  Icons.info_outline_rounded,
-                  color: colors.textSecondary,
-                ),
-              ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          hasLogs
+              ? AppStrings.makanTodayProgress(
+                  piring.countedCount,
+                  piring.targetCount,
+                )
+              : AppStrings.makanTodayEmpty,
+          style: AppTextStyles.bodySmall.copyWith(
+            color: colors.textSecondary,
+            fontWeight: FontWeight.w600,
           ),
-          const SizedBox(height: AppSpacing.md),
-          GroupLegend(
-            codes: piring.targetCodes,
-            met: piring.countedGroups,
-            columns: 2,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        StatusStrip(
+          icon: animalPresent
+              ? Icons.check_circle_rounded
+              : Icons.info_outline_rounded,
+          label: animalPresent
+              ? AppStrings.piringAnimalProteinPresent
+              : AppStrings.piringAnimalProteinMissing,
+          tone: animalPresent
+              ? StatusStripTone.positive
+              : StatusStripTone.attention,
+        ),
+        if (asiCounted) ...[
+          const SizedBox(height: AppSpacing.xs),
+          const StatusStrip(
+            icon: Icons.water_drop_rounded,
+            label: AppStrings.makanAsiToday,
+            tone: StatusStripTone.neutral,
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Divider(height: 1, thickness: 1, color: colors.outline),
-          const SizedBox(height: AppSpacing.md),
-          StatusStrip(
-            icon: animalPresent
-                ? Icons.check_circle_rounded
-                : Icons.info_outline_rounded,
-            label: animalPresent
-                ? AppStrings.piringAnimalProteinPresent
-                : AppStrings.piringAnimalProteinMissing,
-            tone: animalPresent
-                ? StatusStripTone.positive
-                : StatusStripTone.attention,
-          ),
-          if (asiCounted) ...[
-            const SizedBox(height: AppSpacing.sm),
-            const StatusStrip(
-              icon: Icons.water_drop_rounded,
-              label: AppStrings.makanAsiToday,
-              tone: StatusStripTone.neutral,
-            ),
-          ],
         ],
-      ),
+      ],
     );
   }
 }
 
-class _SummarySkeleton extends StatelessWidget {
-  const _SummarySkeleton();
+class _TodayStatusSkeleton extends StatelessWidget {
+  const _TodayStatusSkeleton();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: AppSurfaces.card(context),
-      child: const Row(
-        children: [
-          Skeleton(width: 56, height: 56, radius: 28),
-          SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Skeleton(width: 160, height: 16),
-                SizedBox(height: AppSpacing.sm),
-                Skeleton(height: 12),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Skeleton(width: 120, height: 14),
+        SizedBox(height: AppSpacing.sm),
+        Skeleton(height: 40),
+        SizedBox(height: AppSpacing.xs),
+        Skeleton(height: 40),
+      ],
     );
   }
 }
