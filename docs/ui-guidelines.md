@@ -226,16 +226,27 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   kolom pencarian daftar pangan lokal (`foods_id.json`): memilih hasil mengisi
   nama dan kelompok (tetap bisa diubah), pangan tanpa kelompok meminta pilihan
   manual, dan penanda "belum ditinjau" tampil selama `reviewed_by` null.
-  Pilih pangan dari daftar juga menampilkan peringatan keamanan dari
-  `assets/rules/food_safety_rules.json` (id pasti; teks bebas hasil scan
-  tidak dianjurkan). Diary
+  Peringatan keamanan dari `assets/rules/food_safety_rules.json` dievaluasi
+  untuk nama yang sedang diketik atau dipilih (langsung ke `food_ids` aturan
+  sebagai frasa kata utuh + kecocokan nama/alias katalog via
+  `FoodSafetyMatcher`; termasuk pemicu generik di `food_ids` seperti `sambal`,
+  `cabai`, `cabe`, `ayam-goreng`, dan `ayam-geprek`; teks bebas tanpa
+  kecocokan tidak diberi peringatan).
+  Tampilan ringkas memakai `short_message` per aturan + penanda "Belum
+  ditinjau"; ketuk untuk membuka sheet rincian berisi pesan lengkap, sumber,
+  dan catatan belum ditinjau sekali saja. Aturan yang gagal dimuat menampilkan
+  pesan + tombol Coba lagi. Peringatan tidak memblokir pencatatan. Diary
   memakai thumbnail logo kelompok lokal dan label jenis makan. Data/domain
   tidak berubah.
-- **Riwayat makan** (v3.4): ringkasan 30 hari → strip 7 hari → kartu
-  "Rekap 7 hari" → kalender bulanan → detail hari terpilih.
-  - Kartu rekap: hari tercatat, hari target tercapai, hari protein hewani,
-    dan kelompok paling sering belum terisi (ASI diabaikan); hanya tampil
-    bila ada catatan dalam 7 hari.
+- **Riwayat makan** (v3.5): **satu kartu ringkasan** dengan pemilih rentang
+  `7 hari` / `30 hari` (`SegmentControl`, default 7 hari) → strip 7 hari →
+  kalender bulanan → detail hari terpilih. Tidak ada lagi kartu "Rekap 7 hari"
+  terpisah yang mengulang metrik.
+  - Kartu ringkasan dihitung ulang dari `WeekRecapEvaluator.build(summary,
+    windowDays: rentang)`: hari tercatat, hari target tercapai (hanya hari
+    berprofil usia), hari protein hewani, dan kelompok paling sering belum
+    terisi (ASI diabaikan). Rentang 30 hari memakai ringkasan 30 hari yang
+    sama; metrik bulanan tidak ditampilkan dua kali.
   - Kalender: sel **56 dp**, lingkaran 36 dp, angka `labelLarge` dengan
     `tabularFigures`. Status menempati **jalur sendiri 12 dp** di bawah
     lingkaran (titik 6 dp = ada catatan, centang 12 dp = target tercapai) —
@@ -246,13 +257,22 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
     dengan teks yang boleh terpotong di tengah kata.
   - Tanggal di luar jendela 30 hari atau masa depan tidak bisa dipilih;
     opacity tetap ≥ 0,55 agar masih terbaca.
-- **Sheet hasil scan** (v2.9): review editorial "Periksa isi piring" — item
+- **Sheet hasil scan** (v3.0): review editorial "Periksa isi piring" — item
   tanpa kotak bertumpuk (logo kelompok, nama inline, badge "Perlu dicek",
   pill kelompok, porsi), `showScanGroupPicker` grid 2 kolom maks. 3
   kelompok, tile "+ Tambah makanan", `SegmentControl` jenis makan, dan
   footer sticky dengan pratinjau Piring Hari Ini berbasis aturan (bukan AI).
-  Porsi memakai `Wrap` selebar konten — dilarang `Wrap` di dalam `Row`
-  (penyebab overflow 7,2 px).
+  Peringatan keamanan pangan dicocokkan untuk setiap item (hasil scan maupun
+  item tambahan/edit pengguna) lewat `FoodSafetyMatcher`: aturan cocok
+  langsung ke `food_ids` sebagai frasa kata utuh (termasuk pemicu generik
+  seperti `sambal`/`cabai`/`cabe` serta `ayam-goreng`/`ayam-geprek`) dan/atau
+  nama/alias katalog.
+  Tiap item menampilkan `FoodSafetyNotice` ringkas (ikon + `short_message` +
+  penanda "Belum ditinjau" bila perlu; target sentuh ≥48 dp) dan ketuk membuka
+  `FoodSafetyDetailSheet` (pesan lengkap, sumber, catatan belum ditinjau sekali
+  saja; scrollable, aman di 360dp @1,3). Galat memuat aturan menampilkan
+  pesan + Coba lagi. Porsi memakai `Wrap` selebar konten — dilarang `Wrap`
+  di dalam `Row` (penyebab overflow 7,2 px).
 - **Resep** (v4.1): katalog terkurasi dari `assets/recipes/recipes.json`
   (offline, tanpa jaringan). `EditorialHeader` (“RESEP” + judul + subtitle)
   → penanda jujur **belum ditinjau
