@@ -348,10 +348,37 @@ void main() {
       await _scrollTo(tester, find.text(AppStrings.makanSectionHistory));
       await tester.tap(find.text(AppStrings.makanSectionHistory));
       await tester.pumpAndSettle();
+      // Satu kartu ringkasan dengan pemilih rentang 7/30 hari.
+      final historyScrollable = find
+          .descendant(
+            of: find.byKey(const Key('makan-history-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await _scrollTo(
+        tester,
+        find.text(AppStrings.makanHistorySummaryTitle),
+        scrollable: historyScrollable,
+      );
+      expect(find.text(AppStrings.makanHistorySummaryTitle), findsOneWidget);
+      expect(find.text(AppStrings.makanWeekRecapLogged(1, 7)), findsOneWidget);
+      expect(find.text(AppStrings.makanWeekRecapTarget(0, 1)), findsOneWidget);
+      expect(find.text(AppStrings.makanWeekRecapAnimal(1)), findsOneWidget);
       expect(
-        find.text(AppStrings.makanHistoryDaysWithLogs(1, 30)),
+        find.text(
+          AppStrings.makanWeekRecapMostMissed(
+            AppStrings.groupLabel('grains_tubers'),
+            1,
+          ),
+        ),
         findsOneWidget,
       );
+
+      // Ganti rentang ke 30 hari -> metrik dihitung ulang di kartu yang sama.
+      await tester.tap(find.text(AppStrings.makanHistoryRange30));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.makanWeekRecapLogged(1, 30)), findsOneWidget);
+      expect(find.text(AppStrings.makanHistorySummaryTitle), findsOneWidget);
       final yesterdayFinder = find.byKey(
         ValueKey(
           'week-day-${yesterday.year}-${yesterday.month}-${yesterday.day}',
@@ -407,7 +434,7 @@ void main() {
     expect(asiButton.onPressed, isNotNull);
   });
 
-  testWidgets('hero tetap menampilkan status protein hewani saat tercapai', (
+  testWidgets('hero Beranda tanpa strip protein hewani, status tetap di Makan', (
     tester,
   ) async {
     final child = fakeChild();
@@ -431,8 +458,16 @@ void main() {
       find.text(AppStrings.piringTargetReached),
       scrollable: _berandaScrollable,
     );
-    // Satu status capaian (tidak ganda) + protein hewani tetap terlihat.
+    // Hero tetap satu status capaian, tanpa strip protein yang memanjangkan
+    // kartu ke bawah.
     expect(find.text(AppStrings.piringTargetReached), findsOneWidget);
+    expect(find.text(AppStrings.piringAnimalProteinPresent), findsNothing);
+    expect(find.text(AppStrings.piringAnimalProteinMissing), findsNothing);
+
+    // Status protein tetap tersedia di panel Makan.
+    await tester.tap(find.text(AppStrings.navMakan));
+    await tester.pumpAndSettle();
+    await _scrollTo(tester, find.text(AppStrings.piringAnimalProteinPresent));
     expect(find.text(AppStrings.piringAnimalProteinPresent), findsOneWidget);
   });
 
@@ -555,9 +590,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.makanHistorySummaryTitle), findsOneWidget);
-    expect(
-      find.text(AppStrings.makanHistoryDaysWithLogs(1, 30)),
-      findsOneWidget,
-    );
+    expect(find.text(AppStrings.makanWeekRecapLogged(1, 7)), findsOneWidget);
   });
 }

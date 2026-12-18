@@ -4,8 +4,10 @@ import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
+import 'package:cekgizi/domain_ref/food_safety_rules.dart';
 import 'package:cekgizi/features/meals/domain/services/dietary_diversity.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/food_group_logo.dart';
+import 'package:cekgizi/features/meals/presentation/widgets/food_safety_notice.dart';
 
 /// Porsi opsional untuk satu item hasil scan.
 ///
@@ -63,6 +65,7 @@ class ScanResultItemTile extends StatelessWidget {
     required this.onChanged,
     required this.onRemove,
     required this.onEditGroups,
+    this.safetyWarnings = const [],
   });
 
   final ScanItemDraft item;
@@ -70,6 +73,11 @@ class ScanResultItemTile extends StatelessWidget {
   final VoidCallback onChanged;
   final VoidCallback onRemove;
   final VoidCallback onEditGroups;
+
+  /// Peringatan keamanan pangan untuk item ini. Hanya berisi aturan yang
+  /// cocok dengan nama item (langsung ke `food_ids` aturan atau nama/alias
+  /// katalog) dan usia anak.
+  final List<FoodSafetyRule> safetyWarnings;
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +102,10 @@ class ScanResultItemTile extends StatelessWidget {
                   children: [
                     TextFormField(
                       initialValue: item.name,
-                      onChanged: (value) => item.name = value.trim(),
+                      onChanged: (value) {
+                        item.name = value.trim();
+                        onChanged();
+                      },
                       textInputAction: TextInputAction.next,
                       textCapitalization: TextCapitalization.sentences,
                       maxLength: 40,
@@ -237,6 +248,13 @@ class ScanResultItemTile extends StatelessWidget {
                 ),
             ],
           ),
+          if (safetyWarnings.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            FoodSafetyNotice(
+              key: ValueKey('scan-item-safety-${item.id}'),
+              rules: safetyWarnings,
+            ),
+          ],
         ],
       ),
     );
@@ -341,11 +359,13 @@ class _GroupPill extends StatelessWidget {
         children: [
           FoodGroupLogo(code: code, size: 20),
           const SizedBox(width: AppSpacing.xs),
-          Text(
-            AppStrings.groupShortLabel(code),
-            style: textTheme.labelMedium?.copyWith(
-              color: colors.textPrimary,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              AppStrings.groupShortLabel(code),
+              style: textTheme.labelMedium?.copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

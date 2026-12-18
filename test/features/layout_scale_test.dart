@@ -278,6 +278,15 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text(AppStrings.makanHistorySummaryTitle), findsOneWidget);
 
+        // Pemilih rentang 7/30 hari tetap muat di kartu yang sama.
+        await tester.tap(find.text(AppStrings.makanHistoryRange30));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(
+          find.text(AppStrings.makanWeekRecapLogged(1, 30)),
+          findsOneWidget,
+        );
+
         await tester.scrollUntilVisible(
           find.text(AppStrings.makanHistoryCalendarTitle),
           120,

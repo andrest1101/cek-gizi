@@ -176,6 +176,9 @@ class _LegendItem extends StatelessWidget {
       label: '${AppStrings.groupLabel(code)}. $status',
       excludeSemantics: true,
       child: Container(
+        key: ValueKey('group-legend-item-$code'),
+        constraints: const BoxConstraints(minHeight: 52),
+        alignment: Alignment.centerLeft,
         decoration: decoration,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xs + 2,

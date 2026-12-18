@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cekgizi/core/constants/app_strings.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
+import 'package:cekgizi/domain_ref/food_safety_rules.dart';
+import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/meals/domain/entities/food_item.dart';
 import 'package:cekgizi/features/meals/domain/repositories/food_catalog_repository.dart';
@@ -27,7 +29,54 @@ const _foods = [
     groups: ['grains_tubers'],
   ),
   FoodItem(id: 'garam', name: 'Garam', aliases: ['garam dapur']),
+  FoodItem(
+    id: 'madu',
+    name: 'Madu',
+    aliases: ['madu murni'],
+    groups: ['other_fruit_veg'],
+  ),
 ];
+
+/// Aturan keamanan uji untuk madu, sambal/cabai, dan gorengan
+/// (age_restriction, belum ditinjau).
+final FoodSafetyRules _safetyRules = FoodSafetyRules(
+  version: '1',
+  rules: [
+    const FoodSafetyRule(
+      id: 'honey-under-12m',
+      foodIds: ['madu'],
+      minAgeMonths: 12,
+      warningType: FoodSafetyWarningType.ageRestriction,
+      severity: FoodSafetySeverity.high,
+      message:
+          'Madu tidak dianjurkan untuk anak di bawah 12 bulan karena risiko botulisme.',
+      shortMessage: 'Madu tidak untuk bayi <12 bulan',
+      source: 'WHO, IDAI',
+    ),
+    const FoodSafetyRule(
+      id: 'chili-spicy-under-24m',
+      foodIds: ['sambal-hijau', 'sambal-merah', 'sambal', 'cabai', 'cabe'],
+      minAgeMonths: 24,
+      warningType: FoodSafetyWarningType.ageRestriction,
+      severity: FoodSafetySeverity.medium,
+      message:
+          'Makanan pedas sebaiknya dihindari untuk anak di bawah 24 bulan karena dapat mengiritasi pencernaan.',
+      shortMessage: 'Hindari makanan pedas <2 tahun',
+      source: 'IDAI',
+    ),
+    const FoodSafetyRule(
+      id: 'fried-high-fat-under-24m',
+      foodIds: ['gorengan', 'ayam-goreng', 'ayam-geprek'],
+      minAgeMonths: 24,
+      warningType: FoodSafetyWarningType.ageRestriction,
+      severity: FoodSafetySeverity.low,
+      message:
+          'Gorengan tinggi lemak sebaiknya dibatasi untuk anak di bawah 24 bulan.',
+      shortMessage: 'Batasi gorengan <2 tahun',
+      source: 'Kemenkes RI',
+    ),
+  ],
+);
 
 final class _FailingFoodCatalog implements FoodCatalogRepository {
   @override
@@ -47,8 +96,10 @@ Future<FakeFoodLogRepository> _pumpSheet(
   WidgetTester tester, {
   bool failCatalog = false,
   double textScale = 1,
+  ChildProfile? child,
+  FoodSafetyRules? safetyRules,
 }) async {
-  final child = fakeChild();
+  final effectiveChild = child ?? fakeChild();
   final repo = FakeFoodLogRepository();
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -57,18 +108,19 @@ Future<FakeFoodLogRepository> _pumpSheet(
     ProviderScope(
       overrides: [
         childRepositoryProvider.overrideWithValue(
-          FakeChildRepository([child]),
+          FakeChildRepository([effectiveChild]),
         ),
         foodLogRepositoryProvider.overrideWithValue(repo),
         foodCatalogRepositoryProvider.overrideWithValue(
-          failCatalog
-              ? _FailingFoodCatalog()
-              : _StaticFoodCatalog(_foods),
+          failCatalog ? _FailingFoodCatalog() : _StaticFoodCatalog(_foods),
+        ),
+        foodSafetyRulesProvider.overrideWith(
+          (ref) => Future.value(safetyRules ?? _safetyRules),
         ),
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
-        home: Scaffold(body: ManualFoodSheet(childId: child.id)),
+        home: Scaffold(body: ManualFoodSheet(childId: effectiveChild.id)),
       ),
     ),
   );
@@ -82,10 +134,7 @@ void main() {
   ) async {
     await _pumpSheet(tester);
 
-    await tester.enterText(
-      find.byKey(const Key('manual-food-search')),
-      'tem',
-    );
+    await tester.enterText(find.byKey(const Key('manual-food-search')), 'tem');
     await tester.pumpAndSettle();
 
     final suggestion = find.byKey(
@@ -107,12 +156,16 @@ void main() {
           .selected,
       isTrue,
     );
-    expect(find.text(AppStrings.manualFoodFromCatalog('Tempe')), findsOneWidget);
+    expect(
+      find.text(AppStrings.manualFoodFromCatalog('Tempe')),
+      findsOneWidget,
+    );
     // Pencarian dibersihkan setelah dipilih.
     expect(
-      tester.widget<TextField>(
-        find.byKey(const Key('manual-food-search')),
-      ).controller?.text,
+      tester
+          .widget<TextField>(find.byKey(const Key('manual-food-search')))
+          .controller
+          ?.text,
       isEmpty,
     );
   });
@@ -174,9 +227,7 @@ void main() {
     );
   });
 
-  testWidgets('katalog gagal dimuat: pesan jujur + coba lagi', (
-    tester,
-  ) async {
+  testWidgets('katalog gagal dimuat: pesan jujur + coba lagi', (tester) async {
     await _pumpSheet(tester, failCatalog: true);
     await tester.enterText(
       find.byKey(const Key('manual-food-search')),
@@ -215,11 +266,120 @@ void main() {
     addTearDown(tester.view.reset);
     await _pumpSheet(tester, textScale: 1.3);
 
-    await tester.enterText(
-      find.byKey(const Key('manual-food-search')),
-      'nasi',
-    );
+    await tester.enterText(find.byKey(const Key('manual-food-search')), 'nasi');
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('pilih madu: peringatan ringkas tampil; detail lengkap; '
+      'edit nama dievaluasi ulang; simpan tetap berhasil', (tester) async {
+    final repo = await _pumpSheet(
+      tester,
+      child: fakeChild(
+        birthDate: DateTime.now().subtract(const Duration(days: 320)),
+      ),
+    );
+    await tester.enterText(find.byKey(const Key('manual-food-search')), 'mad');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('manual-food-suggestion-madu')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('manual-food-safety')), findsOneWidget);
+    expect(find.text('Madu tidak untuk bayi <12 bulan'), findsOneWidget);
+    expect(find.text(AppStrings.foodSafetyUnreviewedShort), findsOneWidget);
+    expect(find.textContaining('Madu tidak dianjurkan'), findsNothing);
+
+    // Ketuk kartu ringkas -> rincian pesan lengkap, sumber, catatan.
+    await tester.tap(find.byKey(const Key('manual-food-safety')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('food-safety-detail-sheet')), findsOneWidget);
+    expect(find.textContaining('Madu tidak dianjurkan'), findsOneWidget);
+    expect(find.text(AppStrings.foodSafetySource('WHO, IDAI')), findsOneWidget);
+    expect(find.text(AppStrings.foodSafetyUnreviewedNote), findsOneWidget);
+    await tester.tap(find.byKey(const Key('food-safety-detail-close')));
+    await tester.pumpAndSettle();
+
+    // Nama yang masih memuat "madu" tetap mendapat peringatan.
+    await tester.enterText(
+      find.byKey(const Key('manual-food-name')),
+      'Madu buatan',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Madu tidak untuk bayi <12 bulan'), findsOneWidget);
+
+    // Nama yang tidak lagi cocok menghapus peringatan (bukan sekadar
+    // menempel pada pilihan katalog sebelumnya).
+    await tester.enterText(
+      find.byKey(const Key('manual-food-name')),
+      'Teh hangat',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('manual-food-safety')), findsNothing);
+    expect(find.text('Madu tidak untuk bayi <12 bulan'), findsNothing);
+
+    // Peringatan tidak memblokir penyimpanan.
+    await tester.ensureVisible(find.byKey(const Key('manual-food-save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('manual-food-save')));
+    await tester.pumpAndSettle();
+    expect(repo.logCount, 1);
+  });
+
+  testWidgets('ketik manual "Sambal Hijau": peringatan pedas muncul', (
+    tester,
+  ) async {
+    await _pumpSheet(
+      tester,
+      child: fakeChild(
+        birthDate: DateTime.now().subtract(const Duration(days: 320)),
+      ),
+      textScale: 1.3,
+    );
+    await tester.enterText(
+      find.byKey(const Key('manual-food-name')),
+      'Sambal Hijau',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hindari makanan pedas <2 tahun'), findsOneWidget);
+    expect(find.byKey(const Key('manual-food-safety')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ketik manual "Ayam geprek sambal" memicu pedas dan gorengan', (
+    tester,
+  ) async {
+    await _pumpSheet(
+      tester,
+      child: fakeChild(
+        birthDate: DateTime.now().subtract(const Duration(days: 320)),
+      ),
+      textScale: 1.3,
+    );
+    await tester.enterText(
+      find.byKey(const Key('manual-food-name')),
+      'Ayam geprek sambal',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('manual-food-safety')), findsOneWidget);
+    expect(find.text('Hindari makanan pedas <2 tahun'), findsOneWidget);
+    expect(find.text('Batasi gorengan <2 tahun'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('usia >= 12 bulan: tanpa peringatan untuk madu', (tester) async {
+    await _pumpSheet(
+      tester,
+      child: fakeChild(
+        birthDate: DateTime.now().subtract(const Duration(days: 500)),
+      ),
+    );
+    await tester.enterText(find.byKey(const Key('manual-food-search')), 'mad');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('manual-food-suggestion-madu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('manual-food-safety')), findsNothing);
+    expect(find.text('Madu tidak untuk bayi <12 bulan'), findsNothing);
   });
 }

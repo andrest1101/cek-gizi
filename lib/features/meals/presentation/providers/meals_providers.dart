@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cekgizi/core/supabase/supabase_client_provider.dart';
 import 'package:cekgizi/core/time/clock.dart';
 import 'package:cekgizi/core/time/local_dates.dart';
+import 'package:cekgizi/domain_ref/food_safety_rules.dart';
+import 'package:cekgizi/domain_ref/food_safety_rules_asset.dart';
 import 'package:cekgizi/domain_ref/nutrition_rules.dart';
 import 'package:cekgizi/domain_ref/nutrition_rules_asset.dart';
 import 'package:cekgizi/features/meals/data/repositories/food_log_repository_impl.dart';
@@ -22,6 +24,14 @@ final foodLogRepositoryProvider = Provider<FoodLogRepository>(
 /// Aturan keragaman pangan dari asset (offline-safe).
 final nutritionRulesProvider = FutureProvider<NutritionRules>(
   (ref) => loadNutritionRules(),
+);
+
+/// Aturan keamanan pangan dari asset lokal (offline-safe).
+///
+/// Isi berasal dari `assets/rules/food_safety_rules.json` milik pemilik;
+/// UI wajib menandai aturan yang belum ditinjau (PRD §9.1).
+final foodSafetyRulesProvider = FutureProvider<FoodSafetyRules>(
+  (ref) => loadFoodSafetyRules(),
 );
 
 /// Catatan makan HARI INI untuk anak terpilih (waktu perangkat).

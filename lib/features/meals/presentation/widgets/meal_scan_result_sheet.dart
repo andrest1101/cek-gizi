@@ -8,13 +8,17 @@ import 'package:cekgizi/shared/widgets/sheet_drag_handle.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/core/time/clock.dart';
+import 'package:cekgizi/domain_ref/food_safety_rules.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/meals/domain/entities/food_log.dart';
 import 'package:cekgizi/features/meals/domain/entities/meal_scan.dart';
 import 'package:cekgizi/features/meals/domain/services/dietary_diversity.dart';
+import 'package:cekgizi/features/meals/domain/services/food_safety_matcher.dart';
 import 'package:cekgizi/features/meals/domain/services/piring_day.dart';
 import 'package:cekgizi/features/meals/presentation/meal_presentation.dart';
+import 'package:cekgizi/features/meals/presentation/providers/food_catalog_providers.dart';
 import 'package:cekgizi/features/meals/presentation/providers/meals_providers.dart';
+import 'package:cekgizi/features/meals/presentation/widgets/food_safety_notice.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/scan_group_picker_sheet.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/scan_result_footer.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/scan_result_item_tile.dart';
@@ -181,6 +185,15 @@ class _MealScanResultSheetState extends ConsumerState<MealScanResultSheet> {
     ref.watch(selectedChildProvider);
     ref.watch(foodLogsProvider(widget.childId));
     final piring = ref.watch(piringTodayProvider(widget.childId)).value;
+    final children = ref.watch(childrenListProvider).value;
+    final child =
+        children?.where((c) => c.id == widget.childId).firstOrNull ??
+        ref.watch(selectedChildProvider).value;
+    final now = ref.watch(clockProvider)();
+    final safetyRulesAsync = ref.watch(foodSafetyRulesProvider);
+    final safetyRules = safetyRulesAsync.value;
+    final foods = ref.watch(foodCatalogProvider).value;
+    final int? ageMonths = child?.ageInCompletedMonths(now);
     final colors = AppTheme.colorsOf(context);
     final textTheme = Theme.of(context).textTheme;
     final media = MediaQuery.of(context);
@@ -191,6 +204,18 @@ class _MealScanResultSheetState extends ConsumerState<MealScanResultSheet> {
     final keyboardOpen = media.viewInsets.bottom > 0;
     final duration = AppMotion.of(context, AppMotion.normal);
     final groupCount = _items.expand((item) => item.groups).toSet().length;
+
+    // Peringatan keamanan untuk item hasil scan maupun yang ditambah/diedit
+    // pengguna, dicocokkan ke `food_ids` aturan dan nama/alias katalog.
+    List<FoodSafetyRule> safetyWarningsFor(ScanItemDraft item) {
+      if (safetyRules == null || ageMonths == null) return const [];
+      return FoodSafetyMatcher.warningsForItem(
+        itemName: item.name,
+        ageMonths: ageMonths,
+        rules: safetyRules,
+        foods: foods ?? const [],
+      );
+    }
 
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
@@ -224,6 +249,13 @@ class _MealScanResultSheetState extends ConsumerState<MealScanResultSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (safetyRulesAsync.hasError && _items.isNotEmpty) ...[
+                          FoodSafetyLoadErrorNotice(
+                            onRetry: () =>
+                                ref.invalidate(foodSafetyRulesProvider),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
                         if (_items.isEmpty)
                           const _EmptyItems()
                         else ...[
@@ -245,6 +277,7 @@ class _MealScanResultSheetState extends ConsumerState<MealScanResultSheet> {
                                           onRemove: () => _removeItem(item),
                                           onEditGroups: () =>
                                               _openGroupPicker(item),
+                                          safetyWarnings: safetyWarningsFor(item),
                                         ),
                                       ),
                                     ),

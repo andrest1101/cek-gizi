@@ -2657,3 +2657,66 @@ gagal simpan, dan foto profil yang gagal tanpa pesan.
   (hanya peringatan LF/CRLF).
 - Tanpa dependency baru; domain/data/migrasi tidak disentuh.
 - Commit belum dijalankan (manual oleh pemilik).
+
+## v4.9 - Kartu Piring Beranda lebih proporsional (2026-12-17)
+
+### Perubahan
+- `GroupLegend`: tiap ubin `Container` memakai `BoxConstraints(minHeight: 52)`
+  + `Alignment.centerLeft` dan key `group-legend-item-<code>`, sehingga ASI
+  (nama satu baris) setinggi ubin lain; seluruh 8 ubin identik di 360dp @1,3.
+- Label pendek vitamin A `Buah/sayur A` -> `Buah/sayur vit A` agar jelas
+  A = vitamin A dan tidak ambigu dengan `Buah/sayur lain`; label penuh
+  `groupLabel` tetap "Buah & sayur vitamin A".
+- `PiringHeroCard`: hapus `StatusStrip` protein hewani beserta `Divider` dan
+  gap terkait sehingga kartu tidak memanjang; status protein tetap di
+  `MakanTodayView` (dan Riwayat).
+- `scan_result_item_tile.dart`: teks pill kelompok dibungkus `Flexible` agar
+  label lebih panjang tidak overflow 0,4px di 360dp @1,3.
+- Tes: `editorial_widgets_test` memastikan tinggi semua ubin sama (>=52dp);
+  `makan_flow_test` memastikan hero Beranda tanpa strip protein dan status
+  tetap ada di Makan.
+- `docs/ui-guidelines.md`: deskripsi legenda, label, dan hero diperbarui.
+
+### Verifikasi (2026-12-17)
+- `flutter analyze` -> No issues found!
+- `flutter test` -> 533/533 passed.
+- `flutter build apk --debug` -> OK (app-debug.apk 243.862.975 byte).
+- `flutter build apk --release` -> OK (app-release.apk 70.758.297 byte, 67,5 MB).
+- DoD 10.1: gradien 0; `Colors.*` di features/shared hanya
+  `Colors.transparent`; tidak ada kunci Gemini literal. `git diff --check`
+  bersih (hanya peringatan LF/CRLF).
+- Tanpa dependency baru; domain/data/migrasi tidak disentuh.
+- Commit belum dijalankan (manual oleh pemilik).
+## UX-14 — Rekap 7 hari Riwayat Makan & Peringatan keamanan pangan (2026-12-17)
+
+### Rekap 7 hari di Riwayat Makan
+- `lib/features/meals/domain/services/week_recap.dart` (baru): `WeekRecap` + `WeekRecapEvaluator` — domain murni, deterministik dari `HistorySummary.recent(7)`: hari tercatat (`daysWithLogs`), hari target tercapai (`targetReachedDays`, hanya hari dengan profil usia), hari protein hewani (`animalProteinDays`), dan kelompok paling sering belum terisi (`missingGroupCounts`, `mostMissedGroup`/`mostMissedDays`). ASI diabaikan di missing/mostMissed (rekap menyorot kelompok makanan yang bisa dilengkapi). `windowDays` harus 1 sampai `summary.windowDays`; hari tanpa profil usia tidak dihitung target/missing.
+- Kartu ringkasan di Riwayat Makan (`_SummaryCard` di `makan_history_view.dart`) digabung dengan pemilih rentang 7/30 hari (`SegmentControl`, default 7 hari); tidak ada lagi kartu "Rekap 7 hari" terpisah. Metrik dihitung ulang lewat `WeekRecapEvaluator.build(summary, windowDays: rentang)`.
+- Tes: `test/features/week_recap_test.dart`; asers di `test/features/makan_flow_test.dart`.
+
+### Peringatan keamanan pangan dari `assets/rules/food_safety_rules.json`
+- `lib/domain_ref/food_safety_rules.dart` + `lib/domain_ref/food_safety_rules_asset.dart`: parser/validasi ketat (`InvalidReferenceDataException`) untuk berkas milik pemilik; model `FoodSafetyRule`/`FoodSafetyRules`; enum `FoodSafetyWarningType`, `FoodSafetySeverity`.
+- Semantik: `age_restriction`/`choking_risk`/`texture_warning` berlaku sambil usia < `min_age_months`; `allergen` berlaku sementara usia >= `min_age_months`; `general` berlaku di semua usia.
+- Provider `foodSafetyRulesProvider` (di `meals_providers.dart`).
+- UI: `FoodSafetyNotice` ringkas menampilkan `short_message` tiap aturan + penanda "Belum ditinjau" (ikon + teks, target sentuh >=48dp); ketuk membuka `FoodSafetyDetailSheet` berisi pesan lengkap, sumber, dan catatan belum ditinjau sekali saja (scrollable, aman 360dp @1,3). Dipakai di Catat manual (dievaluasi dari nama yang diketik/dipilih) dan sheet hasil scan (setiap item hasil scan/tambahan/edit). Pencocokan memakai `FoodSafetyMatcher` (frasa `food_ids` aturan + `FoodCatalog.exactMatch`), sehingga "Sambal Hijau"/teks bebas yang memuat id aturan tetap diberi peringatan; teks bebas tanpa kecocokan tidak. Galat memuat aturan menampilkan pesan + Coba lagi. Peringatan tidak memblokir pencatatan.
+- Keputusan pemilik (2026-12-18): 9 aturan berbatas usia diubah `warning_type`-nya dari `general` ke `age_restriction` (`cube-bouillon-avoid`, `chili-spicy-under-24m`, `excessive-sugar-under-24m`, `excessive-salt-under-24m`, `fried-high-fat-under-24m`, `artificial-color-under-24m`, `msg-flavor-enhancer-under-24m`, `spicy-herbs-strong-under-24m`, `high-mercury-fish`); `santan-high-fat` dan `oil-limited` tetap `general`. Pesan/`food_ids` tidak diubah. Anomali konten yang tersisa (tidak diubah): 66 dari 108 id `food_ids` belum ada di `foods_id.json` (ditangani matcher tanpa mengubah katalog), `cube-bouillon-avoid` memetakan `bumbu-kuning`, `fish-bone-warning` bertipe `allergen`, `high-mercury-fish` termasuk `ikan-mackerel`, dan semua aturan masih `reviewed_by: null`.
+- Tes: `test/domain_ref/food_safety_rules_test.dart`, `test/features/meals/food_safety_matcher_test.dart` (baru), `test/features/scan_safety_test.dart`, perpanjangan `test/features/meals/manual_food_sheet_test.dart`, `test/features/makan_flow_test.dart`, `test/features/layout_scale_test.dart`.
+
+### Verifikasi
+- `flutter analyze`: no issues.
+- `flutter test`: 567 tests pass.
+- DoD: gradien 0; `Colors.*` di features/shared hanya `Colors.transparent`; tidak ada kunci Gemini literal; `git diff --check` bersih (hanya peringatan LF/CRLF).
+- Tanpa dependency baru.
+
+### Tindak lanjut UX-14 (2026-12-18)
+- Batch 0: tes aturan disesuaikan ke 31 aturan dan `food_ids` berformat slug valid (tidak wajib ada di katalog, tetapi wajib ada irisan dengan katalog); validasi semantik `age_restriction` untuk sambal/cabai, bumbu instan, dan ikan merkuri tinggi.
+- Batch 1 (domain): `FoodSafetyMatcher` baru di `lib/features/meals/domain/services/food_safety_matcher.dart`; 9 aturan JSON dikoreksi `warning_type`-nya menjadi `age_restriction` sesuai keputusan pemilik; `foods_id.json` tidak diubah.
+- Batch 2 (UI): `FoodSafetyNotice` ringkas + `FoodSafetyDetailSheet`; sheet scan dan Catat manual memakai matcher (usia diambil dari anak yang cocok dengan `childId`); kartu ringkasan 7/30 hari menggantikan duplikasi ringkasan 30 hari + rekap 7 hari; galat aturan punya aksi Coba lagi.
+- `docs/ui-guidelines.md` diperbarui untuk perilaku akhir di atas.
+- Verifikasi akhir (2026-12-18): `flutter analyze` -> No issues found!; `flutter test` -> 567/567 passed; DoD 10.1: gradien 0, `Colors.*` di features/shared hanya `Colors.transparent`, tidak ada kunci Gemini literal; `git diff --check` bersih (hanya peringatan LF/CRLF). Tanpa dependency baru; `assets/data/foods_id.json` tidak disentuh; commit dilakukan manual oleh pemilik.
+
+### Perbaikan pemicu generik keamanan pangan (2026-12-18)
+- Keputusan pemilik: `chili-spicy-under-24m` ditambah `food_ids` generik `sambal`, `cabai`, `cabe`; `fried-high-fat-under-24m` ditambah `ayam-goreng`, `ayam-geprek`. `foods_id.json`, pesan, `warning_type`, dan `min_age_months` tidak diubah.
+- `FoodSafetyMatcher` yang ada langsung mencocokkan pemicu tersebut tanpa perubahan kode produksi; nama item seperti "Ayam geprek sambal", "Sambal", "cabai", "cabe rawit", dan "Ayam goreng" kini memicu aturan pedas/gorengan sesuai usia (<24 bulan).
+- Tes: `test/features/meals/food_safety_matcher_test.dart` (kasus generik + skenario scan nasi/ayam geprek sambal/timun), `test/features/meals/manual_food_sheet_test.dart`, dan `test/features/scan_safety_test.dart` (item "Ayam geprek sambal" memicu pedas + gorengan dan detail keduanya aman di 360dp @1,3).
+- Verifikasi (2026-12-18): `flutter analyze` -> No issues found!; `flutter test` -> 570/570 passed; DoD 10.1: gradien 0, `Colors.*` di features/shared hanya `Colors.transparent`, tidak ada kunci Gemini literal; `git diff --check` bersih. Tanpa dependency baru; `assets/data/foods_id.json` tidak disentuh; commit manual oleh pemilik.

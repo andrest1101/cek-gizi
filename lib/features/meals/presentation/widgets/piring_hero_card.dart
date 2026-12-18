@@ -17,13 +17,14 @@ import 'package:cekgizi/features/meals/presentation/widgets/piring_ring.dart';
 import 'package:cekgizi/shared/widgets/group_legend.dart';
 import 'package:cekgizi/shared/widgets/press_scale.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
-import 'package:cekgizi/shared/widgets/status_strip.dart';
 
 /// Kartu hero "Piring Hari Ini" di Beranda (PRD §6.3).
 ///
 /// Satu-satunya permukaan solid berwarna di layar ini: hijau tua dengan teks
-/// `onHeroSurface`. Susunan: ring → legenda kelompok → status protein → CTA.
-/// Usia <6 bulan menampilkan versi ASI eksklusif (tanpa ring).
+/// `onHeroSurface`. Susunan: ring → legenda kelompok → catatan target → CTA.
+/// Status protein hewani sengaja tidak diulang di sini (tetap ada di Makan)
+/// agar kartu tidak memanjang. Usia <6 bulan menampilkan versi ASI eksklusif
+/// (tanpa ring).
 class PiringHeroCard extends ConsumerWidget {
   const PiringHeroCard({super.key});
 
@@ -57,7 +58,6 @@ class _PiringContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = AppTheme.colorsOf(context);
-    final animalPresent = piring.animalProteinPresent;
     final noProfile = piring.profile == null;
     final met = piring.countedCount;
     final total = piring.targetCount;
@@ -134,25 +134,6 @@ class _PiringContent extends ConsumerWidget {
                   columns: 2,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: colors.onHeroSurface.withValues(alpha: 0.16),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                StatusStrip(
-                  icon: animalPresent
-                      ? Icons.check_circle_rounded
-                      : Icons.info_outline_rounded,
-                  label: animalPresent
-                      ? AppStrings.piringAnimalProteinPresent
-                      : AppStrings.piringAnimalProteinMissing,
-                  tone: animalPresent
-                      ? StatusStripTone.positive
-                      : StatusStripTone.attention,
-                  onHero: true,
-                ),
-                const SizedBox(height: AppSpacing.sm),
                 Text(
                   noProfile
                       ? AppStrings.piringNoProfile
