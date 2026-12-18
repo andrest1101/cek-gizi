@@ -634,6 +634,19 @@ abstract final class AppStrings {
       '$met dari $total kelompok';
   static const makanHistoryLegendLogged = 'Ada catatan';
   static const makanHistoryLegendReached = 'Target tercapai';
+  static const makanWeekRecapTitle = 'Rekap 7 hari';
+  static String makanWeekRecapLogged(int days, int total) =>
+      '$days dari $total hari ada catatan';
+  static String makanWeekRecapTarget(int reached, int evaluated) =>
+      '$reached dari $evaluated hari mencapai target';
+  static String makanWeekRecapAnimal(int days) =>
+      '$days hari ada protein hewani';
+  static String makanWeekRecapMostMissed(String group, int days) =>
+      'Paling sering belum terisi: $group ($days hari).';
+  static const makanWeekRecapMostMissedEmpty =
+      'Semua kelompok pangan sudah terisi di hari yang tercatat.';
+  static const makanWeekRecapNoTarget =
+      'Target kelompok belum tersedia untuk usia ini.';
 
   // Info "Cara kerja Piring Hari Ini".
   static const piringInfoOpen = 'Cara kerja';
@@ -725,6 +738,13 @@ abstract final class AppStrings {
       groups.isEmpty
       ? '$name. Kelompok belum ditentukan.'
       : '$name. Kelompok: $groups.';
+
+  // Keamanan pangan (assets/rules/food_safety_rules.json).
+  static const foodSafetyTitle = 'Catatan keamanan pangan';
+  static const foodSafetyUnreviewedNote =
+      'Catatan keamanan pangan ini belum ditinjau ahli gizi atau bidan.';
+  static const foodSafetyLoadError =
+      'Catatan keamanan pangan belum bisa dimuat.';
 
   // â”€â”€ Scan makanan (PRD Â§6.4) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   static const photoScanFab = 'Foto makanan';

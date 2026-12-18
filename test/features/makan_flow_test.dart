@@ -352,6 +352,41 @@ void main() {
         find.text(AppStrings.makanHistoryDaysWithLogs(1, 30)),
         findsOneWidget,
       );
+      // Kartu rekap 7 hari (hari tercatat, target tercapai, protein
+      // hewani, kelompok paling sering belum terisi).
+      final historyScrollable = find
+          .descendant(
+            of: find.byKey(const Key('makan-history-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await _scrollTo(
+        tester,
+        find.text(AppStrings.makanWeekRecapTitle),
+        scrollable: historyScrollable,
+      );
+      expect(find.text(AppStrings.makanWeekRecapTitle), findsOneWidget);
+      expect(
+        find.text(AppStrings.makanWeekRecapLogged(1, 7)),
+        findsOneWidget,
+      );
+      expect(
+        find.text(AppStrings.makanWeekRecapTarget(0, 1)),
+        findsOneWidget,
+      );
+      expect(
+        find.text(AppStrings.makanWeekRecapAnimal(1)),
+        findsWidgets,
+      );
+      expect(
+        find.text(
+          AppStrings.makanWeekRecapMostMissed(
+            AppStrings.groupLabel('grains_tubers'),
+            1,
+          ),
+        ),
+        findsOneWidget,
+      );
       final yesterdayFinder = find.byKey(
         ValueKey(
           'week-day-${yesterday.year}-${yesterday.month}-${yesterday.day}',
