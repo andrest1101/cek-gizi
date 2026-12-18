@@ -2728,3 +2728,9 @@ gagal simpan, dan foto profil yang gagal tanpa pesan.
 - Tes: `makan_flow_test.dart` menghapus asersi teks tengah ring `0/8`, menambah penjaga `GroupLegend` tidak tampil di Makan, dan memastikan strip protein tetap tampil; tes layout 360dp @1,3 dan tablet tetap lulus.
 - `docs/ui-guidelines.md`: bagian Makan diperbarui (tanpa panel duplikat).
 - Verifikasi (2026-12-18): `flutter analyze` -> No issues found!; `flutter test` -> 570/570 passed; DoD 10.1: gradien 0, `Colors.*` di features/shared hanya `Colors.transparent`, tidak ada kunci Gemini literal; `git diff --check` bersih. Commit manual oleh pemilik.
+
+### Selaraskan aksi dan teks ASI di checklist (2026-12-18)
+- Tombol aksi baris ASI memakai label yang sama dengan kelompok lain: "Catat" (bukan "Catat ASI"); konstanta aksi khusus ASI yang tidak terpakai dihapus dan `_Action` tidak lagi punya cabang khusus ASI.
+- Teks baris ASI dipersingkat agar tidak terpotong dua baris: "Cukup satu tanda untuk hari ini." dan catatan sekunder usia 24-59 bulan "Boleh dicatat, tidak dihitung di usia ini.".
+- Tes `makan_flow_test.dart` memakai key `group-action-breast_milk` (bukan teks tombol) agar tetap jelas saat semua baris berlabel "Catat".
+- Verifikasi (2026-12-18): `flutter analyze` -> No issues found!; `flutter test` -> 570/570 passed; DoD 10.1: gradien 0, `Colors.*` di features/shared hanya `Colors.transparent`, tidak ada kunci Gemini literal; `git diff --check` bersih. Commit manual oleh pemilik.
