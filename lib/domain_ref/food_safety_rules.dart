@@ -62,7 +62,9 @@ final class FoodSafetyRule {
 
   final String id;
 
-  /// Id pangan pada `foods_id.json` yang dirujuk aturan ini.
+  /// Slug id pangan yang dirujuk aturan ini. Sebagian id belum ada di
+  /// `foods_id.json`; pencocokan nama item dilakukan langsung ke slug ini
+  /// oleh `FoodSafetyMatcher`.
   final List<String> foodIds;
 
   /// Ambang usia (bulan) sesuai arti [warningType].
@@ -74,7 +76,7 @@ final class FoodSafetyRule {
   /// Pesan lengkap untuk ditampilkan ke pengguna.
   final String message;
 
-  /// Ringkasan pendek dari berkas (belum dipakai di UI, tetap divalidasi).
+  /// Ringkasan pendek dari berkas untuk baris peringatan ringkas di UI.
   final String shortMessage;
 
   /// Peninjau ahli gizi/bidan; null bila BELUM ditinjau (PRD §9.1).
@@ -92,9 +94,7 @@ final class FoodSafetyRule {
   /// - `allergen`: informasi alergen relevan MULAI usia [minAgeMonths]
   ///   (mis. telur mulai 6 bulan, makanan laut bercangkang mulai 12 bulan).
   /// - `general`: catatan umum tentang pangan tersebut, berlaku di semua
-  ///   usia. Ambang usia tidak membatasi karena isi catatan umum bisa
-  ///   menyebut batas usia sendiri (lihat catatan anomali di
-  ///   `docs/progress.md` untuk `cube-bouillon-avoid`).
+  ///   usia.
   bool appliesToAge(int ageMonths) {
     if (ageMonths < 0) return false;
     return switch (warningType) {

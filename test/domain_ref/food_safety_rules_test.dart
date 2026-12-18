@@ -39,24 +39,33 @@ void main() {
       rules = loadSeedRules();
     });
 
-    test('version = 1 dan ada 16 aturan', () {
+    test('version = 1 dan ada 31 aturan', () {
       expect(rules.version, '1');
-      expect(rules.rules.length, 16);
+      expect(rules.rules.length, 31);
     });
 
-    test('semua id unik dan food_ids ada di foods_id.json', () {
+    test('semua id aturan unik dan food_ids berformat slug valid', () {
       final ids = <String>{};
+      final slug = RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$');
       for (final rule in rules.rules) {
         expect(ids.add(rule.id), isTrue,
             reason: 'id aturan duplikat: ${rule.id}');
-      }
-      final foods = loadFoodCatalog().map((f) => f.id).toSet();
-      for (final rule in rules.rules) {
         for (final id in rule.foodIds) {
-          expect(foods.contains(id), isTrue,
-              reason: 'rule ${rule.id} merujuk id yang tidak ada: $id');
+          expect(slug.hasMatch(id), isTrue,
+              reason: 'rule ${rule.id} merujuk food_id tidak valid: $id');
         }
       }
+      // Catatan: sebagian food_ids aturan baru (mis. sambal-merah,
+      // sambal-hijau) belum ada di foods_id.json. Itu disengaja: pencocokan
+      // peringatan dilakukan dari id aturan (bukan hanya katalog) di batch
+      // berikutnya, tanpa mengubah data milik pemilik.
+      final foods = loadFoodCatalog().map((f) => f.id).toSet();
+      final catalogIds = [
+        for (final rule in rules.rules)
+          for (final id in rule.foodIds)
+            if (foods.contains(id)) id,
+      ];
+      expect(catalogIds, isNotEmpty);
     });
 
     test('semua aturan belum ditinjau (reviewed_by null)', () {
@@ -65,6 +74,42 @@ void main() {
         expect(rule.isReviewed, isFalse,
             reason: 'rule ${rule.id} harus divalidasi peninjauan');
       }
+    });
+
+    test('aturan berbatas usia memakai age_restriction, bukan general', () {
+      final generalIds = [
+        for (final rule in rules.rules)
+          if (rule.warningType == FoodSafetyWarningType.general) rule.id,
+      ];
+      expect(generalIds, ['santan-high-fat', 'oil-limited']);
+
+      // Sambal/cabai: wajib berhenti setelah 24 bulan.
+      expect(
+        rules.warningsForFood(foodId: 'sambal-merah', ageMonths: 23),
+        hasLength(1),
+      );
+      expect(
+        rules.warningsForFood(foodId: 'sambal-merah', ageMonths: 24),
+        isEmpty,
+      );
+      // Bumbu instan/kaldu blok berhenti setelah 12 bulan.
+      expect(
+        rules.warningsForFood(foodId: 'bumbu-kuning', ageMonths: 11),
+        hasLength(1),
+      );
+      expect(
+        rules.warningsForFood(foodId: 'bumbu-kuning', ageMonths: 12),
+        isEmpty,
+      );
+      // Ikan merkuri tinggi berhenti setelah 12 bulan.
+      expect(
+        rules.warningsForFood(foodId: 'ikan-tuna', ageMonths: 11),
+        hasLength(1),
+      );
+      expect(
+        rules.warningsForFood(foodId: 'ikan-tuna', ageMonths: 12),
+        isEmpty,
+      );
     });
 
     test('appliesToAge mengikuti warning_type', () {
@@ -107,9 +152,13 @@ void main() {
         rules.warningsForFood(foodId: 'udang', ageMonths: 12),
         hasLength(1),
       );
-      // general: berlaku di semua usia (isi pesan boleh menyebut batas usia).
+      // general: berlaku di semua usia.
       expect(
         rules.warningsForFood(foodId: 'santan', ageMonths: 3),
+        hasLength(1),
+      );
+      expect(
+        rules.warningsForFood(foodId: 'minyak-kelapa', ageMonths: 3),
         hasLength(1),
       );
     });
