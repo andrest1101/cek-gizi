@@ -11,6 +11,7 @@ import 'package:cekgizi/features/children/presentation/providers/children_provid
 import 'package:cekgizi/features/growth/presentation/providers/growth_providers.dart';
 import 'package:cekgizi/features/meals/domain/entities/food_log.dart';
 import 'package:cekgizi/features/meals/presentation/providers/meals_providers.dart';
+import 'package:cekgizi/shared/widgets/group_legend.dart';
 
 import '../fakes.dart';
 
@@ -285,9 +286,13 @@ void main() {
 
       await tester.tap(find.text(AppStrings.navMakan));
       await tester.pumpAndSettle();
-      // Panel kamera berada di atas panel ringkasan - gulir dulu.
+      // Legenda ringkasan tidak lagi diduplikasi di Makan; checklist tetap
+      // satu-satunya daftar kelompok.
+      expect(find.byType(GroupLegend), findsNothing);
+      // Panel kamera berada di atas strip status - gulir dulu.
       await _scrollTo(tester, find.text(AppStrings.makanTodayProgress(1, 8)));
       expect(find.text(AppStrings.makanTodayProgress(1, 8)), findsOneWidget);
+      expect(find.text(AppStrings.piringAnimalProteinMissing), findsOneWidget);
 
       await _scrollTo(tester, find.text(AppStrings.groupGrainsTubersShort));
       await tester.tap(find.text(AppStrings.groupGrainsTubersShort));
@@ -339,7 +344,6 @@ void main() {
       // Hari ini tetap kosong; catatan kemarin tidak masuk hitungan.
       await _scrollTo(tester, find.text(AppStrings.makanTodayEmpty));
       expect(find.text(AppStrings.makanTodayEmpty), findsOneWidget);
-      expect(find.text('0/8'), findsOneWidget);
       // Item kemarin belum dibangun di bagian Hari ini.
       expect(find.text('Telur dadar kemarin'), findsNothing);
 
