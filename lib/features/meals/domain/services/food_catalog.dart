@@ -48,4 +48,23 @@ abstract final class FoodCatalog {
     if (aliases.any((alias) => alias.contains(needle))) return 5;
     return null;
   }
+
+  /// Cocokkan nama pangan PERSIS dengan nama atau alias resmi (setelah
+  /// normalisasi). Mengembalikan null bila tidak ada atau ambigu (lebih dari
+  /// satu pangan berbeda cocok) agar teks bebas - mis. hasil scan - tidak
+  /// salah dikaitkan dengan aturan keamanan pangan.
+  static FoodItem? exactMatch(List<FoodItem> foods, String text) {
+    final needle = normalize(text);
+    if (needle.isEmpty) return null;
+    FoodItem? match;
+    for (final food in foods) {
+      final isMatch =
+          normalize(food.name) == needle ||
+          food.aliases.any((alias) => normalize(alias) == needle);
+      if (!isMatch) continue;
+      if (match != null && match.id != food.id) return null;
+      match = food;
+    }
+    return match;
+  }
 }

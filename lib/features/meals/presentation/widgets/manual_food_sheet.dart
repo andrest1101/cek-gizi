@@ -17,6 +17,7 @@ import 'package:cekgizi/features/meals/presentation/meal_presentation.dart';
 import 'package:cekgizi/features/meals/presentation/providers/food_catalog_providers.dart';
 import 'package:cekgizi/features/meals/presentation/providers/meals_providers.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/food_group_logo.dart';
+import 'package:cekgizi/features/meals/presentation/widgets/food_safety_notice.dart';
 import 'package:cekgizi/shared/widgets/segment_control.dart';
 
 /// Buka sheet "Catat manual" dari dalam pemindai (PRD §6.4).
@@ -55,7 +56,7 @@ class _ManualFoodSheetState extends ConsumerState<ManualFoodSheet> {
   bool _saving = false;
   String? _error;
   String _searchQuery = '';
-  String? _appliedFoodName;
+  FoodItem? _appliedFood;
 
   @override
   void initState() {
@@ -80,7 +81,7 @@ class _ManualFoodSheetState extends ConsumerState<ManualFoodSheet> {
         ..addAll(food.groups);
       _searchController.clear();
       _searchQuery = '';
-      _appliedFoodName = food.name;
+      _appliedFood = food;
       _error = null;
     });
   }
@@ -205,6 +206,9 @@ class _ManualFoodSheetState extends ConsumerState<ManualFoodSheet> {
     // `foodLogsProvider`: jaga notifier tetap hidup selama sheet terbuka.
     ref.watch(selectedChildProvider);
     ref.watch(foodLogsProvider(widget.childId));
+    final appliedFood = _appliedFood;
+    final child = ref.watch(selectedChildProvider).value;
+    final ageMonths = child?.ageInCompletedMonths(ref.watch(clockProvider)());
     final colors = AppTheme.colorsOf(context);
     final textTheme = Theme.of(context).textTheme;
     final media = MediaQuery.of(context);
@@ -335,23 +339,28 @@ class _ManualFoodSheetState extends ConsumerState<ManualFoodSheet> {
                   onChanged: (_) => setState(() {
                     _error = null;
                     // Nama yang diedit manual bukan lagi hasil daftar.
-                    _appliedFoodName = null;
+                    _appliedFood = null;
                   }),
                 ),
-                if (_appliedFoodName != null) ...[
+                if (appliedFood != null) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    AppStrings.manualFoodFromCatalog(_appliedFoodName!),
+                    AppStrings.manualFoodFromCatalog(appliedFood.name),
                     style: textTheme.labelMedium?.copyWith(
                       color: colors.primary,
                     ),
                   ),
-                  if (_groups.isEmpty)
+                  if (appliedFood.groups.isEmpty)
                     Text(
                       AppStrings.manualFoodNoGroupsHint,
                       style: textTheme.labelMedium?.copyWith(
                         color: colors.statusWatchText,
                       ),
+                    ),
+                  if (ageMonths != null)
+                    _AppliedFoodSafety(
+                      foodId: appliedFood.id,
+                      ageMonths: ageMonths,
                     ),
                 ],
                 const SizedBox(height: AppSpacing.md),
@@ -546,5 +555,61 @@ class _FoodSuggestionTile extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Peringatan keamanan pangan untuk pangan yang baru dipilih dari daftar
+/// (id pangan pasti, bukan teks bebas). Tidak memblokir penyimpanan.
+class _AppliedFoodSafety extends ConsumerWidget {
+  const _AppliedFoodSafety({required this.foodId, required this.ageMonths});
+
+  final String foodId;
+  final int ageMonths;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = AppTheme.colorsOf(context);
+    final textTheme = Theme.of(context).textTheme;
+    return ref
+        .watch(foodSafetyRulesProvider)
+        .when(
+          loading: () => const SizedBox.shrink(),
+          error: (error, stackTrace) => Row(
+            children: [
+              Icon(
+                Icons.info_outline_rounded,
+                size: 18,
+                color: colors.textSecondary,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  AppStrings.foodSafetyLoadError,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => ref.invalidate(foodSafetyRulesProvider),
+                child: const Text(AppStrings.retry),
+              ),
+            ],
+          ),
+          data: (rules) {
+            final warnings = rules.warningsForFood(
+              foodId: foodId,
+              ageMonths: ageMonths,
+            );
+            if (warnings.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: FoodSafetyNotice(
+                key: const Key('manual-food-safety'),
+                rules: warnings,
+              ),
+            );
+          },
+        );
   }
 }

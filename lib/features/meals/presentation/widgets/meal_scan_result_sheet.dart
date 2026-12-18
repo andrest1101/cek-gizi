@@ -8,12 +8,15 @@ import 'package:cekgizi/shared/widgets/sheet_drag_handle.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/core/time/clock.dart';
+import 'package:cekgizi/domain_ref/food_safety_rules.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/meals/domain/entities/food_log.dart';
 import 'package:cekgizi/features/meals/domain/entities/meal_scan.dart';
 import 'package:cekgizi/features/meals/domain/services/dietary_diversity.dart';
+import 'package:cekgizi/features/meals/domain/services/food_catalog.dart';
 import 'package:cekgizi/features/meals/domain/services/piring_day.dart';
 import 'package:cekgizi/features/meals/presentation/meal_presentation.dart';
+import 'package:cekgizi/features/meals/presentation/providers/food_catalog_providers.dart';
 import 'package:cekgizi/features/meals/presentation/providers/meals_providers.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/scan_group_picker_sheet.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/scan_result_footer.dart';
@@ -181,6 +184,11 @@ class _MealScanResultSheetState extends ConsumerState<MealScanResultSheet> {
     ref.watch(selectedChildProvider);
     ref.watch(foodLogsProvider(widget.childId));
     final piring = ref.watch(piringTodayProvider(widget.childId)).value;
+    final child = ref.watch(selectedChildProvider).value;
+    final now = ref.watch(clockProvider)();
+    final safetyRules = ref.watch(foodSafetyRulesProvider).value;
+    final foods = ref.watch(foodCatalogProvider).value;
+    final int? ageMonths = child?.ageInCompletedMonths(now);
     final colors = AppTheme.colorsOf(context);
     final textTheme = Theme.of(context).textTheme;
     final media = MediaQuery.of(context);
@@ -191,6 +199,20 @@ class _MealScanResultSheetState extends ConsumerState<MealScanResultSheet> {
     final keyboardOpen = media.viewInsets.bottom > 0;
     final duration = AppMotion.of(context, AppMotion.normal);
     final groupCount = _items.expand((item) => item.groups).toSet().length;
+
+    // Peringatan keamanan hanya untuk item yang namanya cocok persis
+    // dengan nama/alias pangan di katalog (bukan teks bebas hasil scan).
+    List<FoodSafetyRule> safetyWarningsFor(ScanItemDraft item) {
+      if (foods == null || safetyRules == null || ageMonths == null) {
+        return const [];
+      }
+      final food = FoodCatalog.exactMatch(foods, item.name);
+      if (food == null) return const [];
+      return safetyRules.warningsForFood(
+        foodId: food.id,
+        ageMonths: ageMonths,
+      );
+    }
 
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
@@ -245,6 +267,7 @@ class _MealScanResultSheetState extends ConsumerState<MealScanResultSheet> {
                                           onRemove: () => _removeItem(item),
                                           onEditGroups: () =>
                                               _openGroupPicker(item),
+                                          safetyWarnings: safetyWarningsFor(item),
                                         ),
                                       ),
                                     ),
