@@ -2734,3 +2734,9 @@ gagal simpan, dan foto profil yang gagal tanpa pesan.
 - Teks baris ASI dipersingkat agar tidak terpotong dua baris: "Cukup satu tanda untuk hari ini." dan catatan sekunder usia 24-59 bulan "Boleh dicatat, tidak dihitung di usia ini.".
 - Tes `makan_flow_test.dart` memakai key `group-action-breast_milk` (bukan teks tombol) agar tetap jelas saat semua baris berlabel "Catat".
 - Verifikasi (2026-12-18): `flutter analyze` -> No issues found!; `flutter test` -> 570/570 passed; DoD 10.1: gradien 0, `Colors.*` di features/shared hanya `Colors.transparent`, tidak ada kunci Gemini literal; `git diff --check` bersih. Commit manual oleh pemilik.
+
+### Panduan bidik pemindai yang lebih profesional (2026-12-18)
+- Overlay kamera dan status memuat di `ScanScreen` tidak lagi memakai ilustrasi piring berisi nasi/telur/daun (`PlateViewfinderIllustration`), yang tampak seperti clip-art di atas preview. Diganti `PlateScanGuide` (`lib/features/meals/presentation/widgets/plate_scan_guide.dart`): lingkaran piring dua cincin, empat sudut bingkai kamera, dan garis pindai oranye yang bergerak naik-turun di dalam piring.
+- `PlateScanGuide` murni `CustomPainter` dengan token tema (tanpa gradien/warna literal/aset raster), menghormati `AppMotion.of` (saat kurangi animasi, garis berhenti di tengah). Mode `onCamera` di `PlateViewfinderIllustration` dihapus karena tidak lagi dipakai; ilustrasi tetap dipakai onboarding dan mode `onHero` dipertahankan.
+- Tes baru `test/features/scan_guide_test.dart`: ukuran 96/160/288 dp pada tema terang & gelap tanpa exception, serta `pumpAndSettle` berhasil saat kurangi animasi aktif.
+- Verifikasi (2026-12-18): `flutter analyze` -> No issues found!; `flutter test` -> 573/573 passed; DoD 10.1: gradien 0, `Colors.*` di features/shared hanya `Colors.transparent`, tidak ada kunci Gemini literal; `git diff --check` bersih. Commit manual oleh pemilik.

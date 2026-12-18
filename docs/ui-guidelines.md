@@ -167,8 +167,11 @@ Kedalaman berasal dari perbedaan tone 1 langkah + hairline, bukan shadow.
 Ilustrasi bergaya garis (`ChatIllustration`, `EmptyPlateIllustration`,
 `SeedlingIllustration`, `PlateViewfinderIllustration`,
 `OnboardingGrowthIllustration`, `OnboardingGuidanceIllustration`) memakai
-token warna, bukan file gambar raster. `PlateViewfinderIllustration` punya dua
-mode: `onHero` (panel Makan) dan `onCamera` (latar preview terbalik).
+token warna, bukan file gambar raster. `PlateViewfinderIllustration` dipakai
+di onboarding (mode `onHero` tetap tersedia). Overlay kamera pemindai memakai
+`PlateScanGuide`: lingkaran piring bersih, sudut bingkai kamera, dan garis
+pindai halus yang ikut `AppMotion.of` (berhenti di tengah saat kurangi
+animasi), tanpa bentuk makanan clip-art agar menyatu dengan preview kamera.
 `OnboardingGrowthIllustration` **tanpa angka/label** — pita SD + garis tren
 saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
 
