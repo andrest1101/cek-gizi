@@ -8,11 +8,13 @@ import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_surfaces.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/core/time/clock.dart';
+import 'package:cekgizi/domain_ref/food_safety_rules.dart';
 import 'package:cekgizi/features/children/presentation/providers/children_providers.dart';
 import 'package:cekgizi/features/meals/domain/entities/food_item.dart';
 import 'package:cekgizi/features/meals/domain/entities/food_log.dart';
 import 'package:cekgizi/features/meals/domain/services/dietary_diversity.dart';
 import 'package:cekgizi/features/meals/domain/services/food_catalog.dart';
+import 'package:cekgizi/features/meals/domain/services/food_safety_matcher.dart';
 import 'package:cekgizi/features/meals/presentation/meal_presentation.dart';
 import 'package:cekgizi/features/meals/presentation/providers/food_catalog_providers.dart';
 import 'package:cekgizi/features/meals/presentation/providers/meals_providers.dart';
@@ -207,8 +209,30 @@ class _ManualFoodSheetState extends ConsumerState<ManualFoodSheet> {
     ref.watch(selectedChildProvider);
     ref.watch(foodLogsProvider(widget.childId));
     final appliedFood = _appliedFood;
-    final child = ref.watch(selectedChildProvider).value;
+    final children = ref.watch(childrenListProvider).value;
+    final child =
+        children?.where((c) => c.id == widget.childId).firstOrNull ??
+        ref.watch(selectedChildProvider).value;
     final ageMonths = child?.ageInCompletedMonths(ref.watch(clockProvider)());
+    final safetyRulesAsync = ref.watch(foodSafetyRulesProvider);
+    final safetyRules = safetyRulesAsync.value;
+    final foods = ref.watch(foodCatalogProvider).value ?? const <FoodItem>[];
+    final currentName = _nameController.text;
+    final warnings =
+        ageMonths != null &&
+            currentName.trim().isNotEmpty &&
+            safetyRules != null
+        ? FoodSafetyMatcher.warningsForItem(
+            itemName: currentName,
+            ageMonths: ageMonths,
+            rules: safetyRules,
+            foods: foods,
+          )
+        : const <FoodSafetyRule>[];
+    final showSafety =
+        ageMonths != null &&
+        currentName.trim().isNotEmpty &&
+        (safetyRulesAsync.hasError || warnings.isNotEmpty);
     final colors = AppTheme.colorsOf(context);
     final textTheme = Theme.of(context).textTheme;
     final media = MediaQuery.of(context);
@@ -357,10 +381,17 @@ class _ManualFoodSheetState extends ConsumerState<ManualFoodSheet> {
                         color: colors.statusWatchText,
                       ),
                     ),
-                  if (ageMonths != null)
-                    _AppliedFoodSafety(
-                      foodId: appliedFood.id,
-                      ageMonths: ageMonths,
+                ],
+                if (showSafety) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  if (safetyRulesAsync.hasError)
+                    FoodSafetyLoadErrorNotice(
+                      onRetry: () => ref.invalidate(foodSafetyRulesProvider),
+                    )
+                  else
+                    FoodSafetyNotice(
+                      key: const Key('manual-food-safety'),
+                      rules: warnings,
                     ),
                 ],
                 const SizedBox(height: AppSpacing.md),
@@ -545,71 +576,12 @@ class _FoodSuggestionTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: colors.textSecondary,
-                ),
+                Icon(Icons.chevron_right_rounded, color: colors.textSecondary),
               ],
             ),
           ),
         ),
       ),
     );
-  }
-}
-
-/// Peringatan keamanan pangan untuk pangan yang baru dipilih dari daftar
-/// (id pangan pasti, bukan teks bebas). Tidak memblokir penyimpanan.
-class _AppliedFoodSafety extends ConsumerWidget {
-  const _AppliedFoodSafety({required this.foodId, required this.ageMonths});
-
-  final String foodId;
-  final int ageMonths;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = AppTheme.colorsOf(context);
-    final textTheme = Theme.of(context).textTheme;
-    return ref
-        .watch(foodSafetyRulesProvider)
-        .when(
-          loading: () => const SizedBox.shrink(),
-          error: (error, stackTrace) => Row(
-            children: [
-              Icon(
-                Icons.info_outline_rounded,
-                size: 18,
-                color: colors.textSecondary,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  AppStrings.foodSafetyLoadError,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: () => ref.invalidate(foodSafetyRulesProvider),
-                child: const Text(AppStrings.retry),
-              ),
-            ],
-          ),
-          data: (rules) {
-            final warnings = rules.warningsForFood(
-              foodId: foodId,
-              ageMonths: ageMonths,
-            );
-            if (warnings.isEmpty) return const SizedBox.shrink();
-            return Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: FoodSafetyNotice(
-                key: const Key('manual-food-safety'),
-                rules: warnings,
-              ),
-            );
-          },
-        );
   }
 }

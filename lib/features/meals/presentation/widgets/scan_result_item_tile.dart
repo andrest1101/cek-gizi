@@ -75,7 +75,8 @@ class ScanResultItemTile extends StatelessWidget {
   final VoidCallback onEditGroups;
 
   /// Peringatan keamanan pangan untuk item ini. Hanya berisi aturan yang
-  /// cocok (pangan cocok persis dengan nama/alias katalog + usia anak).
+  /// cocok dengan nama item (langsung ke `food_ids` aturan atau nama/alias
+  /// katalog) dan usia anak.
   final List<FoodSafetyRule> safetyWarnings;
 
   @override

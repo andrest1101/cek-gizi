@@ -605,7 +605,13 @@ abstract final class AppStrings {
       'Riwayat belum bisa ditampilkan. Coba muat ulang.';
   static const makanHistoryWindowNote =
       'Riwayat yang tersedia: 30 hari terakhir.';
-  static const makanHistorySummaryTitle = '30 hari terakhir';
+  static const makanHistorySummaryTitle = 'Ringkasan makan';
+  static const makanHistoryRange7 = '7 hari';
+  static const makanHistoryRange30 = '30 hari';
+  static const makanHistoryRange7Semantics =
+      'Tampilkan ringkasan 7 hari terakhir';
+  static const makanHistoryRange30Semantics =
+      'Tampilkan ringkasan 30 hari terakhir';
   static const makanHistoryCalendarTitle = 'Pilih tanggal';
   static const makanHistoryCalendarHint =
       'Ketuk tanggal untuk melihat catatannya.';
@@ -741,10 +747,20 @@ abstract final class AppStrings {
 
   // Keamanan pangan (assets/rules/food_safety_rules.json).
   static const foodSafetyTitle = 'Catatan keamanan pangan';
+  static const foodSafetyUnreviewedShort = 'Belum ditinjau';
+  static const foodSafetyViewDetail = 'Ketuk untuk melihat detail';
   static const foodSafetyUnreviewedNote =
       'Catatan keamanan pangan ini belum ditinjau ahli gizi atau bidan.';
   static const foodSafetyLoadError =
       'Catatan keamanan pangan belum bisa dimuat.';
+  static String foodSafetySource(String source) => 'Sumber: $source';
+  static String foodSafetyNoticeSemantics(
+    String summary, {
+    required bool unreviewed,
+  }) {
+    final marker = unreviewed ? ' $foodSafetyUnreviewedShort.' : '';
+    return '$foodSafetyTitle: $summary.$marker $foodSafetyViewDetail.';
+  }
 
   // â”€â”€ Scan makanan (PRD Â§6.4) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   static const photoScanFab = 'Foto makanan';
