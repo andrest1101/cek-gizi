@@ -2720,3 +2720,11 @@ gagal simpan, dan foto profil yang gagal tanpa pesan.
 - `FoodSafetyMatcher` yang ada langsung mencocokkan pemicu tersebut tanpa perubahan kode produksi; nama item seperti "Ayam geprek sambal", "Sambal", "cabai", "cabe rawit", dan "Ayam goreng" kini memicu aturan pedas/gorengan sesuai usia (<24 bulan).
 - Tes: `test/features/meals/food_safety_matcher_test.dart` (kasus generik + skenario scan nasi/ayam geprek sambal/timun), `test/features/meals/manual_food_sheet_test.dart`, dan `test/features/scan_safety_test.dart` (item "Ayam geprek sambal" memicu pedas + gorengan dan detail keduanya aman di 360dp @1,3).
 - Verifikasi (2026-12-18): `flutter analyze` -> No issues found!; `flutter test` -> 570/570 passed; DoD 10.1: gradien 0, `Colors.*` di features/shared hanya `Colors.transparent`, tidak ada kunci Gemini literal; `git diff --check` bersih. Tanpa dependency baru; `assets/data/foods_id.json` tidak disentuh; commit manual oleh pemilik.
+
+### Rampingkan tab Makan (2026-12-18)
+- Keputusan pemilik: panel ringkasan `_TodayPanel` di tab Makan (ring progres, legenda kelompok, catatan target) dihapus karena menduplikasi hero "Piring Hari Ini" di Beranda.
+- Status protein hewani dan ASI (6-23 bulan) dipindah menjadi strip ringkas (`StatusStrip`, ikon + teks) di atas checklist; teks progres `n dari m kelompok` tetap ada sebagai satu baris. Checklist kelompok tetap satu-satunya daftar yang bisa dicatat/dihapus (PRD §6.4).
+- Tanpa fitur pengganti; tidak ada perubahan data/domain, dependency, atau PRD. `PiringHeroCard` dan `GroupLegend` tetap dipakai di Beranda.
+- Tes: `makan_flow_test.dart` menghapus asersi teks tengah ring `0/8`, menambah penjaga `GroupLegend` tidak tampil di Makan, dan memastikan strip protein tetap tampil; tes layout 360dp @1,3 dan tablet tetap lulus.
+- `docs/ui-guidelines.md`: bagian Makan diperbarui (tanpa panel duplikat).
+- Verifikasi (2026-12-18): `flutter analyze` -> No issues found!; `flutter test` -> 570/570 passed; DoD 10.1: gradien 0, `Colors.*` di features/shared hanya `Colors.transparent`, tidak ada kunci Gemini literal; `git diff --check` bersih. Commit manual oleh pemilik.
