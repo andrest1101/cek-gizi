@@ -225,11 +225,17 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   menjadi dominan dengan jalur manual sekunder. Sheet **Catat manual** punya
   kolom pencarian daftar pangan lokal (`foods_id.json`): memilih hasil mengisi
   nama dan kelompok (tetap bisa diubah), pangan tanpa kelompok meminta pilihan
-  manual, dan penanda “belum ditinjau” tampil selama `reviewed_by` null. Diary
+  manual, dan penanda "belum ditinjau" tampil selama `reviewed_by` null.
+  Pilih pangan dari daftar juga menampilkan peringatan keamanan dari
+  `assets/rules/food_safety_rules.json` (id pasti; teks bebas hasil scan
+  tidak dianjurkan). Diary
   memakai thumbnail logo kelompok lokal dan label jenis makan. Data/domain
   tidak berubah.
-- **Riwayat makan** (v3.4): ringkasan 30 hari → strip 7 hari → kalender
-  bulanan → detail hari terpilih.
+- **Riwayat makan** (v3.4): ringkasan 30 hari → strip 7 hari → kartu
+  "Rekap 7 hari" → kalender bulanan → detail hari terpilih.
+  - Kartu rekap: hari tercatat, hari target tercapai, hari protein hewani,
+    dan kelompok paling sering belum terisi (ASI diabaikan); hanya tampil
+    bila ada catatan dalam 7 hari.
   - Kalender: sel **56 dp**, lingkaran 36 dp, angka `labelLarge` dengan
     `tabularFigures`. Status menempati **jalur sendiri 12 dp** di bawah
     lingkaran (titik 6 dp = ada catatan, centang 12 dp = target tercapai) —

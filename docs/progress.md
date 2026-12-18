@@ -2687,3 +2687,23 @@ gagal simpan, dan foto profil yang gagal tanpa pesan.
   bersih (hanya peringatan LF/CRLF).
 - Tanpa dependency baru; domain/data/migrasi tidak disentuh.
 - Commit belum dijalankan (manual oleh pemilik).
+## UX-14 — Rekap 7 hari Riwayat Makan & Peringatan keamanan pangan (2026-12-17)
+
+### Rekap 7 hari di Riwayat Makan
+- `lib/features/meals/domain/services/week_recap.dart` (baru): `WeekRecap` + `WeekRecapEvaluator` — domain murni, deterministik dari `HistorySummary.recent(7)`: hari tercatat (`daysWithLogs`), hari target tercapai (`targetReachedDays`, hanya hari dengan profil usia), hari protein hewani (`animalProteinDays`), dan kelompok paling sering belum terisi (`missingGroupCounts`, `mostMissedGroup`/`mostMissedDays`). ASI diabaikan di missing/mostMissed (rekap menyorot kelompok makanan yang bisa dilengkapi). `windowDays` harus 1 sampai `summary.windowDays`; hari tanpa profil usia tidak dihitung target/missing.
+- Widget kartu di Riwayat Makan (`_WeekRecapCard` di `makan_history_view.dart`), tampil setelah strip 7 hari dan hanya bila ada catatan dalam 7 hari.
+- Tes: `test/features/week_recap_test.dart`; asers di `test/features/makan_flow_test.dart`.
+
+### Peringatan keamanan pangan dari `assets/rules/food_safety_rules.json`
+- `lib/domain_ref/food_safety_rules.dart` + `lib/domain_ref/food_safety_rules_asset.dart`: parser/validasi ketat (`InvalidReferenceDataException`) untuk berkas milik pemilik; model `FoodSafetyRule`/`FoodSafetyRules`; enum `FoodSafetyWarningType`, `FoodSafetySeverity`.
+- Semantik: `age_restriction`/`choking_risk`/`texture_warning` berlaku sambil usia < `min_age_months`; `allergen` berlaku sementara usia >= `min_age_months`; `general` berlaku di semua usia (isi pesan boleh menyebut batas usia).
+- Provider `foodSafetyRulesProvider` (di `meals_providers.dart`).
+- UI: `FoodSafetyNotice` (ikon + teks, penanda "belum ditinjau" selalu saat `reviewed_by: null`) - dipakai di Catat manual (pangan yang dipilih dari daftar, id pasti; edit nama manual menghapus pilihan katalog sehingga peringatan hilang) dan di sheet hasil scan (hanya item yang namanya cocok persis dengan nama/alias katalog via `FoodCatalog.exactMatch`; teks bebas hasil scan tidak dianjurkan). Peringatan tidak memblokir pencatatan.
+- Anomali konten (ditangani di sini, bukan diubah data): `cube-bouillon-avoid` (`warning_type: general`, min 12, pesan "hindari untuk anak di bawah 12 bulan") tidak dapat dipaksa berdasarkan semantik general; perilaku umum + pesan dari JSON; pemilik diminta review.
+- Tes: `test/domain_ref/food_safety_rules_test.dart`, `test/features/scan_safety_test.dart`, perpanjangan `test/features/meals/manual_food_sheet_test.dart`.
+
+### Verifikasi
+- `flutter analyze`: no issues.
+- `flutter test`: 558 tests pass (sesuai baseline + baru).
+- DoD: gradien 0; `Colors.*` di features/shared hanya `Colors.transparent`; tidak ada kunci Gemini literal; `git diff --check` bersih (hanya peringatan LF/CRLF).
+- Tanpa dependency baru.
