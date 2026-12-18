@@ -23,11 +23,12 @@ import 'package:cekgizi/shared/illustrations/empty_plate_illustration.dart';
 import 'package:cekgizi/shared/widgets/empty_state.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
 import 'package:cekgizi/shared/widgets/section_header.dart';
+import 'package:cekgizi/shared/widgets/segment_control.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
 import 'package:cekgizi/shared/widgets/tonal_icon_circle.dart';
 
-/// Bagian "Riwayat" di layar Makan: ringkasan 30 hari, strip 7 hari, kalender,
-/// dan detail hari yang dipilih.
+/// Bagian "Riwayat" di layar Makan: ringkasan 7/30 hari, strip 7 hari,
+/// kalender, dan detail hari yang dipilih.
 class MakanHistoryView extends ConsumerWidget {
   const MakanHistoryView({super.key, required this.child});
 
@@ -131,7 +132,6 @@ class _HistoryData extends ConsumerWidget {
     final isYesterday = localDayDifference(selectedDay, today) == 1;
     final relativeLabel =
         isToday ? AppStrings.makanToday : (isYesterday ? AppStrings.makanYesterday : null);
-    final weekRecap = WeekRecapEvaluator.build(summary, windowDays: 7);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,10 +157,6 @@ class _HistoryData extends ConsumerWidget {
             today: today,
             onSelect: selectDay,
           ),
-          if (weekRecap.hasLogs) ...[
-            const SizedBox(height: AppSpacing.md),
-            _WeekRecapCard(recap: weekRecap),
-          ],
           const SizedBox(height: AppSpacing.xxl),
           const SectionHeader(title: AppStrings.makanHistoryCalendarTitle),
           const SizedBox(height: AppSpacing.xs),
@@ -205,15 +201,35 @@ class _HistoryData extends ConsumerWidget {
   }
 }
 
-class _SummaryCard extends StatelessWidget {
+/// Satu kartu ringkasan dengan pemilih rentang 7/30 hari, sehingga rekap
+/// mingguan dan ringkasan bulanan tidak ditampilkan sebagai dua kartu
+/// terpisah yang mengulang metrik yang sama.
+class _SummaryCard extends StatefulWidget {
   const _SummaryCard({required this.summary});
 
   final HistorySummary summary;
 
   @override
+  State<_SummaryCard> createState() => _SummaryCardState();
+}
+
+class _SummaryCardState extends State<_SummaryCard> {
+  static const int _defaultWindowDays = 7;
+  int _windowDays = _defaultWindowDays;
+
+  @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
     final textTheme = Theme.of(context).textTheme;
+    final summary = widget.summary;
+    final effectiveWindowDays = _windowDays <= summary.windowDays
+        ? _windowDays
+        : summary.windowDays;
+    final recap = WeekRecapEvaluator.build(
+      summary,
+      windowDays: effectiveWindowDays,
+    );
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: AppSurfaces.card(context),
@@ -243,99 +259,21 @@ class _SummaryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Divider(height: 1, color: colors.outline),
-          const SizedBox(height: AppSpacing.md),
-          _SummaryRow(
-            icon: Icons.edit_calendar_rounded,
-            text: AppStrings.makanHistoryDaysWithLogs(
-              summary.daysWithLogs,
-              summary.windowDays,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          _SummaryRow(
-            icon: Icons.check_circle_rounded,
-            text: AppStrings.makanHistoryTargetDays(
-              summary.targetReachedDays,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          _SummaryRow(
-            icon: Icons.egg_alt_rounded,
-            text: AppStrings.makanHistoryAnimalDays(
-              summary.animalProteinDays,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppTheme.colorsOf(context);
-    final textTheme = Theme.of(context).textTheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Icon(icon, size: 19, color: colors.primary),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Text(
-            text,
-            style: textTheme.bodySmall?.copyWith(color: colors.textPrimary),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Kartu "Rekap 7 hari" (ringkasan hari tercatat, hari target tercapai, hari
-/// protein hewani, dan kelompok paling sering belum terisi).
-class _WeekRecapCard extends StatelessWidget {
-  const _WeekRecapCard({required this.recap});
-
-  final WeekRecap recap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppTheme.colorsOf(context);
-    final textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: AppSurfaces.card(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              TonalIconCircle(
-                icon: Icons.calendar_month_rounded,
-                iconSemantics: AppStrings.makanWeekRecapTitle,
-                size: 40,
-                iconSize: 20,
+          SegmentControl<int>(
+            options: const [
+              SegmentOption(
+                value: 7,
+                label: AppStrings.makanHistoryRange7,
+                semanticLabel: AppStrings.makanHistoryRange7Semantics,
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    AppStrings.makanWeekRecapTitle,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: colors.textPrimary,
-                    ),
-                  ),
-                ),
+              SegmentOption(
+                value: 30,
+                label: AppStrings.makanHistoryRange30,
+                semanticLabel: AppStrings.makanHistoryRange30Semantics,
               ),
             ],
+            selected: effectiveWindowDays,
+            onChanged: (value) => setState(() => _windowDays = value),
           ),
           const SizedBox(height: AppSpacing.md),
           Divider(height: 1, color: colors.outline),
@@ -380,6 +318,32 @@ class _WeekRecapCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.colorsOf(context);
+    final textTheme = Theme.of(context).textTheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Icon(icon, size: 19, color: colors.primary),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            text,
+            style: textTheme.bodySmall?.copyWith(color: colors.textPrimary),
+          ),
+        ),
+      ],
     );
   }
 }

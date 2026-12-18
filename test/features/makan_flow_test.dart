@@ -348,12 +348,7 @@ void main() {
       await _scrollTo(tester, find.text(AppStrings.makanSectionHistory));
       await tester.tap(find.text(AppStrings.makanSectionHistory));
       await tester.pumpAndSettle();
-      expect(
-        find.text(AppStrings.makanHistoryDaysWithLogs(1, 30)),
-        findsOneWidget,
-      );
-      // Kartu rekap 7 hari (hari tercatat, target tercapai, protein
-      // hewani, kelompok paling sering belum terisi).
+      // Satu kartu ringkasan dengan pemilih rentang 7/30 hari.
       final historyScrollable = find
           .descendant(
             of: find.byKey(const Key('makan-history-list')),
@@ -362,22 +357,13 @@ void main() {
           .first;
       await _scrollTo(
         tester,
-        find.text(AppStrings.makanWeekRecapTitle),
+        find.text(AppStrings.makanHistorySummaryTitle),
         scrollable: historyScrollable,
       );
-      expect(find.text(AppStrings.makanWeekRecapTitle), findsOneWidget);
-      expect(
-        find.text(AppStrings.makanWeekRecapLogged(1, 7)),
-        findsOneWidget,
-      );
-      expect(
-        find.text(AppStrings.makanWeekRecapTarget(0, 1)),
-        findsOneWidget,
-      );
-      expect(
-        find.text(AppStrings.makanWeekRecapAnimal(1)),
-        findsWidgets,
-      );
+      expect(find.text(AppStrings.makanHistorySummaryTitle), findsOneWidget);
+      expect(find.text(AppStrings.makanWeekRecapLogged(1, 7)), findsOneWidget);
+      expect(find.text(AppStrings.makanWeekRecapTarget(0, 1)), findsOneWidget);
+      expect(find.text(AppStrings.makanWeekRecapAnimal(1)), findsOneWidget);
       expect(
         find.text(
           AppStrings.makanWeekRecapMostMissed(
@@ -387,6 +373,12 @@ void main() {
         ),
         findsOneWidget,
       );
+
+      // Ganti rentang ke 30 hari -> metrik dihitung ulang di kartu yang sama.
+      await tester.tap(find.text(AppStrings.makanHistoryRange30));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.makanWeekRecapLogged(1, 30)), findsOneWidget);
+      expect(find.text(AppStrings.makanHistorySummaryTitle), findsOneWidget);
       final yesterdayFinder = find.byKey(
         ValueKey(
           'week-day-${yesterday.year}-${yesterday.month}-${yesterday.day}',
@@ -598,9 +590,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.makanHistorySummaryTitle), findsOneWidget);
-    expect(
-      find.text(AppStrings.makanHistoryDaysWithLogs(1, 30)),
-      findsOneWidget,
-    );
+    expect(find.text(AppStrings.makanWeekRecapLogged(1, 7)), findsOneWidget);
   });
 }
