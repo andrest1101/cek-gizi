@@ -12,6 +12,7 @@ import 'package:cekgizi/features/growth/presentation/providers/growth_providers.
 import 'package:cekgizi/features/meals/domain/entities/food_log.dart';
 import 'package:cekgizi/features/meals/presentation/providers/meals_providers.dart';
 import 'package:cekgizi/shared/widgets/group_legend.dart';
+import 'package:cekgizi/shared/widgets/motion/animated_count.dart';
 
 import '../fakes.dart';
 
@@ -23,6 +24,11 @@ final _berandaScrollable = find
       matching: find.byType(Scrollable),
     )
     .first;
+
+final _todayProgress = find.byKey(const Key('makan-today-progress'));
+
+String? _todayProgressLabel(WidgetTester tester) =>
+    tester.widget<Semantics>(_todayProgress).properties.label;
 
 /// Cari scrollable layar yang sedang aktif (Makan hari ini / Makan Riwayat /
 /// Beranda). Cabang yang offstage tidak dipilih.
@@ -302,9 +308,24 @@ void main() {
       // Legenda ringkasan tidak lagi diduplikasi di Makan; checklist tetap
       // satu-satunya daftar kelompok.
       expect(find.byType(GroupLegend), findsNothing);
-      // Panel kamera berada di atas strip status - gulir dulu.
-      await _scrollTo(tester, find.text(AppStrings.makanTodayProgress(1, 8)));
-      expect(find.text(AppStrings.makanTodayProgress(1, 8)), findsOneWidget);
+      // Panel kamera berada di atas ringkasan progres - gulir dulu.
+      await _scrollTo(tester, _todayProgress);
+      expect(_todayProgressLabel(tester), AppStrings.makanTodayProgress(1, 8));
+      expect(find.text(AppStrings.makanTodayProgressSuffix(8)), findsOneWidget);
+      expect(
+        find.descendant(
+          of: _todayProgress,
+          matching: find.byType(AnimatedCount),
+        ),
+        findsOneWidget,
+      );
+      final bar = tester.widget<LinearProgressIndicator>(
+        find.descendant(
+          of: _todayProgress,
+          matching: find.byType(LinearProgressIndicator),
+        ),
+      );
+      expect(bar.value, closeTo(1 / 8, 1e-9));
       expect(find.text(AppStrings.piringAnimalProteinMissing), findsOneWidget);
 
       await _scrollTo(tester, find.text(AppStrings.groupGrainsTubersShort));
@@ -322,8 +343,8 @@ void main() {
 
       await tester.tap(find.text(AppStrings.makanDeleteLog));
       await tester.pumpAndSettle();
-      await _scrollTo(tester, find.text(AppStrings.makanTodayEmpty));
-      expect(find.text(AppStrings.makanTodayEmpty), findsOneWidget);
+      await _scrollTo(tester, _todayProgress);
+      expect(_todayProgressLabel(tester), AppStrings.makanTodayProgress(0, 8));
 
       await _scrollTo(tester, find.text(AppStrings.makanDiaryEmpty));
       expect(find.text(AppStrings.makanDiaryEmpty), findsOneWidget);
@@ -355,8 +376,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Hari ini tetap kosong; catatan kemarin tidak masuk hitungan.
-      await _scrollTo(tester, find.text(AppStrings.makanTodayEmpty));
-      expect(find.text(AppStrings.makanTodayEmpty), findsOneWidget);
+      await _scrollTo(tester, _todayProgress);
+      expect(_todayProgressLabel(tester), AppStrings.makanTodayProgress(0, 8));
       // Item kemarin belum dibangun di bagian Hari ini.
       expect(find.text('Telur dadar kemarin'), findsNothing);
 
@@ -436,8 +457,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Semesta target 7 (tanpa ASI), bukan 8.
-    await _scrollTo(tester, find.text(AppStrings.makanTodayProgress(5, 7)));
-    expect(find.text(AppStrings.makanTodayProgress(5, 7)), findsOneWidget);
+    await _scrollTo(tester, _todayProgress);
+    expect(_todayProgressLabel(tester), AppStrings.makanTodayProgress(5, 7));
     await _scrollTo(tester, find.text(AppStrings.makanAsiSecondaryNote));
     expect(find.text(AppStrings.makanAsiSecondaryNote), findsOneWidget);
     final asiButton = tester.widget<TextButton>(
@@ -451,42 +472,45 @@ void main() {
     expect(asiButton.onPressed, isNotNull);
   });
 
-  testWidgets('hero Beranda tanpa strip protein hewani, status tetap di Makan', (
-    tester,
-  ) async {
-    final child = fakeChild();
-    const groups = ['grains_tubers', 'legumes_nuts', 'dairy', 'flesh', 'eggs'];
-    await _pumpApp(
-      tester,
-      child: child,
-      logs: [
-        for (var i = 0; i < groups.length; i++)
-          fakeFoodLog(
-            id: 'log-$i',
-            childId: child.id,
-            eatenAt: DateTime.now(),
-            groups: [groups[i]],
-          ),
-      ],
-    );
+  testWidgets(
+    'hero Beranda tanpa strip protein hewani; peringatan ringkas hanya saat belum ada',
+    (tester) async {
+      final child = fakeChild();
+      const groups = ['grains_tubers', 'legumes_nuts', 'dairy', 'flesh', 'eggs'];
+      await _pumpApp(
+        tester,
+        child: child,
+        logs: [
+          for (var i = 0; i < groups.length; i++)
+            fakeFoodLog(
+              id: 'log-$i',
+              childId: child.id,
+              eatenAt: DateTime.now(),
+              groups: [groups[i]],
+            ),
+        ],
+      );
 
-    await _scrollTo(
-      tester,
-      find.text(AppStrings.piringTargetReached),
-      scrollable: _berandaScrollable,
-    );
-    // Hero tetap satu status capaian, tanpa strip protein yang memanjangkan
-    // kartu ke bawah.
-    expect(find.text(AppStrings.piringTargetReached), findsOneWidget);
-    expect(find.text(AppStrings.piringAnimalProteinPresent), findsNothing);
-    expect(find.text(AppStrings.piringAnimalProteinMissing), findsNothing);
+      await _scrollTo(
+        tester,
+        find.text(AppStrings.piringTargetReached),
+        scrollable: _berandaScrollable,
+      );
+      // Hero tetap satu status capaian, tanpa strip protein yang memanjangkan
+      // kartu ke bawah.
+      expect(find.text(AppStrings.piringTargetReached), findsOneWidget);
+      expect(find.text(AppStrings.piringAnimalProteinPresent), findsNothing);
+      expect(find.text(AppStrings.piringAnimalProteinMissing), findsNothing);
 
-    // Status protein tetap tersedia di panel Makan.
-    await tester.tap(find.text(AppStrings.navMakan));
-    await tester.pumpAndSettle();
-    await _scrollTo(tester, find.text(AppStrings.piringAnimalProteinPresent));
-    expect(find.text(AppStrings.piringAnimalProteinPresent), findsOneWidget);
-  });
+      // Di Makan, protein yang sudah ada tidak diulang sebagai strip; progres
+      // kelompok tetap tampil.
+      await tester.tap(find.text(AppStrings.navMakan));
+      await tester.pumpAndSettle();
+      await _scrollTo(tester, _todayProgress);
+      expect(_todayProgressLabel(tester), AppStrings.makanTodayProgress(5, 8));
+      expect(find.text(AppStrings.piringAnimalProteinPresent), findsNothing);
+    },
+  );
 
   testWidgets('catat satu kali makan: simpan beberapa kelompok sekaligus', (
     tester,
@@ -532,8 +556,8 @@ void main() {
 
     expect(find.text(AppStrings.catatMakanSaved), findsOneWidget);
     // Kembali ke atas daftar: panel hari ini menampilkan 2 dari 8 kelompok.
-    await _scrollTo(tester, find.text(AppStrings.makanTodayProgress(2, 8)));
-    expect(find.text(AppStrings.makanTodayProgress(2, 8)), findsOneWidget);
+    await _scrollTo(tester, _todayProgress);
+    expect(_todayProgressLabel(tester), AppStrings.makanTodayProgress(2, 8));
     await _scrollTo(tester, find.text('Makanan pokok, Telur'));
     expect(find.text('Makanan pokok, Telur'), findsOneWidget);
   });

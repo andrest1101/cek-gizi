@@ -15,6 +15,7 @@ import 'package:cekgizi/features/meals/presentation/widgets/food_group_logo.dart
 import 'package:cekgizi/features/meals/presentation/widgets/hero_pattern_painter.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/piring_ring.dart';
 import 'package:cekgizi/shared/widgets/group_legend.dart';
+import 'package:cekgizi/shared/widgets/motion/pulse_once.dart';
 import 'package:cekgizi/shared/widgets/press_scale.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
 
@@ -45,13 +46,13 @@ class PiringHeroCard extends ConsumerWidget {
       ),
       data: (piring) => piring == null
           ? const SizedBox.shrink()
-          : _PiringContent(piring: piring),
+          : _PiringContent(key: ValueKey(child.id), piring: piring),
     );
   }
 }
 
 class _PiringContent extends ConsumerWidget {
-  const _PiringContent({required this.piring});
+  const _PiringContent({super.key, required this.piring});
 
   final PiringDay piring;
 
@@ -62,109 +63,125 @@ class _PiringContent extends ConsumerWidget {
     final met = piring.countedCount;
     final total = piring.targetCount;
 
-    return Container(
-      decoration: AppSurfaces.hero(
-        context,
-        radius: AppRadius.card + AppSpacing.xs,
-      ),
-      clipBehavior: Clip.hardEdge,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: ExcludeSemantics(
-                child: CustomPaint(
-                  painter: HeroPatternPainter(
-                    color: colors.onHeroSurface.withValues(alpha: 0.09),
+    return PulseOnce(
+      trigger: piring.countedCount,
+      child: Container(
+        decoration: AppSurfaces.hero(
+          context,
+          radius: AppRadius.card + AppSpacing.xs,
+        ),
+        clipBehavior: Clip.hardEdge,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ExcludeSemantics(
+                  child: CustomPaint(
+                    painter: HeroPatternPainter(
+                      color: colors.onHeroSurface.withValues(alpha: 0.09),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    AppStrings.piringTitle.toUpperCase(),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      AppStrings.piringTitle.toUpperCase(),
+                      style: AppTextStyles.label.copyWith(
+                        color: colors.onHeroSurfaceMuted,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Center(
+                    child: PiringRing(
+                      met: piring.countedGroups,
+                      codes: piring.targetCodes,
+                      size: 152,
+                      strokeWidth: 14,
+                      onHero: true,
+                      semanticsLabel: AppStrings.piringGroupsMetSemantics(
+                        met,
+                        total,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  PulseOnce(
+                    key: const Key('piring-target-status-pulse'),
+                    trigger: piring.isTargetReached,
+                    child: Semantics(
+                      label: piring.logs.isEmpty
+                          ? AppStrings.piringEmpty
+                          : piring.isTargetReached
+                          ? AppStrings.piringTargetReached
+                          : AppStrings.makanTodayProgress(met, total),
+                      excludeSemantics: true,
+                      child: Text(
+                        piring.logs.isEmpty
+                            ? AppStrings.piringEmpty
+                            : piring.isTargetReached
+                            ? AppStrings.piringTargetReached
+                            : AppStrings.makanTodayProgress(met, total),
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: colors.onHeroSurface,
+                          fontWeight: piring.isTargetReached
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  GroupLegend(
+                    codes: piring.targetCodes,
+                    met: piring.countedGroups,
+                    onHero: true,
+                    columns: 2,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    noProfile
+                        ? AppStrings.piringNoProfile
+                        : AppStrings.piringTargetNote(
+                            piring.profile!.targetGroups,
+                            breastMilkNotCounted:
+                                piring.profile!.countWithoutBreastMilk,
+                          ),
                     style: AppTextStyles.label.copyWith(
                       color: colors.onHeroSurfaceMuted,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 11,
+                      height: 1.3,
                     ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Center(
-                  child: PiringRing(
-                    met: piring.countedGroups,
-                    codes: piring.targetCodes,
-                    size: 152,
-                    strokeWidth: 14,
-                    onHero: true,
-                    semanticsLabel: AppStrings.piringGroupsMetSemantics(
-                      met,
-                      total,
+                  const SizedBox(height: AppSpacing.lg),
+                  PressScale(
+                    haptic: true,
+                    child: FilledButton.icon(
+                      onPressed: () => context.go('/makan'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: colors.onHeroSurface,
+                        foregroundColor: colors.heroSurface,
+                        minimumSize: const Size.fromHeight(52),
+                      ),
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text(AppStrings.piringCta),
                     ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  piring.logs.isEmpty
-                      ? AppStrings.piringEmpty
-                      : piring.isTargetReached
-                      ? AppStrings.piringTargetReached
-                      : AppStrings.makanTodayProgress(met, total),
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: colors.onHeroSurface,
-                    fontWeight: piring.isTargetReached
-                        ? FontWeight.w700
-                        : FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                GroupLegend(
-                  codes: piring.targetCodes,
-                  met: piring.countedGroups,
-                  onHero: true,
-                  columns: 2,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  noProfile
-                      ? AppStrings.piringNoProfile
-                      : AppStrings.piringTargetNote(
-                          piring.profile!.targetGroups,
-                          breastMilkNotCounted:
-                              piring.profile!.countWithoutBreastMilk,
-                        ),
-                  style: AppTextStyles.label.copyWith(
-                    color: colors.onHeroSurfaceMuted,
-                    fontSize: 11,
-                    height: 1.3,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                PressScale(
-                  child: FilledButton.icon(
-                    onPressed: () => context.go('/makan'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: colors.onHeroSurface,
-                      foregroundColor: colors.heroSurface,
-                      minimumSize: const Size.fromHeight(52),
-                    ),
-                    icon: const Icon(Icons.add_rounded),
-                    label: const Text(AppStrings.piringCta),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -176,30 +193,33 @@ class _PiringSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      decoration: AppSurfaces.hero(
-        context,
-        radius: AppRadius.card + AppSpacing.xs,
-      ),
-      child: Column(
-        children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Skeleton(width: 140, height: 12, color: colors.heroTrack),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Skeleton(
-            width: 188,
-            height: 188,
-            radius: 94,
-            color: colors.heroTrack,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Skeleton(width: 220, height: 16, color: colors.heroTrack),
-          const SizedBox(height: AppSpacing.md),
-          Skeleton(height: 48, color: colors.heroTrack),
-        ],
+    return PulseOnce(
+      trigger: 'asi-exclusive',
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        decoration: AppSurfaces.hero(
+          context,
+          radius: AppRadius.card + AppSpacing.xs,
+        ),
+        child: Column(
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Skeleton(width: 140, height: 12, color: colors.heroTrack),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Skeleton(
+              width: 188,
+              height: 188,
+              radius: 94,
+              color: colors.heroTrack,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Skeleton(width: 220, height: 16, color: colors.heroTrack),
+            const SizedBox(height: AppSpacing.md),
+            Skeleton(height: 48, color: colors.heroTrack),
+          ],
+        ),
       ),
     );
   }
