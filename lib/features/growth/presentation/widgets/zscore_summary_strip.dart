@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:cekgizi/core/constants/app_strings.dart';
+import 'package:cekgizi/core/theme/app_motion.dart';
 import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_surfaces.dart';
@@ -120,7 +121,9 @@ class _ZTile extends StatelessWidget {
             // Tetap di atas 48dp agar target sentuh aman, tetapi jauh lebih
             // ringkas dari versi 84dp supaya kartu tidak mendominasi layar.
             constraints: const BoxConstraints(minHeight: 64),
-            child: Container(
+            child: AnimatedContainer(
+              duration: AppMotion.of(context, AppMotion.fast),
+              curve: AppMotion.easeOutCubic,
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.xs,
                 vertical: AppSpacing.xs + 2,

@@ -22,7 +22,9 @@ final class GrowthStatusSummary {
   final StatusTone tone;
 
   /// Status terburuk dari HAZ/WAZ/WHZ pada [latest] (PRD §3.9).
-  factory GrowthStatusSummary.worstOf(GrowthMeasurement latest) {
+  static ({AnthropometryIndex index, String? status}) worstStatusOf(
+    GrowthMeasurement latest,
+  ) {
     final entries = <({AnthropometryIndex index, String? status})>[
       (index: AnthropometryIndex.haz, status: latest.statusHaz),
       (index: AnthropometryIndex.waz, status: latest.statusWaz),
@@ -32,8 +34,13 @@ final class GrowthStatusSummary {
       (a, b) => GrowthStatusCopy.severity(b.index, b.status)
           .compareTo(GrowthStatusCopy.severity(a.index, a.status)),
     );
-    final chosen = entries.first;
-    final copy = GrowthStatusCopy.forIndex(chosen.index, chosen.status);
+    return entries.first;
+  }
+
+  /// Status terburuk dari HAZ/WAZ/WHZ pada [latest] (PRD §3.9).
+  factory GrowthStatusSummary.worstOf(GrowthMeasurement latest) {
+    final worst = worstStatusOf(latest);
+    final copy = GrowthStatusCopy.forIndex(worst.index, worst.status);
     return GrowthStatusSummary(
       title: copy.title,
       body: copy.body,
