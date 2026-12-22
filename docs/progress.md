@@ -2740,3 +2740,45 @@ gagal simpan, dan foto profil yang gagal tanpa pesan.
 - `PlateScanGuide` murni `CustomPainter` dengan token tema (tanpa gradien/warna literal/aset raster), menghormati `AppMotion.of` (saat kurangi animasi, garis berhenti di tengah). Mode `onCamera` di `PlateViewfinderIllustration` dihapus karena tidak lagi dipakai; ilustrasi tetap dipakai onboarding dan mode `onHero` dipertahankan.
 - Tes baru `test/features/scan_guide_test.dart`: ukuran 96/160/288 dp pada tema terang & gelap tanpa exception, serta `pumpAndSettle` berhasil saat kurangi animasi aktif.
 - Verifikasi (2026-12-18): `flutter analyze` -> No issues found!; `flutter test` -> 573/573 passed; DoD 10.1: gradien 0, `Colors.*` di features/shared hanya `Colors.transparent`, tidak ada kunci Gemini literal; `git diff --check` bersih. Commit manual oleh pemilik.
+
+
+### UX Motion - Batch 1: foundation and navigation (2026-12-18)
+- AppMotion adds easeInOutCubic, 40 ms stagger steps (maximum 6 items), a safe reduceMotionOf helper, and staggerDelay. Route and entrance durations stay at 250 ms per PRD 7.4; the existing ring remains 400 ms.
+- New shared widgets: FadeSlideIn, StaggeredReveal, AnimatedCount (semantics announces the deterministic final value), and PulseOnce (one pulse when its trigger changes). They honor Reduce Motion and contain no domain calculations.
+- Navigation: appMotionPage provides fade-through for root changes, a short slide for pushed routes, and fade-scale for scan. Tab routes do not duplicate transitions; MotionBranchContainer fades and shifts 10 dp, preserves each tab navigator/state, and disables tickers for inactive branches.
+- PressScale gains optional selection haptics. It is applied to selected primary CTAs, Tanya bubble, recipe cards, and settings rows. No dependency added.
+- New tests: test/shared/motion_widgets_test.dart and test/core/navigation/motion_navigation_test.dart cover entrances, stagger, count-up + semantics, pulse, push/pop navigation, tab state, and Reduce Motion. docs/ui-guidelines.md and the token gallery are updated.
+- Verification: flutter analyze -> No issues found; flutter test -> 585/585 passed; final DoD greps and git diff --check passed.
+- PRD 7.4 is respected: transitions/entrances are at most 250 ms; stagger only delays between elements (maximum accumulated delay 200 ms), and ring remains the documented exception at 400 ms.
+- Not committed; commits remain manual by the project owner.
+
+
+### UX Motion - Batch 2: Home and Today's Plate (2026-12-18)
+- Beranda reveals the hero, week strip, and growth summary with capped staggered entrances; the selected child key restarts only the hero entrance when profiles change.
+- PiringRing now counts the deterministic domain group count up to its final n/total. Semantics immediately announces the final accessible summary; Reduce Motion displays the final number/ring state immediately.
+- PiringHeroCard gives a single pulse when the counted-group total changes and a separate one-time pulse when target status changes; no ambient/looping motion. The under-six-month exclusive-breastfeeding card remains static apart from the Beranda block entrance.
+- Added ring count-up/semantics/reduce-motion coverage and strengthened the Beranda layout assertion for the three staggered blocks. No domain calculations, rules, or nutrition data changed.
+- Verification: flutter analyze -> No issues found; flutter test --concurrency=1 -> 586/586 passed. Fixed a pre-existing filename collision possibility in local child photo replacement by appending a monotonic process-local sequence to the microsecond timestamp. Final DoD greps and git diff --check passed. Not committed; commits remain manual by the project owner.
+
+
+### UX Motion - Batch 3: Growth chart window and range filter (2026-12-21)
+- Added GrowthRange (3/6/12 months/all) and pure GrowthRangeFilter anchored to the latest measurement date (month-end clamped) so a selected range always keeps the newest measurement even when the child has not been measured recently.
+- Added ChartWindow.fit: the chart zooms to the child's data (minimum span 12 months / 6 cm in compact mode), pads and clamps to table bounds, rounds to axis intervals, clips SD curves, and expands Y bounds to include child points outside the band.
+- Growth screen adds 3 bln / 6 bln / 1 thn / Semua chips (Wrap, 48dp targets, selected semantics) that filter chart points plus a 'Menampilkan n dari m' caption, while status, conclusion, and history keep using all measurements. Changing index or range clears the selected point.
+- Chart clarity: direct right-edge SD labels (+3/+1 SD, Median, -2 SD) via extraLinesData, two-item legend, merged tap/reference caption, bolder child line, and clockProvider injection instead of DateTime.now().
+- _ChartReading shows only the status body copy (category stays in semantics); removed unused legacy growthTab full labels and old legend/caption strings. Added growth_range_filter_test.dart, chart_window_test.dart, and range-chip widget coverage.
+- Verification: flutter analyze -> No issues found; flutter test --concurrency=1 -> 600/600 passed; DoD greps and git diff --check passed. Not committed; commits remain manual by the project owner.
+
+
+### UX Motion - Batch 3 revision + Batch 4: range cleanup, Today status, motion (2026-12-21)
+- Removed the growth chart range selector completely (GrowthRange, GrowthRangeFilter, range-chip widgets, strings, and tests). ChartWindow.fit now always follows the child's measurements with a minimum 12-unit window (months or cm), rounded to axis intervals, clipped to the Permenkes table, and Y-expanded to include child points outside the band. Chart semantics return to the simple displayed-count label.
+- Decluttered Makan today status: removed the separate ASI strip and the "Belum ada kelompok tercatat" title; progress is now `n dari m kelompok` with an AnimatedCount value, a thin determinate progress bar, and full-sentence semantics. The animal-protein warning is a compact icon+text row shown only when no animal protein is logged. Added makanTodayProgressSuffix and removed makanTodayEmpty; updated flow tests, skeleton, and ui-guidelines.
+- Batch 4 motion: GrowthChart's LineChart now uses implicit AppMotion.normal animation (easeOutCubic, Duration.zero under Reduce Motion); GrowthChartCard enters with FadeSlideIn keyed growth-chart-reveal; latest-value pill and chart reading swap via AnimatedSwitcher when the index changes; measurement history rows use StaggeredReveal and the accordion chevron rotates with AnimatedRotation; GrowthLatestCard pulses once via PulseOnce when the latest measurement changes; Week Recap rows count up with AnimatedCount while keeping full AppStrings sentences and final-value semantics; the Makan composer button uses PressScale; ZScoreSummaryStrip tiles animate selection with AnimatedContainer.
+- Tests: added growth_motion_test.dart (normal vs Reduce Motion chart duration), extended growth_chart_interaction_test.dart (index switch updates axis/reading; no range chips), ux4_layout_test.dart (chart reveal, latest-card pulse, history stagger, chevron rotation), and makan_flow_test.dart (AnimatedCount + progress bar value + compact warning). chart_window_test.dart and verified strings/tests updated for removed range code.
+- Verification: flutter analyze -> No issues found; flutter test --concurrency=1 -> PASSED (full suite); final DoD greps (no gradients, no raw Colors in features/shared, no literal Gemini key) and git diff --check passed. Not committed; commits remain manual by the project owner.
+
+
+### UX Motion - Batch 5 & 6: compact backup card, hardening, shared error card (2026-12-21)
+- Batch 5: DeviceDataSection is now a compact card (icon + title + one warning + 52dp tonal "Cadangkan sekarang" CTA + 48dp "Hapus data"); removed the "Tanpa akun" badge, the long body paragraph, and the inline export hint. deviceDataExportHint moved into AccountExportSheet (with the includes line) so the card stays around 200dp; deviceDataBody and deviceDataBadge strings were removed. Keys device-data-section, device-data-export, and device-data-delete are preserved. Updated ui-guidelines and guest/export flow tests.
+- Batch 6: unified the duplicate _ChartError widgets into a shared ChartErrorCard (sunken error surface, cloud_off icon, retry 48dp) used by both GrowthChart and the measurements error path; added GrowthStatusSummary.worstStatusOf and switched the measurement history tile pill/semantics to the worst HAZ/WAZ/WHZ status instead of HAZ alone. Added tests for worstStatusOf, worst-status history pill, ChartErrorCard retry/360dp @1.3/GrowthChart error path, and DeviceDataSection 360dp @1.3 with >=48dp export/delete targets. Updated ui-guidelines.
+- Verification: flutter analyze -> No issues found; flutter test --concurrency=1 -> 602/602 passed; final DoD greps (no gradients, no raw Colors in features/shared, no literal Gemini key) and git diff --check passed. Not committed; commits remain manual by the project owner.

@@ -15,6 +15,8 @@ import 'package:cekgizi/features/meals/presentation/providers/meals_providers.da
 import 'package:cekgizi/features/meals/presentation/widgets/piring_tips_card.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/week_strip.dart';
 import 'package:cekgizi/shared/widgets/child_switcher.dart';
+import 'package:cekgizi/shared/widgets/motion/pulse_once.dart';
+import 'package:cekgizi/shared/widgets/motion/staggered_reveal.dart';
 
 import '../fakes.dart';
 
@@ -68,6 +70,7 @@ void main() {
 
       expect(find.text(AppStrings.piringTitle.toUpperCase()), findsOneWidget);
       expect(find.byType(HomeWeekChips), findsOneWidget);
+      expect(find.byType(StaggeredReveal), findsNWidgets(3));
       expect(find.byKey(const Key('home-hero-portrait')), findsOneWidget);
       expect(find.byKey(const Key('home-backup-strip')), findsNothing);
       expect(find.byKey(const Key('home-backup-tip')), findsNothing);
@@ -92,6 +95,15 @@ void main() {
     await tester.tap(find.text(AppStrings.navGrowth));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('growth-chart-reveal')), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.byKey(const Key('growth-latest-card')),
+        matching: find.byType(PulseOnce),
+      ),
+      findsOneWidget,
+    );
+
     final growthList = find.byKey(const Key('growth-list'));
     final growthScroll = find.descendant(
       of: growthList,
@@ -101,11 +113,66 @@ void main() {
     await tester.scrollUntilVisible(row, 200, scrollable: growthScroll);
     await tester.pumpAndSettle();
 
+    final tile = find.byKey(const ValueKey('measurement-m1'));
+    expect(
+      find.ancestor(of: tile, matching: find.byType(StaggeredReveal)),
+      findsOneWidget,
+    );
+    final chevron = find.descendant(
+      of: tile,
+      matching: find.byType(AnimatedRotation),
+    );
+    expect(tester.widget<AnimatedRotation>(chevron).turns, 0);
+
     expect(find.text(AppStrings.actionEdit), findsNothing);
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.actionEdit), findsOneWidget);
     expect(find.text(AppStrings.actionDelete), findsOneWidget);
+    expect(tester.widget<AnimatedRotation>(chevron).turns, 0.5);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Tumbuh: pil riwayat memakai status terburuk, bukan hanya HAZ', (
+    tester,
+  ) async {
+    final child = fakeChild();
+    await pumpApp(
+      tester,
+      child: child,
+      measurements: [
+        fakeMeasurement(
+          id: 'm1',
+          childId: child.id,
+          haz: 'normal',
+          waz: 'normal',
+          whz: 'wasting',
+        ),
+      ],
+    );
+
+    await tester.tap(find.text(AppStrings.navGrowth));
+    await tester.pumpAndSettle();
+
+    final row = find.text('8,2 kg · 72,0 cm');
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('growth-list')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tile = find.byKey(const ValueKey('measurement-m1'));
+    expect(
+      find.descendant(
+        of: tile,
+        matching: find.text(AppStrings.officialCategoryWhz['wasting']!),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

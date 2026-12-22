@@ -110,8 +110,33 @@ Semua style **tanpa warna**; warna diambil di call site dari `AppColors`.
 - Radius: `control 12` (tombol/input/chip), `card 20` (kartu/sheet/hero),
   `pill 999`.
 - Gerak: `AppMotion.fast 200ms`, `normal 250ms`, `ring 400ms`,
-  kurva `easeOutCubic`. Selalu lewat `AppMotion.of(context, durasi)` agar
-  menghormati "kurangi animasi".
+  kurva `easeOutCubic`. Durasi tidak melampaui batas PRD 200–250ms untuk
+  transisi/masuk; ring tetap 400ms. Selalu lewat `AppMotion.of(context,
+  durasi)` agar menghormati "kurangi animasi".
+- Masuk bertingkat memakai `AppMotion.staggerStep 40ms`, dibatasi enam item
+  (`maxStaggerItems`); tidak menunda daftar panjang tanpa batas. Jeda nol saat
+  "kurangi animasi" aktif. `FadeSlideIn`/`StaggeredReveal` hanya mengubah
+  opacity dan transform sementara, bukan ukuran akhir atau semantics.
+- `AnimatedCount` hanya mempresentasikan angka deterministik yang sudah
+  dihitung domain; semantics selalu mengumumkan nilai akhir. `PulseOnce`
+  hanya satu pulsa saat trigger berubah, bukan animasi ambient/berulang.
+- Grafik Tumbuh: `LineChart` memakai animasi implisit `AppMotion.normal`
+  (reduce-motion → durasi nol), kartu grafik masuk lewat `FadeSlideIn`, pil
+  nilai terakhir dan bacaan indeks bertukar lewat `AnimatedSwitcher`, dan
+  baris riwayat memakai `StaggeredReveal` + chevron `AnimatedRotation`.
+  Kartu pengukuran terakhir memakai `PulseOnce` saat data ukur terbaru
+  berubah; ubin indeks z-score memakai `AnimatedContainer` saat dipilih.
+- Rekap Riwayat makan: angka rekap 7/30 hari memakai `AnimatedCount`
+  (teks lengkap tetap dari `AppStrings`, semantics menyebut nilai akhir).
+  Jalur "Catat satu kali makan" di Makan memakai `PressScale`.
+- Navigasi: `appMotionPage` memakai fade-through untuk perpindahan akar,
+  slide pendek untuk halaman push, dan fade-scale untuk pemindai. Pergantian
+  tab memakai `MotionBranchContainer`; branch nonaktif tetap menjaga state
+  tetapi `TickerMode` menghentikan animasinya. Semua transisi menjadi keadaan
+  akhir langsung saat "kurangi animasi" aktif.
+- `PressScale` boleh memakai haptic selection ringan hanya pada aksi utama;
+  efek tekan tidak mengambil alih gesture tombol, dan tetap menghormati
+  "kurangi animasi".
 - Tablet/landscape: konten dibatasi `AppLayout.contentMaxWidth` (720dp) lewat
   `ContentFrame`; formulir dan layar pra-aplikasi 560dp. Kamera dan splash
   tetap full-bleed. Grafik Tumbuh full-bleed terhadap tepi frame konten.
@@ -162,6 +187,10 @@ Kedalaman berasal dari perbedaan tone 1 langkah + hairline, bukan shadow.
 | `ContentFrame` | batas lebar konten 720dp (formulir 560dp), dipusatkan; tanpa efek di ponsel |
 
 | `SectionReveal` | masuk 250 ms (opacity + 8dp), ikut `AppMotion.of` |
+| `FadeSlideIn` / `StaggeredReveal` | masuk opacity + offset kecil, 250 ms maksimum; jeda 40 ms, maksimal 6 item |
+| `AnimatedCount` / `PulseOnce` | angka hanya presentasi nilai domain; pulsa satu kali saat trigger berubah |
+| `PressScale` | tekan 200 ms; haptic selection hanya untuk CTA yang dipilih |
+| `appMotionPage` / `MotionBranchContainer` | transisi push/tab singkat dengan reduce-motion dan state tab terjaga |
 | `AppLogoMark` | ikon merek 40dp (sudut `control`, hairline `outline`), dari `logo_cek-gizi_mark.png`; dekoratif (`ExcludeSemantics`) karena nama app selalu ada di sebelahnya |
 
 Ilustrasi bergaya garis (`ChatIllustration`, `EmptyPlateIllustration`,
@@ -215,15 +244,23 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   di Beranda (status itu tetap ada di strip Makan), sehingga tidak memanjang
   ke bawah; CTA ≥52dp. Strip 7 hari → kartu pertumbuhan beserta tautan
   “Lihat perkembangan” → tips. Dekorasi tidak interaktif dan dikecualikan
-  dari semantik.
+  dari semantik. Saat masuk, hero, strip minggu, dan ringkasan tumbuh
+  menggunakan stagger bertahap yang dibatasi; ring menghitung angka
+  `n/total` sementara label pembaca layar langsung menyebut jumlah akhir.
+  Perubahan jumlah kelompok atau tercapainya target hanya memberi satu pulsa
+  singkat, bukan animasi berulang.
 - **Makan** (v4.1): header editorial + segmen Hari ini/Riwayat tetap ikut
   menggulir; **tanpa** pil identitas anak (ganti anak hanya di Beranda, lihat
   §8a). Ringkasan hari ini sengaja **tidak** menduplikasi hero Beranda: tanpa
-  ring, legenda kelompok, atau catatan target. Yang tampil hanya strip ringkas
-  berisi teks progres (`n dari m kelompok` / belum ada kelompok tercatat),
-  status protein hewani, dan status ASI (usia 6–23 bulan), semuanya dengan
-  ikon + teks dan aman di 360dp @1,3. Checklist kelompok di bawahnya adalah
-  satu-satunya daftar 8/7 kelompok yang bisa dicatat/dihapus.
+  ring, legenda kelompok, atau catatan target. Yang tampil hanya ringkasan
+  progres ringkas `n dari m kelompok` (angka `AnimatedCount` + bar tipis
+  determinate) dengan semantics kalimat lengkap, lalu **satu** peringatan
+  protein hewani ringkas (ikon + teks) hanya saat kelompok protein hewani
+  belum tercatat — tidak ada strip besar bertumpuk dan tidak diulang saat
+  sudah ada. Semua aman di 360dp @1,3. Strip ASI terpisah sudah dihapus; ASI
+  tetap tercatat di checklist/penjelasan usia 6–23 bulan. Checklist kelompok
+  di bawahnya adalah satu-satunya daftar 8/7 kelompok yang bisa
+  dicatat/dihapus.
   `CapturePanel` mempertahankan privasi dan alur, tetapi CTA “Foto makanan”
   menjadi dominan dengan jalur manual sekunder. Sheet **Catat manual** punya
   kolom pencarian daftar pangan lokal (`foods_id.json`): memilih hasil mengisi
@@ -249,7 +286,8 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
     windowDays: rentang)`: hari tercatat, hari target tercapai (hanya hari
     berprofil usia), hari protein hewani, dan kelompok paling sering belum
     terisi (ASI diabaikan). Rentang 30 hari memakai ringkasan 30 hari yang
-    sama; metrik bulanan tidak ditampilkan dua kali.
+    sama; metrik bulanan tidak ditampilkan dua kali. Angka rekap menghitung
+    naik lewat `AnimatedCount`; teks kalimat tetap utuh di `AppStrings`.
   - Kalender: sel **56 dp**, lingkaran 36 dp, angka `labelLarge` dengan
     `tabularFigures`. Status menempati **jalur sendiri 12 dp** di bawah
     lingkaran (titik 6 dp = ada catatan, centang 12 dp = target tercapai) —
@@ -324,7 +362,9 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   muncul halus lewat `AnimatedSize` + fade/slide `AppMotion` (reduce-motion
   → durasi 0), hint ketuk → riwayat berbentuk
   accordion (ringkasan selalu tampil, z-score & aksi dibuka saat diketuk;
-  semantics tutup/buka detail eksplisit).
+  semantics tutup/buka detail eksplisit; pil kategori riwayat memakai status
+  terburuk HAZ/WAZ/WHZ, bukan HAZ saja; kegagalan tabel rujukan/grafik memakai
+  satu `ChartErrorCard` bersama dengan target coba lagi 48dp).
   Belum ada pengukuran: satu kartu kosong dengan ilustrasi bibit + CTA
   “Tambah ukuran pertama” (tanpa blok grafik/riwayat kosong).
 - **Akun** (v4.1): `EditorialHeader` → seksi **Profil anak** (`SectionHeading` +
@@ -334,8 +374,10 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   pengukuran") → chip anak horizontal `AccountChildStrip` (hanya bila ≥ 2
   anak; state terpilih `primaryContainer` + border `primary`, plus chip
   "+ Tambah") → seksi **Data kamu**
-  (`DeviceDataSection`: “Data di perangkat ini”, lencana Tanpa akun,
-  peringatan hapus-ikut-hilang, ekspor sebagai aksi utama, hapus data) →
+  (`DeviceDataSection` ringkas ±190–210dp: ikon + “Data di perangkat ini” +
+  satu peringatan hapus-ikut-hilang + CTA tonal “Cadangkan sekarang” 52dp +
+  “Hapus data” 48dp; tanpa badge “Tanpa akun”/paragraf panjang; detail format
+  JSON/CSV pindah ke sheet ekspor) →
   **satu kartu grup Pengaturan** berhairline berisi
   subseksi **Tampilan** (tiga kartu pilihan berpreview warna datar: Terang /
   Gelap / Sistem) → **Pengingat**
@@ -443,9 +485,11 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   Tidak ada layar Masuk/Daftar/OTP/Google, tidak ada tombol "Lanjut sebagai
   tamu", dan tidak ada logo Google. Sesi anonim tetap ada di belakang layar
   untuk RLS/kuota AI, tetapi tidak pernah ditampilkan sebagai "akun".
-  Data diberi tempat yang jelas: kartu `device-data-section` di tab Akun
-  (ikon + judul + badge "Tanpa akun" + peringatan hilangnya data + tombol
-  tonal **Cadangkan data** + teks "Hapus data"). Beranda tidak lagi memuat
+  Data diberi tempat yang jelas: kartu `device-data-section` ringkas di tab
+  Akun (ikon + judul + satu peringatan data hilang + tombol tonal
+  **Cadangkan sekarang** + tombol "Hapus data"; badge "Tanpa akun" dan
+  paragraf panjang dihapus, detail format JSON/CSV pindah ke sheet ekspor).
+  Beranda tidak lagi memuat
   strip `home-backup-strip` maupun tips `home-backup-tip`; semua aksi
   cadangan/hapus data hanya ada di Akun.
   Semua ikon/chart punya `Semantics`; status tidak hanya mengandalkan warna;
