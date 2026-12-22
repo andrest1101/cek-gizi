@@ -9,6 +9,7 @@ import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/features/recipes/domain/entities/recipe.dart';
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_image.dart';
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_meta.dart';
+import 'package:cekgizi/shared/widgets/press_scale.dart';
 
 /// Kartu unggulan "Ide hari ini" di puncak katalog.
 ///
@@ -51,85 +52,89 @@ class RecipeFeaturedCard extends StatelessWidget {
       label: semanticsLabel,
       onTap: onTap,
       excludeSemantics: true,
-      child: Material(
-        color: AppSurfaces.cardColor(context),
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          side: AppSurfaces.hairline(context),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AspectRatio(
-                aspectRatio: 4 / 3,
-                child: RecipeImage(
-                  recipeId: recipe.id,
-                  groups: recipe.groups,
-                  decodeWidth: decodeWidth,
-                  heroTag: RecipeImage.heroTagFor(recipe.id),
+      child: PressScale(
+        scale: 0.985,
+        haptic: true,
+        child: Material(
+          color: AppSurfaces.cardColor(context),
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            side: AppSurfaces.hairline(context),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AspectRatio(
+                  aspectRatio: 4 / 3,
+                  child: RecipeImage(
+                    recipeId: recipe.id,
+                    groups: recipe.groups,
+                    decodeWidth: decodeWidth,
+                    heroTag: RecipeImage.heroTagFor(recipe.id),
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.restaurant_rounded,
-                          size: 16,
-                          color: colors.primary,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Flexible(
-                          child: Text(
-                            AppStrings.recipesFeaturedEyebrow.toUpperCase(),
-                            style: AppTextStyles.label.copyWith(
-                              color: colors.primary,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.6,
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.restaurant_rounded,
+                            size: 16,
+                            color: colors.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Flexible(
+                            child: Text(
+                              AppStrings.recipesFeaturedEyebrow.toUpperCase(),
+                              style: AppTextStyles.label.copyWith(
+                                color: colors.primary,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.6,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      recipe.title,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.titleLarge.copyWith(
-                        color: colors.textPrimary,
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    RecipeMetaRow(
-                      minutes: recipe.minutes,
-                      groupCount: recipe.groupCount,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Wrap(
-                      spacing: AppSpacing.xs,
-                      runSpacing: AppSpacing.xs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        RecipeBandPill(bandCode: recipe.ageBand.code),
-                        for (final code in visibleGroups)
-                          RecipeGroupChip(code: code),
-                        if (hiddenGroups > 0)
-                          RecipeGroupOverflowChip(count: hiddenGroups),
-                        if (recipe.animalProtein) const RecipeProteinPill(),
-                      ],
-                    ),
-                  ],
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        recipe.title,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.titleLarge.copyWith(
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      RecipeMetaRow(
+                        minutes: recipe.minutes,
+                        groupCount: recipe.groupCount,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          RecipeBandPill(bandCode: recipe.ageBand.code),
+                          for (final code in visibleGroups)
+                            RecipeGroupChip(code: code),
+                          if (hiddenGroups > 0)
+                            RecipeGroupOverflowChip(count: hiddenGroups),
+                          if (recipe.animalProtein) const RecipeProteinPill(),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

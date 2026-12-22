@@ -9,6 +9,7 @@ import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/features/recipes/domain/entities/recipe.dart';
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_image.dart';
 import 'package:cekgizi/features/recipes/presentation/widgets/recipe_meta.dart';
+import 'package:cekgizi/shared/widgets/press_scale.dart';
 
 /// Kartu katalog resep: foto asli di atas, lalu judul dan meta ringkas.
 ///
@@ -50,67 +51,71 @@ class RecipeCard extends StatelessWidget {
       label: semanticsLabel,
       onTap: onTap,
       excludeSemantics: true,
-      child: Material(
-        color: AppSurfaces.cardColor(context),
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          side: AppSurfaces.hairline(context),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AspectRatio(
-                aspectRatio: 16 / 9,
-                child: RecipeImage(
-                  recipeId: recipe.id,
-                  groups: recipe.groups,
-                  decodeWidth: decodeWidth,
-                  heroTag: RecipeImage.heroTagFor(recipe.id),
+      child: PressScale(
+        scale: 0.985,
+        haptic: true,
+        child: Material(
+          color: AppSurfaces.cardColor(context),
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            side: AppSurfaces.hairline(context),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: RecipeImage(
+                    recipeId: recipe.id,
+                    groups: recipe.groups,
+                    decodeWidth: decodeWidth,
+                    heroTag: RecipeImage.heroTagFor(recipe.id),
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.md,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      recipe.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.titleMedium.copyWith(
-                        color: colors.textPrimary,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        recipe.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.titleMedium.copyWith(
+                          color: colors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    RecipeMetaRow(
-                      minutes: recipe.minutes,
-                      groupCount: recipe.groupCount,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Wrap(
-                      spacing: AppSpacing.xs,
-                      runSpacing: AppSpacing.xs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        for (final code in visibleGroups)
-                          RecipeGroupChip(code: code),
-                        if (hiddenGroups > 0)
-                          RecipeGroupOverflowChip(count: hiddenGroups),
-                        if (recipe.animalProtein) const RecipeProteinPill(),
-                      ],
-                    ),
-                  ],
+                      const SizedBox(height: AppSpacing.xs),
+                      RecipeMetaRow(
+                        minutes: recipe.minutes,
+                        groupCount: recipe.groupCount,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          for (final code in visibleGroups)
+                            RecipeGroupChip(code: code),
+                          if (hiddenGroups > 0)
+                            RecipeGroupOverflowChip(count: hiddenGroups),
+                          if (recipe.animalProtein) const RecipeProteinPill(),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

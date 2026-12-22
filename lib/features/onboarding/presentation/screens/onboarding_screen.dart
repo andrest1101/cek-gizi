@@ -13,6 +13,7 @@ import 'package:cekgizi/shared/illustrations/onboarding_guidance_illustration.da
 import 'package:cekgizi/shared/illustrations/onboarding_growth_illustration.dart';
 import 'package:cekgizi/shared/illustrations/plate_viewfinder_illustration.dart';
 import 'package:cekgizi/shared/widgets/app_logo_mark.dart';
+import 'package:cekgizi/shared/widgets/press_scale.dart';
 import 'package:cekgizi/shared/widgets/section_reveal.dart';
 
 /// Onboarding 3 layar (PRD §6.1). Setelah "Mulai", flag onboarding tersimpan
@@ -34,24 +35,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _page = 0;
   bool _finishing = false;
 
-  static const _slides =
-      <({String eyebrow, String title, String body})>[
-        (
-          eyebrow: AppStrings.onboardingEyebrow1,
-          title: AppStrings.onboardingTitle1,
-          body: AppStrings.onboardingBody1,
-        ),
-        (
-          eyebrow: AppStrings.onboardingEyebrow2,
-          title: AppStrings.onboardingTitle2,
-          body: AppStrings.onboardingBody2,
-        ),
-        (
-          eyebrow: AppStrings.onboardingEyebrow3,
-          title: AppStrings.onboardingTitle3,
-          body: AppStrings.onboardingBody3,
-        ),
-      ];
+  static const _slides = <({String eyebrow, String title, String body})>[
+    (
+      eyebrow: AppStrings.onboardingEyebrow1,
+      title: AppStrings.onboardingTitle1,
+      body: AppStrings.onboardingBody1,
+    ),
+    (
+      eyebrow: AppStrings.onboardingEyebrow2,
+      title: AppStrings.onboardingTitle2,
+      body: AppStrings.onboardingBody2,
+    ),
+    (
+      eyebrow: AppStrings.onboardingEyebrow3,
+      title: AppStrings.onboardingTitle3,
+      body: AppStrings.onboardingBody3,
+    ),
+  ];
 
   bool get _isLast => _page == _slides.length - 1;
 
@@ -72,9 +72,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       // Penyimpanan lokal gagal: beri tahu, jangan tinggalkan pengguna di
       // slide terakhir tanpa umpan balik. Coba lagi saat tombol ditekan.
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppStrings.onboardingError)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(AppStrings.onboardingError)));
     } finally {
       _finishing = false;
     }
@@ -112,10 +112,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   controller: _controller,
                   itemCount: _slides.length,
                   onPageChanged: (index) => setState(() => _page = index),
-                  itemBuilder: (context, index) => _Slide(
-                    slide: _slides[index],
-                    index: index,
-                  ),
+                  itemBuilder: (context, index) =>
+                      _Slide(slide: _slides[index], index: index),
                 ),
               ),
               _OnboardingFooter(
@@ -440,32 +438,35 @@ class _OnboardingFooter extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
-                key: const Key('onboarding-cta'),
-                onPressed: onNext,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      isLast
-                          ? AppStrings.onboardingStart
-                          : AppStrings.onboardingNext,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
+              child: PressScale(
+                haptic: true,
+                child: FilledButton(
+                  key: const Key('onboarding-cta'),
+                  onPressed: onNext,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        isLast
+                            ? AppStrings.onboardingStart
+                            : AppStrings.onboardingNext,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Icon(
-                      isLast
-                          ? Icons.check_rounded
-                          : Icons.arrow_forward_rounded,
-                      size: 18,
-                    ),
-                  ],
+                      const SizedBox(width: AppSpacing.sm),
+                      Icon(
+                        isLast
+                            ? Icons.check_rounded
+                            : Icons.arrow_forward_rounded,
+                        size: 18,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

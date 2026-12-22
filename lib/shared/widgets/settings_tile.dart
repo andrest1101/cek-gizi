@@ -4,6 +4,7 @@ import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_text_styles.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
+import 'package:cekgizi/shared/widgets/press_scale.dart';
 
 /// Baris pengaturan berikon di dalam kartu: ikon tonal 40dp, judul tebal,
 /// subjudul opsional, dan trailing (switch/chevron). Target ketuk ≥ 48dp.
@@ -84,9 +85,12 @@ class SettingsTile extends StatelessWidget {
     );
 
     if (onTap == null) return content;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(onTap: onTap, child: content),
+    return PressScale(
+      scale: 0.99,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(onTap: onTap, child: content),
+      ),
     );
   }
 }

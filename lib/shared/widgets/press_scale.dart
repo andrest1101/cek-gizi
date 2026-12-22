@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:cekgizi/core/theme/app_motion.dart';
 
@@ -6,12 +7,19 @@ import 'package:cekgizi/core/theme/app_motion.dart';
 ///
 /// Memakai [Listener] (bukan GestureDetector) agar tidak merebut gesture tombol
 /// di dalamnya. Durasi mengikuti [AppMotion] dan otomatis nol bila pengguna
-/// meminta pengurangan animasi.
+/// meminta pengurangan animasi. [haptic] opsional memberi getaran pilih ringan
+/// saat ditekan untuk aksi utama/kartu.
 class PressScale extends StatefulWidget {
-  const PressScale({super.key, required this.child, this.scale = 0.98});
+  const PressScale({
+    super.key,
+    required this.child,
+    this.scale = 0.98,
+    this.haptic = false,
+  });
 
   final Widget child;
   final double scale;
+  final bool haptic;
 
   @override
   State<PressScale> createState() => _PressScaleState();
@@ -32,7 +40,10 @@ class _PressScaleState extends State<PressScale> {
       duration: AppMotion.of(context, AppMotion.fast),
       curve: AppMotion.easeOutCubic,
       child: Listener(
-        onPointerDown: (_) => _setPressed(true),
+        onPointerDown: (_) {
+          if (widget.haptic) HapticFeedback.selectionClick();
+          _setPressed(true);
+        },
         onPointerUp: (_) => _setPressed(false),
         onPointerCancel: (_) => _setPressed(false),
         child: widget.child,
