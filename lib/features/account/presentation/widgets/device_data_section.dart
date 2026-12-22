@@ -11,9 +11,10 @@ import 'package:cekgizi/features/account/presentation/widgets/account_delete_dia
 import 'package:cekgizi/features/account/presentation/widgets/account_export_sheet.dart';
 import 'package:cekgizi/shared/widgets/press_scale.dart';
 
-/// Kartu data guest-only: aplikasi dipakai tanpa akun/email, dan pengguna
-/// diberitahu secara jujur bahwa data ikut hilang bila aplikasi dihapus.
-/// Ekspor data sengaja jadi aksi utama, bukan tersembunyi di bawah.
+/// Kartu data guest-only yang ringkas: aplikasi dipakai tanpa akun/email, dan
+/// pengguna diberitahu secara jujur bahwa data ikut hilang bila aplikasi
+/// dihapus. Ekspor data tetap aksi utama kartu; detail format ada di sheet
+/// ekspor agar kartu tidak membengkak.
 class DeviceDataSection extends ConsumerWidget {
   const DeviceDataSection({super.key});
 
@@ -26,24 +27,31 @@ class DeviceDataSection extends ConsumerWidget {
       child: Container(
         key: const Key('device-data-section'),
         decoration: AppSurfaces.card(context),
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.lg,
+          AppSpacing.lg,
+          AppSpacing.xs,
+        ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(AppRadius.control),
-                  ),
-                  child: Icon(
-                    Icons.phonelink_lock_rounded,
-                    size: 22,
-                    color: colors.primary,
+                ExcludeSemantics(
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(AppRadius.control),
+                    ),
+                    child: Icon(
+                      Icons.phonelink_lock_rounded,
+                      size: 20,
+                      color: colors.primary,
+                    ),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
@@ -60,75 +68,17 @@ class DeviceDataSection extends ConsumerWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        AppStrings.deviceDataBody,
+                        AppStrings.deviceDataWarning,
                         style: AppTextStyles.label.copyWith(
                           color: colors.textSecondary,
                           fontWeight: FontWeight.w400,
-                          height: 1.4,
+                          height: 1.35,
                         ),
                       ),
                     ],
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.surfaceVariant,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.check_circle_outline_rounded,
-                      size: 16,
-                      color: colors.textSecondary,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      AppStrings.deviceDataBadge,
-                      style: AppTextStyles.label.copyWith(
-                        color: colors.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Container(
-              decoration: AppSurfaces.sunken(context),
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    size: 18,
-                    color: colors.primary,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      AppStrings.deviceDataWarning,
-                      style: AppTextStyles.label.copyWith(
-                        color: colors.textSecondary,
-                        fontWeight: FontWeight.w400,
-                        height: 1.45,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
             const SizedBox(height: AppSpacing.md),
             PressScale(
@@ -140,17 +90,6 @@ class DeviceDataSection extends ConsumerWidget {
                 ),
                 icon: const Icon(Icons.ios_share_rounded, size: 20),
                 label: const Text(AppStrings.deviceDataExportAction),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                AppStrings.deviceDataExportHint,
-                style: AppTextStyles.label.copyWith(
-                  color: colors.textSecondary,
-                  fontWeight: FontWeight.w400,
-                ),
               ),
             ),
             Align(

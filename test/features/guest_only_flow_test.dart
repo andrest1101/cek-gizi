@@ -87,5 +87,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('device-data-section')), findsOneWidget);
     expect(find.text(AppStrings.deviceDataExportAction), findsOneWidget);
+    // Kartu cadangan ringkas: tanpa badge/paragraf/hint format.
+    expect(find.text('Tanpa akun'), findsNothing);
+    expect(find.text(AppStrings.deviceDataExportHint), findsNothing);
+    expect(
+      tester.getSize(find.byKey(const Key('device-data-section'))).height,
+      lessThanOrEqualTo(230),
+    );
+
+    // Detail format JSON/CSV pindah ke sheet ekspor.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('device-data-export')),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('account-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('device-data-export')));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.deviceDataExportHint), findsOneWidget);
   });
 }

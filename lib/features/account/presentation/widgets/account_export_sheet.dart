@@ -99,6 +99,15 @@ class _ExportSheetState extends ConsumerState<_ExportSheet> {
                 height: 1.45,
               ),
             ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              AppStrings.deviceDataExportHint,
+              style: AppTextStyles.label.copyWith(
+                color: colors.textSecondary,
+                fontWeight: FontWeight.w400,
+                height: 1.45,
+              ),
+            ),
             const SizedBox(height: AppSpacing.lg),
             _FormatOption(
               format: ExportFormat.json,
