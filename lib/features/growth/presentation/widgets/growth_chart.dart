@@ -8,11 +8,14 @@ import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_surfaces.dart';
 import 'package:cekgizi/core/theme/app_text_styles.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
+import 'package:cekgizi/core/time/clock.dart';
 import 'package:cekgizi/features/children/domain/entities/child_profile.dart';
 import 'package:cekgizi/features/growth/domain/entities/anthropometry_index.dart';
 import 'package:cekgizi/features/growth/domain/entities/growth_measurement.dart';
+import 'package:cekgizi/features/growth/presentation/chart/chart_window.dart';
 import 'package:cekgizi/features/growth/presentation/chart/sd_series.dart';
 import 'package:cekgizi/features/growth/presentation/providers/growth_providers.dart';
+import 'package:cekgizi/features/growth/presentation/widgets/chart_error_card.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/chart_point_info.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/status_copy.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
@@ -39,21 +42,29 @@ class GrowthChart extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tablesAsync = ref.watch(permenkesTablesProvider);
+    final now = ref.watch(clockProvider)();
     return tablesAsync.when(
       loading: () => const Skeleton(height: 220),
       error: (error, stackTrace) =>
-          _ChartError(onRetry: () => ref.invalidate(permenkesTablesProvider)),
-      data: (tables) => _ChartBody(
-        measurements: measurements,
-        index: index,
-        semanticsLabel: semanticsLabel,
-        series: SdSeriesBuilder.build(
+          ChartErrorCard(onRetry: () => ref.invalidate(permenkesTablesProvider)),
+      data: (tables) {
+        final full = SdSeriesBuilder.build(
           index: index,
           sex: child.sex,
-          useTbTable: child.ageInCompletedMonths(DateTime.now()) >= 24,
+          useTbTable: child.ageInCompletedMonths(now) >= 24,
           tables: tables,
-        ),
-      ),
+        );
+        return _ChartBody(
+          measurements: measurements,
+          index: index,
+          semanticsLabel: semanticsLabel,
+          series: ChartWindow.fit(
+            full: full,
+            measurements: measurements,
+            index: index,
+          ),
+        );
+      },
     );
   }
 }
@@ -77,6 +88,17 @@ class _ChartBody extends StatefulWidget {
 
 class _ChartBodyState extends State<_ChartBody> {
   int? _selectedIndex;
+
+  @override
+  void didUpdateWidget(covariant _ChartBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Indeks titik menunjuk posisi di daftar; saat indeks grafik berganti,
+    // titik yang sama bisa berpindah atau hilang.
+    if (oldWidget.index != widget.index ||
+        !identical(oldWidget.measurements, widget.measurements)) {
+      _selectedIndex = null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -133,13 +155,13 @@ class _ChartBodyState extends State<_ChartBody> {
         ],
         isCurved: false,
         color: colors.primary,
-        barWidth: 3,
+        barWidth: 3.5,
         isStrokeCapRound: true,
         dotData: FlDotData(
           show: true,
           getDotPainter: (spot, percent, barData, dotIndex) =>
               FlDotCirclePainter(
-                radius: dotIndex == _selectedIndex ? 6.5 : 4.5,
+                radius: dotIndex == _selectedIndex ? 7 : 5,
                 color: colors.primary,
                 strokeWidth: dotIndex == _selectedIndex ? 3 : 2,
                 strokeColor: colors.surface,
@@ -172,6 +194,30 @@ class _ChartBodyState extends State<_ChartBody> {
             ),
           )
         : null;
+
+    final sdLabelStyle = TextStyle(
+      fontSize: 9.5,
+      fontWeight: FontWeight.w600,
+      color: secondary,
+      backgroundColor: colors.surface,
+      height: 1,
+    );
+    HorizontalLine sdLabel(double y, String text, Alignment alignment) {
+      return HorizontalLine(
+        y: y,
+        color: Colors.transparent,
+        strokeWidth: 0,
+        label: HorizontalLineLabel(
+          show: true,
+          alignment: alignment,
+          padding: alignment == Alignment.topRight
+              ? const EdgeInsets.only(right: 2, bottom: 2)
+              : const EdgeInsets.only(right: 2, top: 2),
+          style: sdLabelStyle,
+          labelResolver: (_) => text,
+        ),
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -266,6 +312,30 @@ class _ChartBodyState extends State<_ChartBody> {
                   ),
                   lineBarsData: bars,
                   betweenBarsData: bandData,
+                  extraLinesData: ExtraLinesData(
+                    horizontalLines: [
+                      // Label SD diletakkan di ujung kanan kurva (bukan garis
+                      // bantu yang terlihat): garisnya transparan, hanya teks
+                      // yang digambar tepat di posisi ujung kurva.
+                      sdLabel(
+                        series.upper.last.y,
+                        series.upperIsPos3
+                            ? AppStrings.growthChartSdUpperPos3
+                            : AppStrings.growthChartSdUpperPos1,
+                        Alignment.topRight,
+                      ),
+                      sdLabel(
+                        series.median.last.y,
+                        AppStrings.growthChartSdMedian,
+                        Alignment.topRight,
+                      ),
+                      sdLabel(
+                        series.neg2.last.y,
+                        AppStrings.growthChartSdLower,
+                        Alignment.bottomRight,
+                      ),
+                    ],
+                  ),
                   lineTouchData: LineTouchData(
                     enabled: true,
                     touchSpotThreshold: 12,
@@ -296,7 +366,8 @@ class _ChartBodyState extends State<_ChartBody> {
                     },
                   ),
                 ),
-                duration: Duration.zero,
+                duration: AppMotion.of(context, AppMotion.normal),
+                curve: AppMotion.easeOutCubic,
               ),
             ),
           ),
@@ -422,37 +493,6 @@ class _Detail extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ChartError extends StatelessWidget {
-  const _ChartError({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppTheme.colorsOf(context);
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      alignment: Alignment.center,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.show_chart_rounded, color: colors.textSecondary),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            AppStrings.growthReferenceError,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodySmall.copyWith(
-              color: colors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          TextButton(onPressed: onRetry, child: const Text(AppStrings.retry)),
-        ],
-      ),
     );
   }
 }

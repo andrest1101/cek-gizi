@@ -46,6 +46,32 @@ void main() {
     });
   });
 
+  group('GrowthStatusSummary.worstStatusOf', () {
+    test('memilih indeks dan kode paling berat lintas HAZ/WAZ/WHZ', () {
+      final measurement = fakeMeasurement(
+        id: 'm1',
+        childId: 'c1',
+        haz: 'short',
+        waz: 'low',
+        whz: 'severe_wasting',
+      );
+
+      final worst = GrowthStatusSummary.worstStatusOf(measurement);
+
+      expect(worst.index, AnthropometryIndex.whz);
+      expect(worst.status, 'severe_wasting');
+    });
+
+    test('semua normal → entri pertama (HAZ normal)', () {
+      final worst = GrowthStatusSummary.worstStatusOf(
+        fakeMeasurement(id: 'm1', childId: 'c1'),
+      );
+
+      expect(worst.index, AnthropometryIndex.haz);
+      expect(worst.status, 'normal');
+    });
+  });
+
   group('GrowthSummary', () {
     test('latestOf mengurutkan dulu, tidak bergantung urutan input', () {
       final older = fakeMeasurement(

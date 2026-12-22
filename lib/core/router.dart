@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cekgizi/core/constants/app_strings.dart';
+import 'package:cekgizi/core/navigation/app_page_transitions.dart';
+import 'package:cekgizi/core/navigation/motion_branch_container.dart';
 import 'package:cekgizi/core/storage/local_prefs.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
@@ -73,37 +75,61 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/opening',
         name: '/opening',
-        builder: (context, state) =>
-            OpeningScreen(nextLocation: nextAfterOpening()),
+        pageBuilder: (context, state) => appMotionPage(
+          context: context,
+          state: state,
+          style: AppPageTransitionStyle.fadeThrough,
+          child: OpeningScreen(nextLocation: nextAfterOpening()),
+        ),
       ),
       GoRoute(
         path: '/scan',
         name: '/scan',
-        builder: (context, state) => const ScanScreen(),
+        pageBuilder: (context, state) => appMotionPage(
+          context: context,
+          state: state,
+          style: AppPageTransitionStyle.scan,
+          child: const ScanScreen(),
+        ),
       ),
       // Tanya Gizi: layar penuh, dibuka dari bubble (bukan tab shell).
       GoRoute(
         path: '/tanya',
         name: '/tanya',
-        builder: (context, state) => const TanyaScreen(),
+        pageBuilder: (context, state) => appMotionPage(
+          context: context,
+          state: state,
+          style: AppPageTransitionStyle.push,
+          child: const TanyaScreen(),
+        ),
       ),
       // Detail resep: layar penuh di atas tab Resep (tanpa nav bawah).
       GoRoute(
         path: '/recipes/:id',
         name: '/recipes/detail',
-        builder: (context, state) =>
-            RecipeDetailScreen(recipeId: state.pathParameters['id']!),
+        pageBuilder: (context, state) => appMotionPage(
+          context: context,
+          state: state,
+          style: AppPageTransitionStyle.push,
+          child: RecipeDetailScreen(recipeId: state.pathParameters['id']!),
+        ),
       ),
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
+        navigatorContainerBuilder: (context, navigationShell, children) =>
+            MotionBranchContainer(
+              currentIndex: navigationShell.currentIndex,
+              children: children,
+            ),
         branches: [
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: '/',
                 name: '/',
-                builder: (context, state) => const HomeScreen(),
+                pageBuilder: (context, state) =>
+                    _branchPage(state, const HomeScreen()),
               ),
             ],
           ),
@@ -112,7 +138,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/makan',
                 name: '/makan',
-                builder: (context, state) => const MakanScreen(),
+                pageBuilder: (context, state) =>
+                    _branchPage(state, const MakanScreen()),
               ),
             ],
           ),
@@ -121,7 +148,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/recipes',
                 name: '/recipes',
-                builder: (context, state) => const RecipesScreen(),
+                pageBuilder: (context, state) =>
+                    _branchPage(state, const RecipesScreen()),
               ),
             ],
           ),
@@ -130,7 +158,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/growth',
                 name: '/growth',
-                builder: (context, state) => const GrowthScreen(),
+                pageBuilder: (context, state) =>
+                    _branchPage(state, const GrowthScreen()),
               ),
             ],
           ),
@@ -139,7 +168,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/account',
                 name: '/account',
-                builder: (context, state) => const AccountScreen(),
+                pageBuilder: (context, state) =>
+                    _branchPage(state, const AccountScreen()),
               ),
             ],
           ),
@@ -148,39 +178,77 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/onboarding',
         name: '/onboarding',
-        builder: (context, state) => OnboardingScreen(prefs: prefs),
+        pageBuilder: (context, state) => appMotionPage(
+          context: context,
+          state: state,
+          style: AppPageTransitionStyle.fadeThrough,
+          child: OnboardingScreen(prefs: prefs),
+        ),
       ),
       GoRoute(
         path: '/consent',
         name: '/consent',
-        builder: (context, state) => ConsentScreen(prefs: prefs),
+        pageBuilder: (context, state) => appMotionPage(
+          context: context,
+          state: state,
+          style: AppPageTransitionStyle.fadeThrough,
+          child: ConsentScreen(prefs: prefs),
+        ),
       ),
       GoRoute(
         path: '/children',
         name: '/children',
-        builder: (context, state) => const ChildrenScreen(),
+        pageBuilder: (context, state) => appMotionPage(
+          context: context,
+          state: state,
+          style: AppPageTransitionStyle.push,
+          child: const ChildrenScreen(),
+        ),
       ),
       GoRoute(
         path: '/children/add',
         name: '/children/add',
-        builder: (context, state) => const ChildFormScreen(),
+        pageBuilder: (context, state) => appMotionPage(
+          context: context,
+          state: state,
+          style: AppPageTransitionStyle.push,
+          child: const ChildFormScreen(),
+        ),
       ),
       // UX-13A: atur ulang area foto profil sebelum dipakai (lokal saja).
       GoRoute(
         path: '/children/photo-crop',
         name: '/children/photo-crop',
-        builder: (context, state) =>
-            ChildPhotoCropScreen(args: state.extra! as ChildPhotoCropArgs),
+        pageBuilder: (context, state) => appMotionPage(
+          context: context,
+          state: state,
+          style: AppPageTransitionStyle.push,
+          child: ChildPhotoCropScreen(args: state.extra! as ChildPhotoCropArgs),
+        ),
       ),
       GoRoute(
         path: '/children/:id/edit',
         name: '/children/:id/edit',
-        builder: (context, state) =>
-            _EditChildRoute(childId: state.pathParameters['id']!),
+        pageBuilder: (context, state) => appMotionPage(
+          context: context,
+          state: state,
+          style: AppPageTransitionStyle.push,
+          child: _EditChildRoute(childId: state.pathParameters['id']!),
+        ),
       ),
     ],
   );
 });
+
+/// Halaman tab di dalam shell tidak memakai transisi route sendiri; gerak
+/// antar-tab ditangani [MotionBranchContainer] di atas.
+Page<void> _branchPage(GoRouterState state, Widget child) =>
+    NoTransitionPage<void>(
+      key: state.pageKey,
+      name: state.name,
+      arguments: state.extra,
+      child: child,
+    );
 
 /// Tunggu daftar anak dimuat, lalu arahkan ke formulir edit.
 class _EditChildRoute extends ConsumerWidget {

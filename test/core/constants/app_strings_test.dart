@@ -7,7 +7,8 @@ void main() {
     test('teks antarmuka tidak memiliki mojibake umum', () {
       const uiCopy = [
         AppStrings.childBirthDateHint,
-        AppStrings.growthLegendLimit,
+        AppStrings.growthLegendBand,
+        AppStrings.growthChartHintCaption,
         AppStrings.validationAgeRange,
         AppStrings.tanyaInputHint,
         AppStrings.hazLabel,
@@ -21,9 +22,14 @@ void main() {
       }
     });
 
-    test('legenda batas grafik memakai teks yang jelas', () {
-      expect(AppStrings.growthLegendLimit, 'Ambang -2 dan +2 SD');
-      expect(AppStrings.growthLegendLimit, isNot(contains('±')));
+    test('legenda pita grafik memakai teks yang jelas tanpa glyph ambigu', () {
+      expect(
+        AppStrings.growthLegendBand,
+        'Pita: rentang normal dan perlu perhatian',
+      );
+      expect(AppStrings.growthLegendBand, isNot(contains('±')));
+      expect(AppStrings.growthChartSdLower, '-2 SD');
+      expect(AppStrings.growthChartSdLower, isNot(contains('−')));
     });
 
     test('hint input Tanya memakai elipsis ASCII yang didukung luas', () {

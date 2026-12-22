@@ -7,6 +7,7 @@ import 'package:cekgizi/core/theme/app_motion.dart';
 import 'package:cekgizi/core/theme/app_text_styles.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/features/meals/domain/services/dietary_diversity.dart';
+import 'package:cekgizi/shared/widgets/motion/animated_count.dart';
 
 /// Ring 8 busur kelompok pangan "Piring Hari Ini" (PRD §6.3).
 ///
@@ -125,8 +126,13 @@ class PiringRing extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        '$metCount/${codes.length}',
+                      AnimatedCount(
+                        value: metCount,
+                        format: (value) => '${value.round()}/${codes.length}',
+                        semanticsLabel: AppStrings.piringGroupsMetSemantics(
+                          metCount,
+                          codes.length,
+                        ),
                         style: AppTextStyles.displayMetric.copyWith(
                           height: 1.0,
                           color: valueColor,

@@ -449,5 +449,45 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text(AppStrings.recipesSubtitle), findsOneWidget);
     });
+
+    testWidgets('Kartu data perangkat muat di 360dp @1.3 (${brightness.name})', (
+      tester,
+    ) async {
+      useSmallScreen(tester, brightness);
+      await pumpApp(
+        tester,
+        await prefsFor({
+          'onboarding_completed': true,
+          'consent_version_accepted': '3',
+          'auth_gate_dismissed': true,
+        }),
+      );
+
+      await tester.tap(find.text(AppStrings.navAccount));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final accountScrollable = find
+          .descendant(
+            of: find.byKey(const Key('account-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('device-data-section')),
+        120,
+        scrollable: accountScrollable,
+        maxScrolls: 40,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final exportButton = find.byKey(const Key('device-data-export'));
+      final deleteButton = find.byKey(const Key('device-data-delete'));
+      expect(exportButton, findsOneWidget);
+      expect(deleteButton, findsOneWidget);
+      expect(tester.getSize(exportButton).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(deleteButton).height, greaterThanOrEqualTo(48));
+    });
   }
 }

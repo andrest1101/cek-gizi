@@ -24,6 +24,7 @@ import 'package:cekgizi/shared/widgets/editorial_header.dart';
 import 'package:cekgizi/shared/widgets/empty_state.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
 import 'package:cekgizi/shared/widgets/hero_portrait.dart';
+import 'package:cekgizi/shared/widgets/motion/staggered_reveal.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
 
 /// Beranda (PRD §6.3, v2.1): sapaan + anak aktif + ringkasan hari ini.
@@ -93,21 +94,36 @@ class HomeScreen extends ConsumerWidget {
                         // 3 blok berhierarki: fokus hari ini → minggu ini →
                         // tumbuh ringkas (tips jadi baris di dalamnya).
                         if (selectedChild != null) ...[
-                          _HomeHero(child: selectedChild),
+                          StaggeredReveal(
+                            key: ValueKey(
+                              'home-hero-reveal-${selectedChild.id}',
+                            ),
+                            index: 0,
+                            child: _HomeHero(
+                              key: ValueKey('home-hero-${selectedChild.id}'),
+                              child: selectedChild,
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.sectionGap),
-                          HomeWeekChips(childId: selectedChild.id),
+                          StaggeredReveal(
+                            index: 1,
+                            child: HomeWeekChips(childId: selectedChild.id),
+                          ),
                         ],
                         const SizedBox(height: AppSpacing.sectionGap),
-                        GrowthStatusCard(
-                          footer: const Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              PiringTipsCard(),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: _GrowthLink(),
-                              ),
-                            ],
+                        StaggeredReveal(
+                          index: selectedChild == null ? 0 : 2,
+                          child: GrowthStatusCard(
+                            footer: const Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                PiringTipsCard(),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: _GrowthLink(),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -177,7 +193,7 @@ class _HomeHeader extends ConsumerWidget {
 }
 
 class _HomeHero extends StatelessWidget {
-  const _HomeHero({required this.child});
+  const _HomeHero({super.key, required this.child});
 
   final ChildProfile child;
 

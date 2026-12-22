@@ -212,9 +212,6 @@ abstract final class AppStrings {
   static const growthSubtitle =
       'Pantau berat, tinggi, dan status gizi anak menurut Permenkes 2/2020.';
   static const growthAddMeasurement = 'Tambah ukuran';
-  static const growthTabLengthHeight = 'Tinggi/Umur';
-  static const growthTabWeight = 'Berat/Umur';
-  static const growthTabWeightHeight = 'Berat/Tinggi';
   static const growthTabLengthHeightShort = 'Tinggi';
   static const growthTabWeightShort = 'Berat';
   static const growthTabWeightHeightShort = 'BB/TB';
@@ -225,9 +222,12 @@ abstract final class AppStrings {
       'Grafik berat badan menurut panjang atau tinggi badan';
   static const growthHistoryTitle = 'Riwayat pengukuran';
   static const growthChartTitle = 'Grafik pertumbuhan';
-  static const growthChartCaption = 'Tabel rujukan: Permenkes 2/2020';
-  static const growthChartTapHint =
-      'Ketuk titik di grafik untuk melihat detail ukuran.';
+  static const growthChartHintCaption =
+      'Ketuk titik untuk detail · Tabel rujukan: Permenkes 2/2020';
+  static const growthChartSdUpperPos3 = '+3 SD';
+  static const growthChartSdUpperPos1 = '+1 SD';
+  static const growthChartSdLower = '-2 SD';
+  static const growthChartSdMedian = 'Median';
   static const growthAxisXAge = 'Usia (bulan)';
   static const growthAxisXHeight = 'Panjang/tinggi badan (cm)';
   static const growthAxisYHeight = 'Tinggi badan (cm)';
@@ -243,10 +243,7 @@ abstract final class AppStrings {
   static String growthPointAgeValue(int months) => '$months bulan';
   static const growthTrendHint =
       'Belum cukup data untuk melihat tren. Tambah satu ukuran lagi.';
-  static const growthLegendBand = 'Pita hijau: rentang normal';
-  static const growthLegendBandWatch = 'Pita kuning: perlu perhatian';
-  static const growthLegendLimit = 'Ambang -2 dan +2 SD';
-  static const growthLegendMedian = 'Garis penuh: median';
+  static const growthLegendBand = 'Pita: rentang normal dan perlu perhatian';
   static const growthLegendChild = 'Titik hijau: ukuran anak';
   static const growthChartReadingTitle = 'Bacaan grafik';
   static const growthDetailOpenSemantics = 'Buka detail pengukuran';
@@ -572,7 +569,8 @@ abstract final class AppStrings {
       '$day, $met dari $total kelompok. Ketuk untuk membuka catatan.';
   static String makanTodayProgress(int met, int total) =>
       '$met dari $total kelompok';
-  static const makanTodayEmpty = 'Belum ada kelompok tercatat';
+  static String makanTodayProgressSuffix(int total) =>
+      'dari $total kelompok';
   static const makanToday = 'Hari ini';
   static const mealBreakfast = 'Sarapan';
   static const mealLunch = 'Siang';
@@ -1108,14 +1106,10 @@ abstract final class AppStrings {
   // ── Data di perangkat (guest-only, tanpa akun/email) ────────────────
   static const deviceDataSection = 'Data kamu';
   static const deviceDataTitle = 'Data di perangkat ini';
-  static const deviceDataBody =
-      'Anak, pengukuran, catatan makan, dan chat tersimpan di perangkat ini. '
-      'Kamu tidak perlu akun atau email untuk memakai aplikasi.';
   static const deviceDataWarning =
       'Bila aplikasi dihapus, data di perangkat ini ikut hilang. Simpan '
       'cadangan bila kamu ingin menyimpannya.';
-  static const deviceDataBadge = 'Tanpa akun';
-  static const deviceDataExportAction = 'Cadangkan data';
+  static const deviceDataExportAction = 'Cadangkan sekarang';
   static const deviceDataExportHint =
       'Berkas JSON atau CSV dibagikan lewat pilihan kamu.';
   static const homeBackupStrip = 'Data tersimpan di perangkat ini';

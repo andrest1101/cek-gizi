@@ -8,6 +8,7 @@ import 'package:cekgizi/core/theme/app_surfaces.dart';
 import 'package:cekgizi/core/theme/app_text_styles.dart';
 import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/manual_food_sheet.dart';
+import 'package:cekgizi/shared/widgets/press_scale.dart';
 
 /// Panel dominan "Kenali isi piring" di tab Makan (PRD §6.4, v2.1).
 ///
@@ -113,15 +114,18 @@ class CapturePanel extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            FilledButton.icon(
-              onPressed: () => context.push('/scan'),
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.onHeroSurface,
-                foregroundColor: colors.heroSurface,
-                minimumSize: const Size.fromHeight(52),
+            PressScale(
+              haptic: true,
+              child: FilledButton.icon(
+                onPressed: () => context.push('/scan'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: colors.onHeroSurface,
+                  foregroundColor: colors.heroSurface,
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                icon: const Icon(Icons.add_a_photo_rounded, size: 18),
+                label: const Text(AppStrings.capturePanelCtaLabel),
               ),
-              icon: const Icon(Icons.add_a_photo_rounded, size: 18),
-              label: const Text(AppStrings.capturePanelCtaLabel),
             ),
             if (childId != null) ...[
               const SizedBox(height: AppSpacing.xs),

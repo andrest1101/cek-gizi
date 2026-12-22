@@ -359,6 +359,8 @@ class _MotionTokens extends StatelessWidget {
       'fast - ${AppMotion.fast.inMilliseconds}ms · easeOutCubic',
       'normal - ${AppMotion.normal.inMilliseconds}ms · easeOutCubic',
       'ring - ${AppMotion.ring.inMilliseconds}ms · easeOutCubic',
+      'stagger - ${AppMotion.staggerStep.inMilliseconds}ms × ${AppMotion.maxStaggerItems} item',
+      'transisi halaman/tab - normal, reduce-motion aware',
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

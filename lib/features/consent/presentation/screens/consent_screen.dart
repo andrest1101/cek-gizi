@@ -16,6 +16,7 @@ import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/features/consent/data/repositories/consent_repository_impl.dart';
 import 'package:cekgizi/features/consent/domain/use_cases/accept_consent.dart';
 import 'package:cekgizi/shared/widgets/app_logo_mark.dart';
+import 'package:cekgizi/shared/widgets/press_scale.dart';
 import 'package:cekgizi/shared/widgets/section_reveal.dart';
 import 'package:cekgizi/shared/widgets/tonal_icon_circle.dart';
 
@@ -520,41 +521,44 @@ class _ConsentFooter extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(
-                  key: const Key('consent-submit'),
-                  onPressed: agreed && !busy ? onSubmit : null,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                  ),
-                  child: busy
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: colors.onPrimary,
+                child: PressScale(
+                  haptic: true,
+                  child: FilledButton(
+                    key: const Key('consent-submit'),
+                    onPressed: agreed && !busy ? onSubmit : null,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    child: busy
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: colors.onPrimary,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Text(
-                              AppStrings.consentSubmit,
-                              style: AppTextStyles.bodySmall.copyWith(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                              const SizedBox(width: AppSpacing.sm),
+                              Text(
+                                AppStrings.consentSubmit,
+                                style: AppTextStyles.bodySmall.copyWith(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
+                            ],
+                          )
+                        : Text(
+                            AppStrings.consentSubmit,
+                            style: AppTextStyles.bodySmall.copyWith(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
                             ),
-                          ],
-                        )
-                      : Text(
-                          AppStrings.consentSubmit,
-                          style: AppTextStyles.bodySmall.copyWith(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
                           ),
-                        ),
+                  ),
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),

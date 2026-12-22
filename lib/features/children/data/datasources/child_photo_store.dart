@@ -29,6 +29,7 @@ final class LocalChildPhotoStore implements ChildPhotoStore {
 
   static const _folder = 'child_photos';
   static const _extension = '.jpg';
+  static int _fileSequence = 0;
 
   final ChildPhotoDirectoryResolver? _resolveDirectory;
   final Map<String, String?> _cache = {};
@@ -79,9 +80,10 @@ final class LocalChildPhotoStore implements ChildPhotoStore {
     final directory = await _directory();
     await delete(childId);
     final stamp = DateTime.now().microsecondsSinceEpoch;
+    final sequence = _fileSequence++;
     final file = File(
       '${directory.path}${Platform.pathSeparator}'
-      '${_safe(childId)}-$stamp$_extension',
+      '${_safe(childId)}-$stamp-$sequence$_extension',
     );
     await file.writeAsBytes(bytes, flush: true);
     _cache[childId] = file.path;

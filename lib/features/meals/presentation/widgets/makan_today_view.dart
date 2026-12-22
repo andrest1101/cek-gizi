@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cekgizi/core/constants/app_strings.dart';
+import 'package:cekgizi/core/theme/app_motion.dart';
 import 'package:cekgizi/core/theme/app_radius.dart';
 import 'package:cekgizi/core/theme/app_spacing.dart';
 import 'package:cekgizi/core/theme/app_surfaces.dart';
@@ -19,9 +20,10 @@ import 'package:cekgizi/features/meals/presentation/widgets/food_log_list.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/piring_info_sheet.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/makan_header.dart';
 import 'package:cekgizi/features/meals/presentation/widgets/piring_tour_card.dart';
-import 'package:cekgizi/shared/widgets/status_strip.dart';
 import 'package:cekgizi/shared/illustrations/empty_plate_illustration.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
+import 'package:cekgizi/shared/widgets/motion/animated_count.dart';
+import 'package:cekgizi/shared/widgets/press_scale.dart';
 import 'package:cekgizi/shared/widgets/section_header.dart';
 import 'package:cekgizi/shared/widgets/section_reveal.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
@@ -97,7 +99,7 @@ class MakanTodayView extends ConsumerWidget {
               data: (piring) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _TodayStatus(piring: piring, asiCounted: asiCounted),
+                  _TodayStatus(piring: piring),
                   const SizedBox(height: AppSpacing.sm),
                   FoodGroupChecklist(
                     childId: child.id,
@@ -141,16 +143,16 @@ class MakanTodayView extends ConsumerWidget {
   }
 }
 
-/// Strip status ringkas "hari ini": progres kelompok, protein hewani, dan ASI.
+/// Ringkasan progres kelompok hari ini: angka + bar tipis, lalu peringatan
+/// protein hewani ringkas hanya saat belum ada.
 ///
 /// Menggantikan panel ringkasan yang menduplikasi hero Beranda: tanpa ring,
 /// legenda, atau catatan target. Checklist di bawahnya tetap satu-satunya
 /// daftar kelompok yang bisa dicatat/dihapus.
 class _TodayStatus extends StatelessWidget {
-  const _TodayStatus({required this.piring, required this.asiCounted});
+  const _TodayStatus({required this.piring});
 
   final PiringDay? piring;
-  final bool asiCounted;
 
   @override
   Widget build(BuildContext context) {
@@ -158,42 +160,79 @@ class _TodayStatus extends StatelessWidget {
     if (piring == null) return const SizedBox.shrink();
 
     final colors = AppTheme.colorsOf(context);
+    final met = piring.countedCount;
+    final total = piring.targetCount;
+    final fraction = total <= 0 ? 0.0 : (met / total).clamp(0.0, 1.0);
     final animalPresent = piring.animalProteinPresent;
-    final hasLogs = piring.logs.isNotEmpty;
+    final progressStyle = AppTextStyles.bodySmall.copyWith(
+      color: colors.textSecondary,
+      fontWeight: FontWeight.w600,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          hasLogs
-              ? AppStrings.makanTodayProgress(
-                  piring.countedCount,
-                  piring.targetCount,
-                )
-              : AppStrings.makanTodayEmpty,
-          style: AppTextStyles.bodySmall.copyWith(
-            color: colors.textSecondary,
-            fontWeight: FontWeight.w600,
+        Semantics(
+          key: const Key('makan-today-progress'),
+          label: AppStrings.makanTodayProgress(met, total),
+          excludeSemantics: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  AnimatedCount(
+                    value: met,
+                    format: (value) => '${value.round()}',
+                    style: progressStyle.copyWith(color: colors.textPrimary),
+                  ),
+                  Text(
+                    AppStrings.makanTodayProgressSuffix(total),
+                    style: progressStyle,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: fraction),
+                  duration: AppMotion.of(context, AppMotion.normal),
+                  curve: AppMotion.easeOutCubic,
+                  builder: (context, value, _) => LinearProgressIndicator(
+                    value: value,
+                    minHeight: 6,
+                    color: colors.primary,
+                    backgroundColor: colors.surfaceVariant,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        StatusStrip(
-          icon: animalPresent
-              ? Icons.check_circle_rounded
-              : Icons.info_outline_rounded,
-          label: animalPresent
-              ? AppStrings.piringAnimalProteinPresent
-              : AppStrings.piringAnimalProteinMissing,
-          tone: animalPresent
-              ? StatusStripTone.positive
-              : StatusStripTone.attention,
-        ),
-        if (asiCounted) ...[
-          const SizedBox(height: AppSpacing.xs),
-          const StatusStrip(
-            icon: Icons.water_drop_rounded,
-            label: AppStrings.makanAsiToday,
-            tone: StatusStripTone.neutral,
+        if (!animalPresent) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Icon(
+                  Icons.info_outline_rounded,
+                  size: 16,
+                  color: colors.statusWatchText,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  AppStrings.piringAnimalProteinMissing,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ],
@@ -209,11 +248,11 @@ class _TodayStatusSkeleton extends StatelessWidget {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Skeleton(width: 120, height: 14),
+        Skeleton(width: 140, height: 14),
         SizedBox(height: AppSpacing.sm),
-        Skeleton(height: 40),
-        SizedBox(height: AppSpacing.xs),
-        Skeleton(height: 40),
+        Skeleton(height: 6, radius: AppRadius.pill),
+        SizedBox(height: AppSpacing.sm),
+        Skeleton(width: 220, height: 14),
       ],
     );
   }
@@ -275,44 +314,47 @@ class _ComposerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
-    return Container(
-      decoration: AppSurfaces.sunken(context),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        onTap: () => showCatatMakanSheet(context, childId: childId),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.restaurant_menu_rounded, color: colors.primary),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppStrings.makanComposerCta,
-                      style: AppTextStyles.titleMedium.copyWith(
-                        color: colors.textPrimary,
+    return PressScale(
+      haptic: true,
+      child: Container(
+        decoration: AppSurfaces.sunken(context),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          onTap: () => showCatatMakanSheet(context, childId: childId),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.restaurant_menu_rounded, color: colors.primary),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.makanComposerCta,
+                        style: AppTextStyles.titleMedium.copyWith(
+                          color: colors.textPrimary,
+                        ),
                       ),
-                    ),
-                    Text(
-                      AppStrings.makanComposerHint,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: colors.textSecondary,
+                      Text(
+                        AppStrings.makanComposerHint,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: colors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Icon(Icons.chevron_right_rounded, color: colors.textSecondary),
-            ],
+                const SizedBox(width: AppSpacing.sm),
+                Icon(Icons.chevron_right_rounded, color: colors.textSecondary),
+              ],
+            ),
           ),
         ),
       ),

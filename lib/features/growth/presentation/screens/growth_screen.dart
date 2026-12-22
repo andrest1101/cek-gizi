@@ -17,6 +17,7 @@ import 'package:cekgizi/features/growth/presentation/growth_conclusion.dart';
 import 'package:cekgizi/features/growth/presentation/growth_summary.dart';
 import 'package:cekgizi/features/growth/presentation/providers/growth_providers.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/add_measurement_sheet.dart';
+import 'package:cekgizi/features/growth/presentation/widgets/chart_error_card.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/growth_banner.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/growth_chart.dart';
 import 'package:cekgizi/features/growth/presentation/widgets/growth_conclusion_card.dart';
@@ -31,6 +32,8 @@ import 'package:cekgizi/shared/widgets/content_frame.dart';
 import 'package:cekgizi/shared/widgets/editorial_header.dart';
 import 'package:cekgizi/shared/widgets/empty_state.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
+import 'package:cekgizi/shared/widgets/motion/fade_slide_in.dart';
+import 'package:cekgizi/shared/widgets/motion/staggered_reveal.dart';
 import 'package:cekgizi/shared/widgets/section_header.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
 import 'package:cekgizi/shared/widgets/status_pill.dart';
@@ -121,6 +124,7 @@ class _GrowthBody extends ConsumerWidget {
                 }
 
                 final sorted = GrowthSummary.sorted(measurements);
+                final history = sorted.reversed.toList();
                 final latest = sorted.last;
                 final trend = GrowthSummary.trendOf(measurements).trend;
                 final conclusion = GrowthConclusion.from(measurements);
@@ -151,10 +155,13 @@ class _GrowthBody extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    GrowthChartCard(
-                      child: child,
-                      index: index,
-                      measurementsAsync: measurementsAsync,
+                    FadeSlideIn(
+                      key: const Key('growth-chart-reveal'),
+                      child: GrowthChartCard(
+                        child: child,
+                        index: index,
+                        measurementsAsync: measurementsAsync,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.sectionGap),
                     block(
@@ -165,12 +172,17 @@ class _GrowthBody extends ConsumerWidget {
                             title: AppStrings.growthHistoryTitle,
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          for (final measurement in sorted.reversed)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: AppSpacing.md,
+                          for (var i = 0; i < history.length; i++)
+                            StaggeredReveal(
+                              index: i,
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.md,
+                                ),
+                                child: _MeasurementTile(
+                                  measurement: history[i],
+                                ),
                               ),
-                              child: _MeasurementTile(measurement: measurement),
                             ),
                         ],
                       ),
@@ -295,10 +307,16 @@ class GrowthChartCard extends ConsumerWidget {
               ),
               if (latestValue != null) ...[
                 const SizedBox(width: AppSpacing.sm),
-                _LatestValuePill(
-                  label: latestValue,
-                  semantics:
-                      '${AppStrings.growthLatestValueSemantics}: $latestValue',
+                AnimatedSwitcher(
+                  duration: AppMotion.of(context, AppMotion.fast),
+                  switchInCurve: AppMotion.easeOutCubic,
+                  switchOutCurve: AppMotion.easeOutCubic,
+                  child: _LatestValuePill(
+                    key: ValueKey(latestValue),
+                    label: latestValue,
+                    semantics:
+                        '${AppStrings.growthLatestValueSemantics}: $latestValue',
+                  ),
                 ),
               ],
             ],
@@ -306,7 +324,7 @@ class GrowthChartCard extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           measurementsAsync.when(
             loading: () => const Skeleton(height: 240),
-            error: (error, stackTrace) => _ChartError(
+            error: (error, stackTrace) => ChartErrorCard(
               onRetry: () => ref.invalidate(measurementsProvider(child.id)),
             ),
             data: (measurements) {
@@ -328,13 +346,29 @@ class GrowthChartCard extends ConsumerWidget {
                           child: child,
                           measurements: sorted,
                           index: index,
-                          semanticsLabel: _semanticsLabel(latest, index),
+                          semanticsLabel: _semanticsLabel(
+                            latest,
+                            index,
+                            count: sorted.length,
+                          ),
                         ),
                       );
                     },
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  _ChartReading(latest: latest, index: index),
+                  AnimatedSwitcher(
+                    duration: AppMotion.of(context, AppMotion.fast),
+                    switchInCurve: AppMotion.easeOutCubic,
+                    switchOutCurve: AppMotion.easeOutCubic,
+                    child: _ChartReading(
+                      key: ValueKey(
+                        '${index.name}-${latest.id}-'
+                        '${GrowthStatusCopy.statusOf(latest, index)}',
+                      ),
+                      latest: latest,
+                      index: index,
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,7 +381,7 @@ class GrowthChartCard extends ConsumerWidget {
                       const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: Text(
-                          AppStrings.growthChartTapHint,
+                          AppStrings.growthChartHintCaption,
                           style: AppTextStyles.label.copyWith(
                             color: colors.textSecondary,
                           ),
@@ -357,13 +391,6 @@ class GrowthChartCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   const _ChartLegend(),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    AppStrings.growthChartCaption,
-                    style: AppTextStyles.label.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
                   if (sorted.length < 2) ...[
                     const SizedBox(height: AppSpacing.sm),
                     Row(
@@ -397,8 +424,9 @@ class GrowthChartCard extends ConsumerWidget {
 
   static String _semanticsLabel(
     GrowthMeasurement latest,
-    AnthropometryIndex index,
-  ) {
+    AnthropometryIndex index, {
+    required int count,
+  }) {
     final value = switch (index) {
       AnthropometryIndex.haz =>
         'Tinggi ${GrowthStatusCopy.formatKgCm(latest.lengthHeightCm)} cm',
@@ -408,15 +436,19 @@ class GrowthChartCard extends ConsumerWidget {
         'Berat ${GrowthStatusCopy.formatKgCm(latest.weightKg)} kg menurut '
             'panjang/tinggi',
     };
-    return 'Grafik pertumbuhan. Pengukuran terakhir $value, '
-        'usia ${latest.ageMonths} bulan.';
+    return 'Grafik pertumbuhan. Menampilkan $count pengukuran. '
+        'Pengukuran terakhir $value, usia ${latest.ageMonths} bulan.';
   }
 }
 
 /// Pil angka terakhir pada grafik: nilai ukur terbaru untuk indeks aktif.
 /// Warna bukan satu-satunya sinyal - pil ini murni informasi, bukan status.
 class _LatestValuePill extends StatelessWidget {
-  const _LatestValuePill({required this.label, required this.semantics});
+  const _LatestValuePill({
+    super.key,
+    required this.label,
+    required this.semantics,
+  });
 
   final String label;
   final String semantics;
@@ -454,7 +486,11 @@ class _LatestValuePill extends StatelessWidget {
 /// Bacaan singkat indeks aktif di bawah grafik: status terakhir dalam bahasa
 /// sehari-hari, selalu berpasangan ikon + teks.
 class _ChartReading extends StatelessWidget {
-  const _ChartReading({required this.latest, required this.index});
+  const _ChartReading({
+    super.key,
+    required this.latest,
+    required this.index,
+  });
 
   final GrowthMeasurement latest;
   final AnthropometryIndex index;
@@ -466,9 +502,9 @@ class _ChartReading extends StatelessWidget {
     final copy = GrowthStatusCopy.forIndex(index, status);
     final category = GrowthStatusCopy.categoryLabel(index, status);
     final indexLabel = switch (index) {
-      AnthropometryIndex.haz => AppStrings.growthTabLengthHeight,
-      AnthropometryIndex.waz => AppStrings.growthTabWeight,
-      AnthropometryIndex.whz => AppStrings.growthTabWeightHeight,
+      AnthropometryIndex.haz => AppStrings.growthTabLengthHeightShort,
+      AnthropometryIndex.waz => AppStrings.growthTabWeightShort,
+      AnthropometryIndex.whz => AppStrings.growthTabWeightHeightShort,
     };
     final (icon, toneColor) = switch (copy.tone) {
       StatusTone.good => (Icons.check_circle_rounded, colors.statusGood),
@@ -494,26 +530,12 @@ class _ChartReading extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: AppTextStyles.label.copyWith(
-                        color: colors.textPrimary,
-                        fontWeight: FontWeight.w700,
-                        height: 1.3,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      copy.body,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: colors.textSecondary,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  copy.body,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: colors.textPrimary,
+                    height: 1.35,
+                  ),
                 ),
               ),
             ],
@@ -553,36 +575,6 @@ class _ChartEmpty extends StatelessWidget {
   }
 }
 
-class _ChartError extends StatelessWidget {
-  const _ChartError({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppTheme.colorsOf(context);
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: AppSurfaces.sunken(context, radius: AppRadius.card),
-      child: Column(
-        children: [
-          Icon(Icons.cloud_off_rounded, color: colors.textSecondary),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            AppStrings.growthReferenceError,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodySmall.copyWith(
-              color: colors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          TextButton(onPressed: onRetry, child: const Text(AppStrings.retry)),
-        ],
-      ),
-    );
-  }
-}
-
 class _ChartLegend extends StatelessWidget {
   const _ChartLegend();
 
@@ -591,69 +583,42 @@ class _ChartLegend extends StatelessWidget {
     final colors = AppTheme.colorsOf(context);
     return Wrap(
       spacing: AppSpacing.lg,
-      runSpacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
       children: [
         _LegendItem(
           label: AppStrings.growthLegendBand,
-          swatch: Container(
-            width: 14,
-            height: 12,
-            decoration: BoxDecoration(
-              color: colors.statusGood.withValues(alpha: 0.28),
-              borderRadius: BorderRadius.circular(3),
-            ),
-          ),
-        ),
-        _LegendItem(
-          label: AppStrings.growthLegendBandWatch,
-          swatch: Container(
-            width: 14,
-            height: 12,
-            decoration: BoxDecoration(
-              color: colors.statusWatch.withValues(alpha: 0.28),
-              borderRadius: BorderRadius.circular(3),
-            ),
-          ),
-        ),
-        _LegendItem(
-          label: AppStrings.growthLegendLimit,
-          swatch: SizedBox(
-            width: 14,
-            height: 12,
-            child: Center(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  for (var i = 0; i < 3; i++)
-                    Container(width: 3, height: 2, color: colors.textSecondary),
-                ],
+          swatch: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 8,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: colors.statusGood.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-          ),
-        ),
-        _LegendItem(
-          label: AppStrings.growthLegendMedian,
-          swatch: SizedBox(
-            width: 14,
-            height: 12,
-            child: Center(
-              child: Container(
-                width: 14,
-                height: 2,
-                color: colors.textSecondary,
+              const SizedBox(width: 2),
+              Container(
+                width: 8,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: colors.statusWatch.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
+            ],
           ),
         ),
         _LegendItem(
           label: AppStrings.growthLegendChild,
           swatch: SizedBox(
-            width: 14,
+            width: 18,
             height: 12,
             child: Center(
               child: Container(
-                width: 8,
-                height: 8,
+                width: 9,
+                height: 9,
                 decoration: BoxDecoration(
                   color: colors.primary,
                   shape: BoxShape.circle,
@@ -752,14 +717,11 @@ class _MeasurementTileState extends ConsumerState<_MeasurementTile> {
     final value =
         '${GrowthStatusCopy.formatKgCm(measurement.weightKg)} kg · '
         '${GrowthStatusCopy.formatKgCm(measurement.lengthHeightCm)} cm';
-    final category = GrowthStatusCopy.categoryLabel(
-      AnthropometryIndex.haz,
-      measurement.statusHaz,
-    );
-    final tone = GrowthStatusCopy.toneOf(
-      AnthropometryIndex.haz,
-      measurement.statusHaz,
-    );
+    // Satu kategori ringkas = status terburuk dari HAZ/WAZ/WHZ (PRD §3.9),
+    // sama dengan kartu status Beranda.
+    final worst = GrowthStatusSummary.worstStatusOf(measurement);
+    final category = GrowthStatusCopy.categoryLabel(worst.index, worst.status);
+    final tone = GrowthStatusCopy.toneOf(worst.index, worst.status);
 
     return Container(
       key: ValueKey('measurement-${measurement.id}'),
@@ -807,11 +769,14 @@ class _MeasurementTileState extends ConsumerState<_MeasurementTile> {
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      Icon(
-                        _expanded
-                            ? Icons.expand_less_rounded
-                            : Icons.expand_more_rounded,
-                        color: colors.textSecondary,
+                      AnimatedRotation(
+                        turns: _expanded ? 0.5 : 0,
+                        duration: AppMotion.of(context, AppMotion.fast),
+                        curve: AppMotion.easeOutCubic,
+                        child: Icon(
+                          Icons.expand_more_rounded,
+                          color: colors.textSecondary,
+                        ),
                       ),
                     ],
                   ),

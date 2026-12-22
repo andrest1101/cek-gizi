@@ -22,6 +22,7 @@ import 'package:cekgizi/features/meals/presentation/widgets/week_strip.dart';
 import 'package:cekgizi/shared/illustrations/empty_plate_illustration.dart';
 import 'package:cekgizi/shared/widgets/empty_state.dart';
 import 'package:cekgizi/shared/widgets/error_card.dart';
+import 'package:cekgizi/shared/widgets/motion/animated_count.dart';
 import 'package:cekgizi/shared/widgets/section_header.dart';
 import 'package:cekgizi/shared/widgets/segment_control.dart';
 import 'package:cekgizi/shared/widgets/skeleton.dart';
@@ -229,6 +230,7 @@ class _SummaryCardState extends State<_SummaryCard> {
       summary,
       windowDays: effectiveWindowDays,
     );
+    final rowStyle = textTheme.bodySmall?.copyWith(color: colors.textPrimary);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -280,9 +282,13 @@ class _SummaryCardState extends State<_SummaryCard> {
           const SizedBox(height: AppSpacing.md),
           _SummaryRow(
             icon: Icons.edit_calendar_rounded,
-            text: AppStrings.makanWeekRecapLogged(
-              recap.daysWithLogs,
-              recap.windowDays,
+            child: AnimatedCount(
+              value: recap.daysWithLogs,
+              format: (value) => AppStrings.makanWeekRecapLogged(
+                value.round(),
+                recap.windowDays,
+              ),
+              style: rowStyle,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -290,17 +296,29 @@ class _SummaryCardState extends State<_SummaryCard> {
             icon: recap.evaluatedDays > 0
                 ? Icons.check_circle_rounded
                 : Icons.info_outline_rounded,
-            text: recap.evaluatedDays > 0
-                ? AppStrings.makanWeekRecapTarget(
-                    recap.targetReachedDays,
-                    recap.evaluatedDays,
+            child: recap.evaluatedDays > 0
+                ? AnimatedCount(
+                    value: recap.targetReachedDays,
+                    format: (value) => AppStrings.makanWeekRecapTarget(
+                      value.round(),
+                      recap.evaluatedDays,
+                    ),
+                    style: rowStyle,
                   )
-                : AppStrings.makanWeekRecapNoTarget,
+                : Text(
+                    AppStrings.makanWeekRecapNoTarget,
+                    style: rowStyle,
+                  ),
           ),
           const SizedBox(height: AppSpacing.sm),
           _SummaryRow(
             icon: Icons.egg_alt_rounded,
-            text: AppStrings.makanWeekRecapAnimal(recap.animalProteinDays),
+            child: AnimatedCount(
+              value: recap.animalProteinDays,
+              format: (value) =>
+                  AppStrings.makanWeekRecapAnimal(value.round()),
+              style: rowStyle,
+            ),
           ),
           if (recap.evaluatedDays > 0) ...[
             const SizedBox(height: AppSpacing.sm),
@@ -308,12 +326,19 @@ class _SummaryCardState extends State<_SummaryCard> {
               icon: recap.mostMissedGroup != null
                   ? Icons.restaurant_rounded
                   : Icons.info_outline_rounded,
-              text: recap.mostMissedGroup != null
-                  ? AppStrings.makanWeekRecapMostMissed(
-                      AppStrings.groupLabel(recap.mostMissedGroup!),
-                      recap.mostMissedDays,
+              child: recap.mostMissedGroup != null
+                  ? AnimatedCount(
+                      value: recap.mostMissedDays,
+                      format: (value) => AppStrings.makanWeekRecapMostMissed(
+                        AppStrings.groupLabel(recap.mostMissedGroup!),
+                        value.round(),
+                      ),
+                      style: rowStyle,
                     )
-                  : AppStrings.makanWeekRecapMostMissedEmpty,
+                  : Text(
+                      AppStrings.makanWeekRecapMostMissedEmpty,
+                      style: rowStyle,
+                    ),
             ),
           ],
         ],
@@ -323,26 +348,20 @@ class _SummaryCardState extends State<_SummaryCard> {
 }
 
 class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.icon, required this.text});
+  const _SummaryRow({required this.icon, required this.child});
 
   final IconData icon;
-  final String text;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colorsOf(context);
-    final textTheme = Theme.of(context).textTheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Icon(icon, size: 19, color: colors.primary),
         const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Text(
-            text,
-            style: textTheme.bodySmall?.copyWith(color: colors.textPrimary),
-          ),
-        ),
+        Expanded(child: child),
       ],
     );
   }

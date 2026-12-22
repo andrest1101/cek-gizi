@@ -45,6 +45,7 @@ void main() {
     await tester.tap(find.text(AppStrings.accountExportTitle));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('export-share-button')), findsOneWidget);
+    expect(find.text(AppStrings.deviceDataExportHint), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('export-share-button')));
     await tester.pumpAndSettle();

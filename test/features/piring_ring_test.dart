@@ -74,6 +74,48 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('PiringRing count-up mengumumkan nilai akhir dan Reduce Motion', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const Scaffold(
+          body: PiringRing(met: {'grains_tubers'}, size: 196),
+        ),
+      ),
+    );
+    expect(find.text('0/8'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byType(PiringRing)).label,
+      AppStrings.piringGroupsMetSemantics(1, 8),
+    );
+
+    await tester.pumpAndSettle();
+    expect(find.text('1/8'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byType(PiringRing)).label,
+      AppStrings.piringGroupsMetSemantics(1, 8),
+    );
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const Scaffold(
+          body: PiringRing(met: {'grains_tubers', 'eggs'}, size: 196),
+        ),
+      ),
+    );
+    expect(find.text('2/8'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    handle.dispose();
+  });
+
   testWidgets('PiringProgressRing menampilkan angka tanpa busur ganda', (
     tester,
   ) async {
@@ -81,9 +123,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
-        home: const Scaffold(
-          body: PiringProgressRing(met: 3, total: 8),
-        ),
+        home: const Scaffold(body: PiringProgressRing(met: 3, total: 8)),
       ),
     );
     expect(find.text('3/8'), findsOneWidget);
@@ -98,9 +138,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
-        home: const Scaffold(
-          body: PiringProgressRing(met: 0, total: 0),
-        ),
+        home: const Scaffold(body: PiringProgressRing(met: 0, total: 0)),
       ),
     );
     expect(tester.takeException(), isNull);
