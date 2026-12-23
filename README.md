@@ -108,7 +108,7 @@ Prinsip utama: **deterministik di domain, AI hanya pengenal dan edukasi**. Selur
 | Resep | 24 resep terkurasi dengan filter usia (6-8, 9-11, 12-23, 24+ bulan), chip kelompok pangan, penanda protein hewani, catatan keamanan tekstur dan alergen, serta tombol "Catat sebagai makan" |
 | Tanya Gizi | Layar penuh dari pil "Tanya gizi" di setiap tab: jawaban dirender lokal, banner tetap "Informasi umum, bukan pengganti tenaga kesehatan", sisa kuota tampil, red flag ditangani di server, tombol 112 untuk keadaan darurat |
 | Pengingat lokal | Pengingat ukur bulanan dan catat makan harian lewat `flutter_local_notifications`; default mati dan tanpa push server |
-| Ekspor dan hapus data | Ekspor data JSON/CSV lewat share sheet, hapus seluruh data di perangkat dan server, serta hapus akun lewat Edge Function |
+| Ekspor dan hapus data | Ekspor data JSON, CSV, atau Excel (`.xlsx`) satu berkas multi-sheet dengan lebar kolom menyesuaikan isi lewat share sheet, hapus seluruh data di perangkat dan server, serta hapus akun lewat Edge Function |
 | Pengaturan | Tema Terang/Gelap/Sistem (default Terang), tampilan consent, hapus riwayat chat, informasi versi, disclaimer, dan sumber rujukan |
 | Aksesibilitas dan motion | Target ketuk minimal 48dp, aman pada lebar 360dp dengan skala teks 1,3, label `Semantics` pada ikon dan grafik, status tidak pernah bergantung pada warna saja, menghormati reduce motion, tanpa gradien |
 | Offline-first untuk domain | Tabel Permenkes, aturan keragaman pangan, daftar pangan, dan resep bekerja tanpa internet. Simpan data, scan, dan chat membutuhkan internet dengan pesan ramah dan tombol coba lagi |
@@ -127,13 +127,13 @@ Prinsip utama: **deterministik di domain, AI hanya pengenal dan edukasi**. Selur
 | Kamera dan galeri | camera `^0.11.2+1`, image_picker `^1.2.1` | Viewfinder piring dan pemilih foto |
 | Kompresi gambar | flutter_image_compress `^2.5.1` | Sisi terpanjang 1024px, JPEG q75, target <= 300 KB, EXIF/GPS dibuang |
 | Notifikasi lokal | flutter_local_notifications `^20.1.0`, timezone `^0.10.1` | Pengingat lokal terjadwal tanpa server push |
-| Media dan ekspor | lottie `^3.3.1`, audioplayers `^6.6.0`, share_plus `^11.1.0` | Animasi pembuka, audio, dan share sheet ekspor |
+| Media dan ekspor | lottie `^3.3.1`, audioplayers `^6.6.0`, share_plus `^11.1.0`, archive `^4.7.1` | Animasi pembuka, audio, share sheet ekspor, dan penulisan workbook Excel multi-sheet |
 | Penyimpanan lokal | shared_preferences `^2.5.3`, path_provider `^2.1.5` | Preferensi, status consent/onboarding, dan folder privat foto anak |
 | HTTP dan tautan | http `^1.6.0`, url_launcher `^6.3.2` | Klien timeout untuk Supabase dan aksi tautan/telepon |
 | Font | Plus Jakarta Sans (di-bundle) | Tipografi aplikasi; lisensi font di `assets/fonts/OFL.txt` |
 | Data lokal | JSON di `assets/` | Tabel SD Permenkes 2/2020, aturan gizi, aturan keamanan pangan, 123 pangan, 24 resep beserta foto |
 | CI dan operasional | GitHub Actions | `ci.yml` (analyze + test Flutter + test Deno), `keep-alive.yml`, `backup.yml` |
-| Lint dan test | flutter_lints, flutter_test, Deno test, SQL RLS test | Analisis statis, 602 tes Flutter, tes Edge Function dengan Gemini di-mock, uji RLS dua pengguna |
+| Lint dan test | flutter_lints, flutter_test, Deno test, SQL RLS test | Analisis statis, 615 tes Flutter, tes Edge Function dengan Gemini di-mock, uji RLS dua pengguna |
 
 ## Arsitektur dan Struktur Proyek
 
@@ -341,15 +341,15 @@ deno test --allow-read --allow-env --allow-net supabase/functions/ask-nutrition/
 
 Uji RLS dua pengguna: jalankan [`supabase/tests/test_rls.sql`](supabase/tests/test_rls.sql) di Supabase SQL Editor. Skrip ber-transaksi dan di-rollback, sehingga aman diulang.
 
-Status per 21 Desember 2026:
+Status per 23 Desember 2026:
 
 ```text
 flutter analyze              -> No issues found
-flutter test --concurrency=1 -> 602/602 lulus
+flutter test --concurrency=1 -> 615/615 lulus
 DoD grep                     -> tanpa gradient, tanpa Colors.* mentah, tanpa kunci Gemini literal
 ```
 
-Cakupan tes mencakup aturan domain (z-score, koreksi 0,7 cm, validasi z ekstrem, keragaman pangan, loader JSON), data layer, provider Riverpod, widget layar utama, regresi alur (guest-only, ekspor data, makan, tumbuh, Tanya Gizi), motion dan reduce motion, layout 360dp pada skala teks 1,3 untuk tema terang dan gelap, Edge Functions dengan Gemini di-mock, serta uji RLS dua pengguna.
+Cakupan tes mencakup aturan domain (z-score, koreksi 0,7 cm, validasi z ekstrem, keragaman pangan, loader JSON), data layer, provider Riverpod, widget layar utama, regresi alur (guest-only, ekspor data JSON/CSV/Excel multi-sheet, makan, tumbuh, Tanya Gizi), motion dan reduce motion, layout 360dp pada skala teks 1,3 untuk tema terang dan gelap, Edge Functions dengan Gemini di-mock, serta uji RLS dua pengguna.
 
 Quality check desain dan keamanan yang dijalankan sebelum setiap batch:
 

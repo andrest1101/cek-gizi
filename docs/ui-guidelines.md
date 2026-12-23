@@ -376,16 +376,16 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   "+ Tambah") → seksi **Data kamu**
   (`DeviceDataSection` ringkas ±190–210dp: ikon + “Data di perangkat ini” +
   satu peringatan hapus-ikut-hilang + CTA tonal “Cadangkan sekarang” 52dp +
-  “Hapus data” 48dp; tanpa badge “Tanpa akun”/paragraf panjang; detail format
-  JSON/CSV pindah ke sheet ekspor) →
+  "Hapus data" 48dp; tanpa badge "Tanpa akun"/paragraf panjang; detail format
+  JSON/Excel/CSV pindah ke sheet ekspor) →
   **satu kartu grup Pengaturan** berhairline berisi
   subseksi **Tampilan** (tiga kartu pilihan berpreview warna datar: Terang /
   Gelap / Sistem) → **Pengingat**
   (`SettingsTile` dua pengingat + footnote) → **Privasi & data**
   (`AccountPrivacyCard` embedded: Data profil anak, Foto profil anak,
-  Foto makanan, Data pengingat — jujur, tanpa klaim berlebihan, plus baris
-  **Hapus data** yang membuka dialog konfirmasi 48dp: server → foto lokal →
-  prefs → logout → `/opening`) → **Tentang aplikasi** (`AccountAboutSection`
+  Foto makanan, Data pengingat — jujur, tanpa klaim berlebihan; hanya
+  informasi, tanpa baris ekspor/hapus data agar tidak menduplikasi kartu
+  **Data kamu** yang memegang aksi cadangkan dan hapus data) → **Tentang aplikasi** (`AccountAboutSection`
   embedded: sumber rujukan dalam sheet — Permenkes 2/2020 & WHO — versi app,
   disclaimer). Judul baris privasi sengaja dibedakan dari judul seksi
   (mis. “Data profil anak”, bukan “Profil anak”) agar tidak ganda.
@@ -488,10 +488,16 @@ saja; `OnboardingGuidanceIllustration` = gelembung tanya + lencana perisai.
   Data diberi tempat yang jelas: kartu `device-data-section` ringkas di tab
   Akun (ikon + judul + satu peringatan data hilang + tombol tonal
   **Cadangkan sekarang** + tombol "Hapus data"; badge "Tanpa akun" dan
-  paragraf panjang dihapus, detail format JSON/CSV pindah ke sheet ekspor).
+  paragraf panjang dihapus, detail format JSON/Excel/CSV pindah ke sheet ekspor).
+  Ekspor tabel tersedia sebagai Excel (`.xlsx`) satu berkas berisi beberapa
+  sheet (Ringkasan, Profil Anak, Pengukuran Tumbuh, Catatan Makan, Riwayat
+  Tanya Gizi, Persetujuan, Pemakaian AI) dengan lebar kolom menyesuaikan isi,
+  header dibekukan, dan teks panjang dibungkus. CSV tetap tersedia sebagai
+  satu berkas laporan teks; JSON tetap menyimpan data mentah lengkap.
   Beranda tidak lagi memuat
   strip `home-backup-strip` maupun tips `home-backup-tip`; semua aksi
-  cadangan/hapus data hanya ada di Akun.
+  cadangan/hapus data hanya ada di kartu **Data kamu** pada tab Akun,
+  tanpa duplikasi di **Privasi & data**.
   Semua ikon/chart punya `Semantics`; status tidak hanya mengandalkan warna;
   target sentuh ≥ 48dp; muat di 360dp @1.3 light/dark. Tidak ada gradien dan
   tidak ada `Colors.*` mentah.
