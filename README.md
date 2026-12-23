@@ -314,7 +314,7 @@ GEMINI_MODEL
 - Gemini **hanya** untuk mengenali makanan pada foto dan menjawab pertanyaan gizi umum. Gemini tidak pernah menghitung z-score, keragaman pangan, kalori, atau makro.
 - Gemini **tidak boleh** memberi diagnosis, menyarankan obat, suplemen, atau dosis.
 - **Red flag** (misalnya kejang, sesak, tersedak, biru, lemas, tidak mau minum, muntah terus, diare berdarah, bengkak setelah makan, alergi, demam) diperiksa di Edge Function **sebelum** memanggil LLM dan dibalas pesan rujukan tetap. Kejang, sesak, tersedak, dan biru ditandai `emergency` dan diarahkan ke IGD atau 112.
-- **Data ke Gemini minimal:** hanya `age_months` (dan `sex` untuk chat). Nama anak dan tanggal lahir tidak pernah keluar dari perangkat.
+- **Data ke Gemini minimal:** hanya `age_months`. Nama anak dan tanggal lahir tidak pernah keluar dari perangkat.
 - **Foto makanan** dikompres, EXIF/GPS dibuang sebelum dikirim, dibuang setelah analisis, dan tidak pernah dicatat di log.
 - **Anak di bawah 6 bulan:** scanner dinonaktifkan dan tampil kartu "Bayi di bawah 6 bulan" dengan penjelasan ASI eksklusif.
 - **Kuota harian:** 15 scan dan 30 chat per hari per sesi, ditegakkan atomik di server (`consume_ai_quota`). Bila habis, server membalas `429 quota_daily` dan aplikasi menawarkan jalur manual.
@@ -430,8 +430,7 @@ Catatan distribusi:
 
 ## Kontributor
 
-- Owner dan pengembang: **Andre**
-- Proyek portofolio untuk **Apple Developer Academy 2026**
+- Owner dan pengembang: **Andre Robert**
 
 ## Lisensi
 
