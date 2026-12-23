@@ -5,6 +5,7 @@
 **Aplikasi pendamping edukasi dan pemantauan gizi balita usia 6-59 bulan untuk orang tua Indonesia.**
 
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](#platform-dan-kompatibilitas)
+[![Download APK](https://img.shields.io/badge/Download-APK%20CekGizi-E9893B?logo=android&logoColor=white)](https://www.mediafire.com/file/lreneryt1rikhsx/Cek-Gizi.apk/file)
 [![Flutter](https://img.shields.io/badge/Flutter-3.32.8-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Edge%20Functions-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![AI](https://img.shields.io/badge/AI-Gemini%20via%20Edge%20Function-4285F4?logo=google&logoColor=white)](#aturan-domain-dan-keselamatan-ai)
@@ -23,7 +24,7 @@
 ## Daftar Isi
 
 - [Platform dan Kompatibilitas](#platform-dan-kompatibilitas)
-- [Download APK (Menyusul)](#download-apk-menyusul)
+- [Download APK](#download-apk)
 - [Tentang CekGizi](#tentang-cekgizi)
 - [Fitur Utama](#fitur-utama)
 - [Teknologi](#teknologi)
@@ -48,9 +49,13 @@
 | iOS | Kode kompatibel | Konfigurasi Xcode, kamera, notifikasi, dan ikon iOS belum diverifikasi karena memerlukan macOS |
 | Web | Belum dikonfigurasi | Aplikasi dirancang untuk kamera dan penyimpanan lokal Android; build web belum diuji |
 
-## Download APK (Menyusul)
+## Download APK
 
-APK belum dipublikasikan. Tautan unduhan, versi, ukuran, dan checksum akan ditambahkan di sini setelah rilis. Sampai saat itu, jalankan dari source dengan langkah di [Menjalankan Aplikasi](#menjalankan-aplikasi).
+**[Unduh CekGizi APK](https://www.mediafire.com/file/lreneryt1rikhsx/Cek-Gizi.apk/file)** · MediaFire
+
+- Versi 1.0.0 · Android 6.0 ke atas (`minSdk` 23) · ±69 MB.
+- Buka tautan, ketuk tombol unduh di halaman MediaFire, lalu pasang APK-nya.
+- Saat memasang, izinkan "instal dari sumber tidak dikenal" untuk browser atau pengelola berkas yang kamu pakai.
 
 ## Tentang CekGizi
 
@@ -133,7 +138,7 @@ Prinsip utama: **deterministik di domain, AI hanya pengenal dan edukasi**. Selur
 | Font | Plus Jakarta Sans (di-bundle) | Tipografi aplikasi; lisensi font di `assets/fonts/OFL.txt` |
 | Data lokal | JSON di `assets/` | Tabel SD Permenkes 2/2020, aturan gizi, aturan keamanan pangan, 123 pangan, 24 resep beserta foto |
 | CI dan operasional | GitHub Actions | `ci.yml` (analyze + test Flutter + test Deno), `keep-alive.yml`, `backup.yml` |
-| Lint dan test | flutter_lints, flutter_test, Deno test, SQL RLS test | Analisis statis, 615 tes Flutter, tes Edge Function dengan Gemini di-mock, uji RLS dua pengguna |
+| Lint dan test | flutter_lints, flutter_test, Deno test, SQL RLS test | Analisis statis, tes Flutter, tes Edge Function dengan Gemini di-mock, uji RLS dua pengguna |
 
 ## Arsitektur dan Struktur Proyek
 
@@ -341,14 +346,6 @@ deno test --allow-read --allow-env --allow-net supabase/functions/ask-nutrition/
 
 Uji RLS dua pengguna: jalankan [`supabase/tests/test_rls.sql`](supabase/tests/test_rls.sql) di Supabase SQL Editor. Skrip ber-transaksi dan di-rollback, sehingga aman diulang.
 
-Status per 23 Desember 2026:
-
-```text
-flutter analyze              -> No issues found
-flutter test --concurrency=1 -> 615/615 lulus
-DoD grep                     -> tanpa gradient, tanpa Colors.* mentah, tanpa kunci Gemini literal
-```
-
 Cakupan tes mencakup aturan domain (z-score, koreksi 0,7 cm, validasi z ekstrem, keragaman pangan, loader JSON), data layer, provider Riverpod, widget layar utama, regresi alur (guest-only, ekspor data JSON/CSV/Excel multi-sheet, makan, tumbuh, Tanya Gizi), motion dan reduce motion, layout 360dp pada skala teks 1,3 untuk tema terang dan gelap, Edge Functions dengan Gemini di-mock, serta uji RLS dua pengguna.
 
 Quality check desain dan keamanan yang dijalankan sebelum setiap batch:
@@ -391,7 +388,7 @@ Catatan distribusi:
 
 - `applicationId` saat ini `com.example.cekgizi` dengan `minSdk` 23.
 - Build release masih memakai **debug signing** (`android/app/build.gradle.kts`). Sebelum distribusi publik, buat release keystore dan ganti signing config.
-- APK hasil build belum dipublikasikan. Tautan unduh akan ditambahkan ke [Download APK](#download-apk-menyusul) setelah rilis.
+- APK hasil build bisa diunduh di seksi [Download APK](#download-apk).
 - Gerbang rilis yang belum ditutup (tinjauan ahli gizi untuk `reviewed_by`, Cloud Billing Gemini, evaluasi PRD §9.3, dan verifikasi perangkat tersisa) tercatat jujur di [`docs/deployment-checklist.md`](docs/deployment-checklist.md).
 
 ## Keamanan dan Privasi Data
@@ -419,14 +416,8 @@ Catatan distribusi:
 
 | Dokumen | Isi |
 | ------- | ---- |
-| [`PRD.md`](PRD.md) | Product Requirements Document v2.0: masalah, aturan domain, arsitektur, skema, layar, testing, gerbang rilis |
+| [`PRD.md`](PRD.md) | Product Requirements Document v2.0: masalah, aturan domain, arsitektur, skema, layar, testing, dan perilisan |
 | [`AGENTS.md`](AGENTS.md) | Aturan kerja kontributor dan agen AI: Clean Architecture, DoD, workflow batch, kebijakan git |
-| [`docs/progress.md`](docs/progress.md) | Jurnal pekerjaan per batch, alasan dependency, dan hasil verifikasi tiap perubahan |
-| [`docs/ui-guidelines.md`](docs/ui-guidelines.md) | Kontrak visual v4.x per layar: warna, tipografi, komponen, motion, aksesibilitas |
-| [`docs/ui-audit.md`](docs/ui-audit.md) | Audit UI/UX: kontras, aksesibilitas, state memuat/gagal/kosong, responsif |
-| [`docs/reference-notes.md`](docs/reference-notes.md) | Catatan ekstraksi dan verifikasi tabel Permenkes 2/2020 serta validasi `nutrition_rules.json` |
-| [`docs/deployment-checklist.md`](docs/deployment-checklist.md) | Langkah manual Supabase, deploy Edge Functions, workflow, dan gerbang rilis |
-| [`docs/commit-plan.md`](docs/commit-plan.md) | Rencana commit per tema |
 
 ## Kontributor
 
