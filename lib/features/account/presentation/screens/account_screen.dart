@@ -12,9 +12,7 @@ import 'package:cekgizi/core/time/clock.dart';
 import 'package:cekgizi/features/account/presentation/providers/account_providers.dart';
 import 'package:cekgizi/features/account/presentation/widgets/account_about_section.dart';
 import 'package:cekgizi/features/account/presentation/widgets/account_child_strip.dart';
-import 'package:cekgizi/features/account/presentation/widgets/account_delete_dialog.dart';
 import 'package:cekgizi/features/account/presentation/widgets/account_identity_card.dart';
-import 'package:cekgizi/features/account/presentation/widgets/account_export_sheet.dart';
 import 'package:cekgizi/features/account/presentation/widgets/account_privacy_card.dart';
 import 'package:cekgizi/features/account/presentation/widgets/appearance_section.dart';
 import 'package:cekgizi/features/account/presentation/widgets/device_data_section.dart';
@@ -31,8 +29,8 @@ import 'package:cekgizi/shared/widgets/skeleton.dart';
 /// Tab Akun (PRD §6.8): identitas anak terpilih, foto profil lokal, daftar
 /// anak, pengingat, ringkasan privasi, dan sumber rujukan.
 ///
-/// Bagian yang butuh backend tambahan (kunci akun, ekspor, hapus akun)
-/// menyusul di batch Privasi & Akun. Tidak ada baris menu kosong.
+/// Kartu "Data di perangkat ini" menjadi satu-satunya pintu cadangkan dan
+/// hapus data. Bagian lain tidak menduplikasi aksi tersebut.
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
@@ -142,11 +140,7 @@ class AccountScreen extends ConsumerWidget {
                         indent: 68,
                         color: AppTheme.colorsOf(context).outline,
                       ),
-                      AccountPrivacyCard(
-                        embedded: true,
-                        onDelete: () => confirmAccountDelete(context, ref),
-                        onExport: () => showExportSheet(context),
-                      ),
+                      const AccountPrivacyCard(embedded: true),
                       Divider(
                         height: 1,
                         indent: 68,

@@ -9,7 +9,7 @@ import 'package:cekgizi/core/theme/app_theme.dart';
 import 'package:cekgizi/features/account/domain/entities/export_document.dart';
 import 'package:cekgizi/features/account/presentation/providers/export_providers.dart';
 
-/// Buka sheet ekspor data (JSON/CSV) lalu share sheet sistem.
+/// Buka sheet ekspor data (JSON/Excel/CSV) lalu share sheet sistem.
 Future<void> showExportSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -117,6 +117,16 @@ class _ExportSheetState extends ConsumerState<_ExportSheet> {
               onTap: state.busy
                   ? null
                   : () => notifier.selectFormat(ExportFormat.json),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _FormatOption(
+              format: ExportFormat.xlsx,
+              selected: state.format == ExportFormat.xlsx,
+              title: AppStrings.accountExportFormatXlsx,
+              body: AppStrings.accountExportFormatXlsxBody,
+              onTap: state.busy
+                  ? null
+                  : () => notifier.selectFormat(ExportFormat.xlsx),
             ),
             const SizedBox(height: AppSpacing.sm),
             _FormatOption(

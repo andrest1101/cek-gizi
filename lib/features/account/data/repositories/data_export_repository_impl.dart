@@ -90,7 +90,12 @@ final class DataExportRepositoryImpl implements DataExportRepository {
         final file = File(
           '${folder.path}${Platform.pathSeparator}${document.fileName}',
         );
-        await file.writeAsString(document.content);
+        final bytes = document.bytes;
+        if (bytes != null) {
+          await file.writeAsBytes(bytes, flush: false);
+        } else {
+          await file.writeAsString(document.content, flush: false);
+        }
         files.add(XFile(file.path, mimeType: document.mimeType));
       }
       await SharePlus.instance.share(

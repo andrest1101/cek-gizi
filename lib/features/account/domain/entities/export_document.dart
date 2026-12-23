@@ -1,17 +1,26 @@
+import 'dart:typed_data';
+
 /// Format berkas ekspor yang ditawarkan ke pengguna.
-enum ExportFormat { json, csv }
+enum ExportFormat { json, csv, xlsx }
 
 /// Satu berkas hasil ekspor (belum ditulis ke disk).
+///
+/// Berkas teks (JSON/CSV) memakai [content]; berkas biner (Excel `.xlsx`)
+/// memakai [bytes]. Salah satu terisi sesuai format.
 final class ExportDocument {
   const ExportDocument({
     required this.fileName,
     required this.mimeType,
-    required this.content,
+    this.content = '',
+    this.bytes,
   });
 
   final String fileName;
   final String mimeType;
   final String content;
+  final Uint8List? bytes;
+
+  bool get isBinary => bytes != null;
 }
 
 /// Data mentah siap serialize: info akun + baris per tabel.

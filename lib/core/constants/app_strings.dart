@@ -321,8 +321,7 @@ abstract final class AppStrings {
   static const growthConclusionTrendGeneric =
       'Ada perubahan pertumbuhan yang perlu dipantau. Konsultasikan ke '
       'Posyandu atau puskesmas.';
-  static const growthConclusionFactTrendOk =
-      'Arah pertumbuhan terpantau baik.';
+  static const growthConclusionFactTrendOk = 'Arah pertumbuhan terpantau baik.';
   static const growthConclusionFactTrendAttention =
       'Arah pertumbuhan perlu dipantau.';
   static const growthConclusionFactTrendInsufficient =
@@ -569,8 +568,7 @@ abstract final class AppStrings {
       '$day, $met dari $total kelompok. Ketuk untuk membuka catatan.';
   static String makanTodayProgress(int met, int total) =>
       '$met dari $total kelompok';
-  static String makanTodayProgressSuffix(int total) =>
-      'dari $total kelompok';
+  static String makanTodayProgressSuffix(int total) => 'dari $total kelompok';
   static const makanToday = 'Hari ini';
   static const mealBreakfast = 'Sarapan';
   static const mealLunch = 'Siang';
@@ -1059,8 +1057,7 @@ abstract final class AppStrings {
   static const accountThemeSystem = 'Sistem';
   static const accountThemeLightDesc = 'Hangat dan jelas untuk siang hari.';
   static const accountThemeDarkDesc = 'Warna lebih tenang untuk mata.';
-  static const accountThemeSystemDesc =
-      'Mengikuti pengaturan perangkat kamu.';
+  static const accountThemeSystemDesc = 'Mengikuti pengaturan perangkat kamu.';
   static const accountThemeSelectedSemantics = 'Sedang dipakai';
   static const accountChildSection = 'Profil anak';
   static const accountChildManage = 'Kelola anak';
@@ -1111,7 +1108,7 @@ abstract final class AppStrings {
       'cadangan bila kamu ingin menyimpannya.';
   static const deviceDataExportAction = 'Cadangkan sekarang';
   static const deviceDataExportHint =
-      'Berkas JSON atau CSV dibagikan lewat pilihan kamu.';
+      'Berkas JSON, Excel, atau CSV dibagikan lewat pilihan kamu.';
   static const homeBackupStrip = 'Data tersimpan di perangkat ini';
   static const homeBackupStripAction = 'Cadangkan';
   static const backupTipTitle = 'Simpan cadangan datamu';
@@ -1131,8 +1128,6 @@ abstract final class AppStrings {
   static const accountDeleteDone = 'Data kamu sudah dihapus.';
   static const accountDeleteError = 'Gagal menghapus data. Coba lagi.';
   static const accountDeleteCancel = 'Batal';
-  static const accountDeleteTileSubtitle =
-      'Semua data anak dan data terkait ikut dihapus permanen.';
   static const accountReferenceTitle = 'Sumber rujukan';
   static const accountReferenceSubtitle = 'Permenkes 2/2020 & WHO';
   static const accountReferenceSheetTitle = 'Sumber rujukan';
@@ -1327,26 +1322,109 @@ abstract final class AppStrings {
   static const authAccountSignInOther = 'Masuk ke akun lain';
 
   // ── Akun: ekspor data (Batch 9) ────────────────────────────────────
-  static const accountExportTitle = 'Ekspor data';
-  static const accountExportTileSubtitle =
-      'Unduh data anak, pertumbuhan, catatan makan, dan chat.';
   static const accountExportSheetTitle = 'Ekspor data';
   static const accountExportSheetBody =
       'File dibuat di perangkat dan hanya dibagikan lewat pilihan kamu. '
       'Tidak ada data yang diunggah ke server lain.';
   static const accountExportIncludes =
-      'Isi: profil anak, pengukuran, catatan makan, chat, dan persetujuan. '
-      'Foto profil dan foto makanan tidak ikut karena tidak disimpan di server.';
+      'Isi: profil anak, pengukuran, catatan makan, chat, persetujuan, dan '
+      'pemakaian AI. Foto profil dan foto makanan tidak ikut karena tidak '
+      'disimpan di server.';
   static const accountExportFormatJson = 'JSON';
-  static const accountExportFormatJsonBody = 'Semua data dalam satu file.';
+  static const accountExportFormatJsonBody =
+      'Cadangan lengkap semua data dalam satu file.';
+  static const accountExportFormatXlsx = 'Excel (.xlsx)';
+  static const accountExportFormatXlsxBody =
+      'Tabel rapi beberapa sheet; lebar kolom menyesuaikan isi.';
   static const accountExportFormatCsv = 'CSV';
   static const accountExportFormatCsvBody =
-      'Satu file per tabel, cocok untuk spreadsheet.';
+      'Satu tabel teks sederhana untuk dibuka di aplikasi apa pun.';
   static const accountExportAction = 'Buat file & bagikan';
   static const accountExportWorking = 'Menyiapkan file...';
   static const accountExportError = 'Gagal membuat file ekspor. Coba lagi.';
   static const accountExportSuccess = 'File ekspor siap dibagikan.';
   static const accountExportEmpty = 'Belum ada data untuk diekspor.';
+
+  // ── Laporan ekspor bersama (CSV & Excel) ────────────────────────────
+  static const exportCsvReportTitle = 'Laporan Data ${AppConfig.appName}';
+  static const exportCsvExportedAtLabel = 'Waktu ekspor';
+  static const exportCsvAppVersionLabel = 'Versi aplikasi';
+  static const exportCsvNoData = 'Belum ada data.';
+  static const exportCsvSectionChildren = 'PROFIL ANAK';
+  static const exportCsvChildrenHeaders = [
+    'Nama panggilan',
+    'Tanggal lahir',
+    'Jenis kelamin',
+    'Usia saat ekspor (bulan)',
+  ];
+  static const exportCsvSectionMeasurements = 'PENGUKURAN TUMBUH';
+  static const exportCsvMeasurementHeaders = [
+    'Nama anak',
+    'Tanggal ukur',
+    'Usia saat ukur (bulan)',
+    'Berat (kg)',
+    'Panjang/Tinggi (cm)',
+    'Cara ukur',
+    'Z-score PB/U-TB/U',
+    'Status PB/U-TB/U',
+    'Z-score BB/U',
+    'Status BB/U',
+    'Z-score BB/PB-BB/TB',
+    'Status BB/PB-BB/TB',
+    'Catatan',
+  ];
+  static const exportCsvSectionFoodLogs = 'CATATAN MAKAN';
+  static const exportCsvFoodLogHeaders = [
+    'Nama anak',
+    'Tanggal',
+    'Waktu',
+    'Jenis makan',
+    'Sumber',
+    'Nama makanan',
+    'Porsi',
+    'Kelompok pangan',
+  ];
+  static const exportCsvSectionChat = 'RIWAYAT TANYA GIZI';
+  static const exportCsvChatHeaders = [
+    'Nama anak',
+    'Tanggal',
+    'Waktu',
+    'Peran',
+    'Pesan',
+    'Status keamanan',
+  ];
+  static const exportCsvSectionConsents = 'PERSETUJUAN';
+  static const exportCsvConsentHeaders = [
+    'Versi persetujuan',
+    'Tanggal disetujui',
+  ];
+  static const exportCsvSectionAiUsage = 'PEMAKAIAN AI';
+  static const exportCsvAiUsageHeaders = [
+    'Tanggal',
+    'Pemindaian foto',
+    'Tanya Gizi',
+  ];
+  static const exportCsvSourceScan = 'Pindai foto';
+  static const exportCsvSourceManual = 'Manual';
+  static const exportCsvSourceRecipe = 'Resep';
+  static const exportCsvChildGeneral = 'Umum';
+  static const exportCsvRoleUser = 'Pengguna';
+  static const exportCsvRoleAssistant = 'Asisten';
+  static const exportCsvSafetyNone = 'Normal';
+  static const exportCsvSafetyRefer = 'Perlu rujukan';
+  static const exportCsvSafetyEmergency = 'Darurat';
+
+  // ── Workbook Excel (.xlsx): nama sheet & ringkasan ──────────────────
+  static const exportXlsxSheetSummary = 'Ringkasan';
+  static const exportXlsxSheetChildren = 'Profil Anak';
+  static const exportXlsxSheetMeasurements = 'Pengukuran Tumbuh';
+  static const exportXlsxSheetFoodLogs = 'Catatan Makan';
+  static const exportXlsxSheetChat = 'Riwayat Tanya Gizi';
+  static const exportXlsxSheetConsents = 'Persetujuan';
+  static const exportXlsxSheetAiUsage = 'Pemakaian AI';
+  static const exportXlsxSummarySection = 'Ringkasan isi data';
+  static const exportXlsxSummaryPartHeader = 'Bagian';
+  static const exportXlsxSummaryRowCountHeader = 'Jumlah baris';
 
   // ── Resep (PRD §6.6) — katalog menunggu data tinjauan ahli gizi ────
   static const recipesEyebrow = 'RESEP';
