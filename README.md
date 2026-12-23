@@ -5,7 +5,7 @@
 **Aplikasi pendamping edukasi dan pemantauan gizi balita usia 6-59 bulan untuk orang tua Indonesia.**
 
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](#platform-dan-kompatibilitas)
-[![Download APK](https://img.shields.io/badge/Download-APK%20CekGizi-E9893B?logo=android&logoColor=white)](#download-apk)
+[![Download APK](https://img.shields.io/badge/Download-APK%20CekGizi-E9893B?logo=android&logoColor=white)](https://www.mediafire.com/file/lreneryt1rikhsx/Cek-Gizi.apk/file)
 [![Flutter](https://img.shields.io/badge/Flutter-3.32.8-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Edge%20Functions-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![AI](https://img.shields.io/badge/AI-Gemini%20via%20Edge%20Function-4285F4?logo=google&logoColor=white)](#aturan-domain-dan-keselamatan-ai)
@@ -418,12 +418,6 @@ Catatan distribusi:
 | ------- | ---- |
 | [`PRD.md`](PRD.md) | Product Requirements Document v2.0: masalah, aturan domain, arsitektur, skema, layar, testing, gerbang rilis |
 | [`AGENTS.md`](AGENTS.md) | Aturan kerja kontributor dan agen AI: Clean Architecture, DoD, workflow batch, kebijakan git |
-| [`docs/progress.md`](docs/progress.md) | Jurnal pekerjaan per batch, alasan dependency, dan hasil verifikasi tiap perubahan |
-| [`docs/ui-guidelines.md`](docs/ui-guidelines.md) | Kontrak visual v4.x per layar: warna, tipografi, komponen, motion, aksesibilitas |
-| [`docs/ui-audit.md`](docs/ui-audit.md) | Audit UI/UX: kontras, aksesibilitas, state memuat/gagal/kosong, responsif |
-| [`docs/reference-notes.md`](docs/reference-notes.md) | Catatan ekstraksi dan verifikasi tabel Permenkes 2/2020 serta validasi `nutrition_rules.json` |
-| [`docs/deployment-checklist.md`](docs/deployment-checklist.md) | Langkah manual Supabase, deploy Edge Functions, workflow, dan gerbang rilis |
-| [`docs/commit-plan.md`](docs/commit-plan.md) | Rencana commit per tema |
 
 ## Kontributor
 
