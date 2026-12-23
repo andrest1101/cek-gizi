@@ -416,7 +416,7 @@ Catatan distribusi:
 
 | Dokumen | Isi |
 | ------- | ---- |
-| [`PRD.md`](PRD.md) | Product Requirements Document v2.0: masalah, aturan domain, arsitektur, skema, layar, testing, gerbang rilis |
+| [`PRD.md`](PRD.md) | Product Requirements Document v2.0: masalah, aturan domain, arsitektur, skema, layar, testing, dan perilisan |
 | [`AGENTS.md`](AGENTS.md) | Aturan kerja kontributor dan agen AI: Clean Architecture, DoD, workflow batch, kebijakan git |
 
 ## Kontributor
