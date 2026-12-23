@@ -9,18 +9,15 @@ import 'package:cekgizi/shared/widgets/settings_tile.dart';
 
 /// Ringkasan privasi yang jujur: apa yang tersimpan di server, apa yang
 /// hanya ada di perangkat, dan apa yang dibuang setelah dipakai.
+///
+/// Kartu ini hanya berisi informasi. Aksi cadangkan dan hapus data ada di
+/// kartu "Data di perangkat ini" agar tidak ada pintu ganda.
 class AccountPrivacyCard extends StatelessWidget {
-  const AccountPrivacyCard({super.key, this.onDelete, this.onExport, this.embedded = false});
+  const AccountPrivacyCard({super.key, this.embedded = false});
 
   /// `true` bila di dalam kartu grup Pengaturan: tanpa dekorasi kartu
   /// sendiri; label subseksi "Privasi & data" ditampilkan di atasnya.
   final bool embedded;
-
-  /// Callback keterbukaan dialog hapus akun.
-  final VoidCallback? onDelete;
-
-  /// Callback membuka alur ekspor data.
-  final VoidCallback? onExport;
 
   @override
   Widget build(BuildContext context) {
@@ -71,21 +68,6 @@ class AccountPrivacyCard extends StatelessWidget {
             icon: Icons.notifications_active_outlined,
             title: AppStrings.accountPrivacyReminderTitle,
             subtitle: AppStrings.accountPrivacyReminderBody,
-          ),
-          Divider(height: 1, indent: 68, color: colors.outline),
-          SettingsTile(
-            icon: Icons.ios_share_rounded,
-            title: AppStrings.accountExportTitle,
-            subtitle: AppStrings.accountExportTileSubtitle,
-            onTap: onExport,
-          ),
-          Divider(height: 1, indent: 68, color: colors.outline),
-          SettingsTile(
-            icon: Icons.delete_forever_outlined,
-            iconColor: colors.statusAlert,
-            title: AppStrings.accountDeleteTitle,
-            subtitle: AppStrings.accountDeleteTileSubtitle,
-            onTap: onDelete,
           ),
         ],
       ),

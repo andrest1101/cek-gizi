@@ -58,6 +58,10 @@ dependencies:
   # Klien HTTP dengan timeout untuk Supabase (sebelumnya transitif). Tanpa
   # batas ini request data yang menggantung membuat layar loading selamanya.
   http: ^1.6.0
+  # Ekspor Excel (.xlsx): menulis workbook multi-sheet dalam satu berkas.
+  # Alasan lengkap ada di docs/progress.md; paket pure Dart, sebelumnya sudah
+  # ada di pubspec.lock sebagai dependensi transitif.
+  archive: ^4.7.1
 
 dev_dependencies:
   flutter_test:

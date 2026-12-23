@@ -19,6 +19,13 @@ abstract final class IdDateFormat {
 
   static String full(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
 
+  /// Tanggal dan jam, mis. "23 Desember 2026 14:05".
+  static String dateTime(DateTime d) {
+    final hour = d.hour.toString().padLeft(2, '0');
+    final minute = d.minute.toString().padLeft(2, '0');
+    return '${full(d)} $hour:$minute';
+  }
+
   /// Nama bulan + tahun, mis. "November 2026" (header kalender).
   static String monthYear(DateTime d) =>
       '${_months[d.month - 1]} ${d.year}';
